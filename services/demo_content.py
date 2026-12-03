@@ -2241,5 +2241,753 @@ And keep one simple rule for passwords: **store password copies outside email an
             },
         ],
     },
-    # === END MODULE 3 ===
+    # =================================================================
+    # MODULI 4 — WIFI, PUNA NË DISTANCË DHE RRJETET PUBLIKE
+    # =================================================================
+    {
+        "slug": "wi-fi-i-sigurt",
+        "module_slug": "wifi-distanca",
+        "module_title": {
+            "sq": "WiFi, puna në distancë dhe rrjetet publike",
+            "en": "Wi-Fi, remote work and public networks",
+            "mk": "WiFi, работа од далечина и јавни мрежи",
+        },
+        "module_index": 4,
+        "lesson_index": 1,
+        "duration_min": 4,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Si dallohet një Wi-Fi i sigurt",
+            "en": "How to tell a safe Wi-Fi network",
+            "mk": "Како да го разликувате безбедниот WiFi",
+        },
+        "objectives": {
+            "sq": [
+                "Të dalloni rrjetin e hapur nga ai i kriptuar me fjalëkalim",
+                "Të njihni shenjat paralajmëruese të rrjeteve të rrëfikuara",
+                "Të zgjidhni sigurt për punë në një rrjet publik"
+            ],
+            "en": [
+                "Tell an open network apart from an encrypted, password-protected one",
+                "Recognise the warning signs of impersonated networks",
+                "Choose a safe way to work on a public network",
+            ],
+            "mk": [
+                "Да разликувате отворена мрежа од шифрирана со лозинка",
+                "Да ги препознавате предупредувачките знаци на лажни мрежи",
+                "Да изберете безбеден начин за работа на јавна мрежа",
+            ],
+        },
+        "body_md": {
+            "sq": """## Fjalët “e sigurt” dhe “e hapur”
+
+Emri i rrjetit nuk thotë asgjë. Një rrjet që quhet “Stafi-Office” ose “Kafe-Klientëve” mund të jetë i vërtetë, por mund të jetë edhe i vendosur nga dikush që dëshiron të lexojë trafikun tuaj.
+
+Dallojeni dy gjëra:
+
+- **Rrjeti i hapur** nuk kërkon fjalëkalim. Krijon lidhje të drejtpërdrejtë midis pajisjes suaj dhe rrjetit, pa asnjë kontroll.
+- **Rrjeti i sigurt** kërkon fjalëkalim dhe, më e rëndësishme, e kripton lidhjen.
+
+## Shenjat paralajmëruese
+
+- Emër rrjeti që imitojnë një rrjet tjetër, me një shkronjë të ndryshuar.
+- Rrjetet e hapura me emra që tingëllojnë si hotele apo qendra tregtare.
+- Një portal që kërkon “identifikim falas” ose “pranë falas” në një rrjet privat.
+- Njoftim që rrjeti juaj “kërkon rinovim të kodit” — rrafëfimi i rrjeteve.
+
+## Çfarë të bëni nëse rrjeti nuk ka fjalëkalim
+
+Nëse duhet të lidheni me rrjet të hapur:
+
+1. **Shmangni punën sensitive** — mos hyni në bankë dhe mos hyni në sisteme të organizatës.
+2. **Ndaloni lidhjen e automatisht** në pajisje.
+3. **Lidheni me VPN** nëse keni, ose përdorni hotspotin e telefonit.
+4. **Dilni sa më shpejt** dhe ndryshoni fjalëkalimet nëse keni hynë në diçka të rëndësishme.
+
+Kur puna kërkon lidhje të dhënash të ndjeshme në një vend të panjohur, **hotspoti i telefonit është zakonisht më i sigurt se Wi-Fi publik** — sepse përdor kriptim të fortë dhe nuk ndahet me askënd.
+
+### Përmbledhje
+
+- Emri i rrjetit nuk provon asgjë; kriptimi dhe kontrolli me fjalëkalim e provojnë.
+- Rrjetet e hapura mund t'ju lexojnë trafikun.
+- Në rrjet publik përdorni VPN ose hotspot, dhe shmangni punën sensitive.
+""",
+            "en": """## “Secure” and “open” are different things
+
+The name of the network proves nothing. A network called “Staff-Office” or “Cafe-Guests” may be genuine, or it may have been set up by someone who wants to read your traffic.
+
+Keep two things apart:
+
+- **An open network** asks for no password. It creates a direct link between your device and the network, with no control at all.
+- **A secure network** asks for a password and, more importantly, encrypts the connection.
+
+## Warning signs
+
+- A network name that copies another one, with one letter changed.
+- Open networks with names that sound like hotels or shopping centres.
+- A portal asking for “free login” or “free guest access” on a private network.
+- A notice saying your network “requires a code renewal” — that is network impersonation.
+
+## What to do on a network without a password
+
+If you must connect to an open network:
+
+1. **Avoid sensitive work** — no online banking and no internal work systems.
+2. **Turn off automatic joining** on your device.
+3. **Use a VPN** if you have one, or use your phone's hotspot.
+4. **Leave as soon as you can** and change passwords if you logged in to anything important.
+
+When the job needs sensitive data in an unfamiliar place, **your phone's hotspot is usually safer than public Wi-Fi**, because it uses strong encryption and is not shared with anyone.
+
+### Summary
+
+- The network name proves nothing; encryption and password protection do.
+- Open networks may be able to read your traffic.
+- On public networks use a VPN or a hotspot, and avoid sensitive work.
+""",
+            "mk": """## „Безбедно" и „отворено" се различни нешта
+
+Името на мрежата не докажува ништо. Мрежа наречена „Служба-Офис" или „Кафе-Гости" може да биде вистинска, а може и да ја поставил некој кој сака да го чита вашиот сообраќај.
+
+Разликувајте две работи:
+
+- **Отворена мрежа** не бара лозинка. Таа создава директна врска меѓу вашиот уред и мрежата, без никаква контрола.
+- **Безбедна мрежа** бара лозинка и, што е поважно, го шифрира врскатата.
+
+## Предупредувачки знаци
+
+- Име на мрежа што го копира друго мрежа, со една поинаква буква.
+- Отворени мрежи со имиња што звучат како хотели или трговски центри.
+- Портал што бара „бесплатно влегување" или „бесплатен пристап за гости" на приватна мрежа.
+- Известување дека вашата мрежа „бара продолжување на кодот" — тоа е лажно претставување на мрежи.
+
+## Што да правите на мрежа без лозинка
+
+Ако мора да се поврзете со отворена мрежа:
+
+1. **Избегнувајте деликатна работа** — ниту онлај банка, ниту внатрешни системи на организацијата.
+2. **Исклучете автоматското поврзување** на уредот.
+3. **Користете VPN** ако го имате, или употребете го хотспотот на телефонот.
+4. **Излезете што е можно поскоро** и сменете ги лозинките ако се најавивте на нешто важно.
+
+Кога работата бара чувствителни податоци на непознато место, **хотспотот на вашиот телефон обично е посигурен од јавен WiFi** — бидејќи користи силно шифрирање и не се дели со никого.
+
+### О summarised
+
+- Името на мрежата не докажува ништо; тоа го прават шифрирањето и заштитата со лозинка.
+- Отворените мрежи можат да го прочитаат вашиот сообраќај.
+- На јавна мрежа користите VPN или хотспот и избегнувајте деликатна работа.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Në një kafene gjeni një rrjet të hapur me emrin “CoffeeFree”. Duhet t'ju përgjigjni një emaili urgjent për klientin dhe një faqe ku mbahen të dhëna të rëndësishme. Çfarë bëni?",
+                    "en": "In a café you find an open network called “CoffeeFree”. You need to answer an urgent client email and open a page holding sensitive data. What do you do?",
+                    "mk": "Во кафе наоѓате отворена мрежа со име „CoffeeFree". Треба да одговорите на итна клиентска е-пошта и да отворите страница со чувствителни податоци. Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Njëri nga klientët pret përgjigje brenda orës, ndërsa të dhënat që hapni janë lista me kontakte.",
+                    "en": "A client expects an answer within the hour, and the data you need to open is a contact list.",
+                    "mk": "Еден клиент очекува одговор во рок од еден час, а податоците што треба да ги отворите се список со контакти.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Lidheni dhe punoni shpejt, sepse emaili është urgjent",
+                            "en": "Connect and work fast, because the email is urgent",
+                            "mk": "Да се поврзете и да работите брзо, бидејќи е-поштата е итна",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Lidheni vetëm për emailin dhe mbyllni faqen me të dhëna",
+                            "en": "Connect only for the email and close the page with the data",
+                            "mk": "Да се поврзете само за е-поштата и да ја затворите страницата со податоците",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Përdorni hotspotin e telefonit dhe punoni nga ai",
+                            "en": "Use your phone's hotspot and work from there",
+                            "mk": "Да го користите хотспотот на телефонот и да работите од него",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Lidheni dhe kërkoni nga tekniku i kafenesë për fjalëkalimin e rrjetit",
+                            "en": "Connect and ask the café staff for the network password",
+                            "mk": "Да се поврзете и да го побарате од кафе персоналот лозинката за мрежата",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Në rrjet të hapur lidhja juaj nuk është e kriptuar dhe mund të lexohet. Hotspoti i telefonit dhe VPN-ja krijojnë një tunel të sigurt jashtë rrjetit publik.",
+                    "en": "On an open network your connection is not encrypted and can be read. Your phone's hotspot and a VPN create a secure tunnel outside the public network.",
+                    "mk": "На отворена мрежа врскатата не е шифрирана и може да се чита. Хотспотото на телефонот и VPN создаваат сигурен тунел надвор од јавната мрежа.",
+                },
+            },
+            {
+                "type": "true_false",
+                "points": 10,
+                "prompt": {
+                    "sq": "Emri i rrjetit Wi-Fi është dëshmi mjaft e mirë për të ditur se rrjeti është i sigurt.",
+                    "en": "The Wi-Fi network name is good enough evidence that the network is safe.",
+                    "mk": "Името на WiFi мрежата е доволен доказ дека мрежата е безбедна.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "E vërtetë",
+                            "en": "True",
+                            "mk": "Точно",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Jo — emri nuk dëshmon asgjë",
+                            "en": "False — the name proves nothing",
+                            "mk": "Неточно — името не докажува ништо",
+                        },
+                        "correct": True,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Çdokush mund të emërtojë rrjetin siç do. Ajo që ka rëndësi është nëse rrjeti kërkon fjalëkalim dhe nëse lidhja është e kriptuar.",
+                    "en": "Anyone can name a network whatever they like. What matters is whether a password is required and whether the connection is encrypted.",
+                    "mk": "Секој може да ја именува мрежата како што сака. Важно е дали се бара лозинка и дали врскатата е шифрирана.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "puna-ne-distanca-dhe-vpn",
+        "module_slug": "wifi-distanca",
+        "module_title": {
+            "sq": "WiFi, puna në distancë dhe rrjetet publike",
+            "en": "Wi-Fi, remote work and public networks",
+            "mk": "WiFi, работа од далечина и јавни мрежи",
+        },
+        "module_index": 4,
+        "lesson_index": 2,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Puna në distancë dhe VPN-ja",
+            "en": "Remote work and VPN",
+            "mk": "Работа од далечина и VPN",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni pse jashtë zyrës rreziku ndryshon dhe kush e mban kontrollin",
+                "Të zbatoni rregull themelor për pajisje, ekran dhe skedarë",
+                "Të shpjegoni çfarë bën VPN-ja dhe çfarë nuk bën"
+            ],
+            "en": [
+                "Understand why the risk changes outside the office and who stays in control",
+                "Apply the basic rules for devices, screens and files",
+                "Explain what a VPN does and what it does not do",
+            ],
+            "mk": [
+                "Да разберете зошто ризикот се менува надвор од канцеларијата и кој останува контролата",
+                "Да ги примените основните правила за уреди, екрани и датотеки",
+                "Да објасните што прави VPN-то и што не прави",
+            ],
+        },
+        "body_md": {
+            "sq": """## Puna jashtë zyrës ndryshon rreziqet
+
+Në zyrë, rrjeti i organizatës është i njohur dhe i kontrolluar. Në shtëpi apo në kafene, ju lidheni me rrjet që askush nuk e monitoron. Të njëjtat masa mbrojtëse duhen, por i zbatuar më me kujdes.
+
+## Rregullat themelore
+
+- **Vetëm pajisjet e organizatës** për punë sensitive. Nëse përdorni pajisje personale, kërkoni leje nga ekipi i IT-së dhe përdorni një profil të veçantë pune.
+- **Ekran i bllokuar çdo herë** kur nuk jeni para pajisjes, edhe për një minutë.
+- **Pajisja nuk ndahet në rrjetin publik** pa masa shtesë mbrojtëse.
+- **Skedarët nuk mbeten jashtë** — mbyllini skedarët sensitive para se të ndërtoni lidhje nga distanca.
+
+## VPN-ja: çfarë bën dhe çfarë nuk bën
+
+**VPN-ja krijon një tunel të kriptuar** midis pajisjes suaj dhe serverit të organizatës. Trafiku nuk lexohet nga askush në rrjetin publik dhe shpesh lidhja bëhet “si të ishte brenda zyrës”.
+
+Por VPN-ja nuk është magji:
+
+- Nuk e mbron pajisjen tuaj nga programet e dëmtuara.
+- Nuk e bën rrjetin publik të sigurt për çdo gjë.
+- Nuk zëvendëson përditësimet dhe ekranin e bllokuar.
+
+Për punë që kërkon tajfunsi, përdorni gjithmonë **pajisjen e organizatës, VPN-në dhe diskun e enkriptuar** së bashku.
+
+## Familja dhe rrëfimi i rrjetit
+
+Nëse keni një rrjet privat në shtëpi, ndërroni fjalëkalimin e routerit nga ai që vjen me veten, aktivizoni përditësimet e firmware-it dhe krijoni një rrjet të veçantë për punën, ose përdorni rrjetin e vizitorëve për pajisjet jo-pune.
+
+### Përmbledhje
+
+- Jashtë zyrës, kontrolli i rrjetit bie mbi përgjegjësinë tuaj.
+- Përdorni pajisjen e organizatës, ekran të bllokuar dhe VPN.
+- VPN-ja mbron lidhjen, jo pajisjen — përditësimet vazhdojnë të rëndësishme.
+""",
+            "en": """## Working outside the office changes the risks
+
+In the office, the organisation's network is known and controlled. At home or in a café, you connect to a network nobody is watching. The same safeguards apply, but they must be applied with more care.
+
+## The basic rules
+
+- **Organisation devices only** for sensitive work. If you use a personal device, ask the IT team for permission and use a separate work profile.
+- **Locked screen whenever you step away**, even for a minute.
+- **Do not share the device on a public network** without extra protection.
+- **Do not leave files open** — close sensitive documents before you connect remotely.
+
+## VPN: what it does and what it does not do
+
+**A VPN creates an encrypted tunnel** between your device and the organisation's server. Traffic cannot be read by anyone on the public network, and often the connection behaves as if you were in the office.
+
+But a VPN is not magic:
+
+- It does not protect your device from malicious software.
+- It does not make a public network safe for everything.
+- It does not replace updates and a locked screen.
+
+For work that requires confidentiality, always use the **organisation device, the VPN and an encrypted disk** together.
+
+## Home networks and network impersonation
+
+If you have a private network at home, change the router password from the one that came with it, turn on firmware updates, and create a separate network for work — or put personal devices on the guest network.
+
+### Summary
+
+- Outside the office, responsibility for the network becomes yours.
+- Use the organisation's device, a locked screen and the VPN.
+- The VPN protects the connection, not the device — updates still matter.
+""",
+            "mk": """## Работата надвор од канцеларијата го менува ризикот
+
+Во канцеларијата, мрежата на организацијата е позната и контролирана. Дома или во кафе, се поврзувате со мрежа што никој не ја надгледува. Истите мерки важат, но треба да се применуваат со поголема внимателност.
+
+## Основните правила
+
+- **Само уреди на организацијата** за деликатна работа. Ако користите личен уред, побарајте дозвола од ИТ тимот и користете посебен работен профил.
+- **Заклучен екран секогаш кога се оддалечувате**, дури и за една минута.
+- **Не го споделувајте уредот на јавна мрежа** без дополнителна заштита.
+- **Не оставајте отворени датотеки** — затворете ги деликатните документи пред да се поврзете од далечина.
+
+## VPN: што прави и што не прави
+
+**VPN создава шифриран тунел** меѓу вашиот уред и серверот на организацијата. Сообраќајот не може да го прочита никој на јавната мрежа и често врскатата се однесува како да сте во канцеларијата.
+
+Но VPN не е магија:
+
+- Не го заштитува уредот од штетен софтвер.
+- Не ја прави јавната мрежа безбедна за сè.
+- Не ги заменува ажурирањата и заклучувањето на екранот.
+
+За работа што бара доверливост, секогаш користете ги **уредот на организацијата, VPN-то и шифрираниот диск** заедно.
+
+## Домашни мрежи и лажно претставување на мрежи
+
+Ако имате приватна мрежа дома, сменете ја лозинката на рутерот од онаа што дошла со него, вклучете ажурирања на софтверот и направете одделна мрежа за работа — или ставете ги личните уреди на мрежата за гости.
+
+### О summarised
+
+- Надвор од канцеларијата, одговорноста за мрежата станува ваша.
+- Користете уред на организацијата, заклучен екран и VPN.
+- VPN го заштитува врскатата, не уредот — ажурирањата сепак се важни.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Duhet të hyni në një sistem të brendshëm të organizatës nga shtëpia. Kompjuteri juaj personal është i vetmi që keni aty dhe nuk keni qenë kurrë i lidhur me VPN-në e organizatës. Çfarë bëni?",
+                    "en": "You need to reach an internal system of the organisation from home. Your personal computer is the only one you have there, and you have never connected to the organisation's VPN. What do you do?",
+                    "mk": "Треба да пристапите во внатрешен систем на организацијата од дома. Вашиот личен компјутер е единствениот што го имате таму и никогаш не сте се поврзувале со VPN-то на организацијата. Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Faqja e sistemit kërkon emrin tuaj të përdoruesit dhe fjalëkalimin e punës.",
+                    "en": "The system page asks for your username and your work password.",
+                    "mk": "Страницата на системот го бара вашето корисничко име и работната лозинка.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Të hyni me kredencialet e punës, sepse faqja është e sigurt",
+                            "en": "Log in with your work credentials, because the page is secure",
+                            "mk": "Да се најавите со работните податоци, бидејќи страницата е безбедна",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Nuk hyni nga pajisja personale; kërkoni nga ekipi IT që t'ju japin akses të sigurt ose pajisje zyrtare",
+                            "en": "Do not log in from a personal device; ask the IT team for secure access or an official device",
+                            "mk": "Да не се најавувате од личен уред; побарајте од ИТ тимот безбеден пристап или официјален уред",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të hyni me kredencialet e punës, por mbyllni ekranin gjatë gjithë kohës",
+                            "en": "Log in with your work credentials, but keep the screen closed the whole time",
+                            "mk": "Да се најавите со работните податоци, но цело време да го држите екранот затворен",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të hyni nga telefoni juaj, sepse është pajisja juaj më e sigurt",
+                            "en": "Log in from your phone, because it is your most secure device",
+                            "mk": "Да се најавите од телефонот, бидејќи тоа е вашиот најбезбеден уред",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Faqja e sigurt dhe pajisja personale janë dy shtresa të ndryshme mbrojtjeje. Aksesi i brendshëm duhet të bëhet nga pajisje e organizatës dhe nëpër VPN.",
+                    "en": "A secure page and a personal device are two different layers of protection. Internal access should be done from an organisation device and through the VPN.",
+                    "mk": "Безбедната страница и личниот уред се две различни слоеви на заштита. Пристапот до внатрешните системи треба да биде од уред на организацијата и преку VPN.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Cilat janë efektet e vërteta të VPN-së? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "What are the real effects of a VPN? Select all options that apply.",
+                    "mk": "Кои се вистинските ефекти на VPN-то? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Krijon një tunel të kriptuar ndaj rrjetit publik",
+                            "en": "It creates an encrypted tunnel across the public network",
+                            "mk": "Создава шифриран тунел низ јавната мрежа",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Lejon hyrje të sigurt në sistemet e brendshme pa hapur portat në router",
+                            "en": "It allows secure access to internal systems without opening ports on the router",
+                            "mk": "Овозможува безбеден пристап до внатрешни системи без отворање на порти на рутерот",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Pastron pajisjen tuaj nga programet e dëmtuara",
+                            "en": "It cleans your device from malicious software",
+                            "mk": "Го чисти вашиот уред од штетен софтвер",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Zëvendëson përditësimet e sigurisë",
+                            "en": "It replaces security updates",
+                            "mk": "Ги заменува ажурирањата за безбедност",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "VPN-ja mbron lidhjen dhe e bën hyrjen në sisteme të brendshme të sigurt. Ajo nuk pastron pajisjen dhe nuk zëvendëson përditësimet.",
+                    "en": "A VPN protects the connection and makes internal access secure. It does not clean the device and it does not replace updates.",
+                    "mk": "VPN го заштитува врскатата и го прави пристапот до внатрешните системи безбеден. Тој не го чисти уредот и не ги заменува ажурирањата.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "rrjetet-publike-dhe-pikat-e-aksesit",
+        "module_slug": "wifi-distanca",
+        "module_title": {
+            "sq": "WiFi, puna në distancë dhe rrjetet publike",
+            "en": "Wi-Fi, remote work and public networks",
+            "mk": "WiFi, работа од далечина и јавни мрежи",
+        },
+        "module_index": 4,
+        "lesson_index": 3,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Rrjetet publike dhe pikat e aksesit",
+            "en": "Public networks and hotspots",
+            "mk": "Јавни мрежи и точки на пристап",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni se si mund të kapet sulmi në një ambient publik",
+                "Të zgjidhni sigurt midis hotspotit të telefonit dhe rrjetit publik",
+                "Të kontrolloni Bluetooth-in, kabllot USB dhe ekranin, dhe të bëni kontroll pas përdorimit"
+            ],
+            "en": [
+                "Understand how an attack can be mounted in a public setting",
+                "Choose safely between your phone's hotspot and a public network",
+                "Check Bluetooth, USB cables and the screen, and run a post-use check",
+            ],
+            "mk": [
+                "Да разберете како може да се изврши напад во јавен простор",
+                "Да изберете безбедно меѓу хотспотот на телефонот и јавна мрежа",
+                "Да ги проверите Bluetooth, USB каблите и екранот, и да направите проверка по употребата",
+            ],
+        },
+        "body_md": {
+            "sq": """## Ku mund të kapet një sulm
+
+Rrjetet publike janë një ambient i hapur: njerëzit që nuk njihni njëri-tjetrin ndodhin në të njëjtin kanal. Një sulmues i mundshëm në kafene mund të:
+
+- **Spy-on trafikun** — lexojë pakonenkriptuar të dhënat që kalojnë.
+- **Imitojë rrjetin** — të krijojë një rrjet me emër që i ngjan të njësitit real, me një shkronjë të ndryshuar.
+- **Kërkojë kontroll** — të kërkojë që të shkarkoni një “version më të ri” të një aplikacioni.
+
+## Një telefon i keni gjithmonë
+
+Telefoni juaj është kontrolli më i mirë i llogarisë së organizatës, i emailit dhe i MFA-së. Kur nuk ka rrjet të sigurt:
+
+- Hapni **hotspotin e vet** dhe lidhni kompjuterin me të.
+- Përdorni **VPN** para se të hapni çdo gjë që lidhet me punën.
+- Shmangni logjikën “hotspot-i i magjistar” në vende publike — një pajisje mund të ndërtojë një pikë aksesi që shfaqet si një rrjet normal.
+
+## Bluetooth, USB dhe ekrani
+
+- **Bluetooth** — shmangni ndarjen e skedarëve pa nevojë; kërkoni nëse një pajisje e panjohur kërkon lidhje.
+- **USB** — përdorni vetëm kabllo të besuara. Një “karikues” i panjohur mund të mbajë programe që ekzekutohen automatikisht.
+- **Ekrani** — në lokale publike, orientoni ekranin nga muri dhe mos lërni pajisjen pa mbikëqyrje.
+
+## Pas përdorimit
+
+Kur ktheheni në zyrë ose në shtëpi:
+
+1. Hiqeni rrjetin publik nga lista e ruajtur.
+2. Ndryshoni fjalëkalimin nëse keni hynë në diçka sensitive.
+3. Kontrolloni pajisjen për programe të panjohura.
+
+### Përmbledhje
+
+- Rrjetet publike janë hapësira e hapur ku të dhënat mund të lexohen.
+- Hotspoti i telefonit dhe VPN-ja janë zgjidhjet më të sigurta.
+- Pas përdorimit, hiqeni rrjetin, kontrolloni pajisjen dhe ndryshoni fjalëkalimet nëse duhet.
+""",
+            "en": """## Where an attack can be mounted
+
+Public networks are an open environment: strangers share the same channel. A plausible attacker in a café might:
+
+- **Spy on traffic** — read data that travels unencrypted.
+- **Imitate the network** — set up a network whose name resembles the real one, with one letter changed.
+- **Ask for control** — ask you to download a “newer version” of an application.
+
+## Your phone is always there
+
+Your phone is the best carrier for the organisation's account, your email and your MFA. When there is no trusted network:
+
+- Turn on **your own hotspot** and connect the computer to it.
+- Use the **VPN** before opening anything work-related.
+- Avoid the “magic hotspot” logic in public places — a device can set up an access point that looks like an ordinary network.
+
+## Bluetooth, USB and the screen
+
+- **Bluetooth** — decline file sharing you do not need, and question any unknown device asking to connect.
+- **USB** — use trusted cables only. An unknown “charger” may carry software that runs automatically.
+- **Screen** — in public places, angle the screen towards the wall and never leave the device unattended.
+
+## After use
+
+When you get back to the office or home:
+
+1. Remove the public network from the saved list.
+2. Change the password if you logged in to anything sensitive.
+3. Check the device for unknown programs.
+
+### Summary
+
+- Public networks are an open space where data can be read.
+- Your phone's hotspot and a VPN are the safer options.
+- Afterwards, remove the network, check the device and change passwords if needed.
+""",
+            "mk": """## Каде може да се изврши напад
+
+Јавните мрежи се отворен простор: непознати се споделуваат ист канал. Содржниот нападувач во кафе може:
+
+- **Да го шпионира сообраќајот** — да чита податоци што минуваат без шифрирање.
+- **Да го имитира мрежата** — да постави мрежа со име што личи на вистинската, со една поинаква буква.
+- **Да бара контрола** — да ве побара да преземете „постара верзија" на некоја апликација.
+
+## Телефонот секогаш го имате
+
+Вашиот телефон е најдобриот носач на организациската сметка, на е-поштата и на МФА. Кога нема довербена мрежа:
+
+- Вклучете **својот хотспот** и повржете го компјутерот со него.
+- Користете **VPN** пред да отворите нешто поврзано со работата.
+- Избегнувајте ја логиката „магичен хотспот" на јавни места — уред може да постави пристапна точка што изгледа како обична мрежа.
+
+## Bluetooth, USB и екран
+
+- **Bluetooth** — одбијте споделување датотеки што не ви е потребно и внимавајте на секој непознат уред што бара поврзување.
+- **USB** — користете само кабли на кои им верувате. Непознат „полнач" може да носи софтвер што се извршува автоматски.
+- **Екран** — на јавни места насочете го екранот кон ѕидот и никогаш не оставајте го уредот без надзор.
+
+## По употребата
+
+Кога се враќате во канцеларија или дома:
+
+1. Отстранете ја јавната мрежа од зачуваната листа.
+2. Сменете ја лозинката ако сте се најавиле на нешто чувствително.
+3. Проверете го уредот за непознати програми.
+
+### О summarised
+
+- Јавните мрежи се отворен простор каде податоците можат да се читаат.
+- Хотспотот на телефонот и VPN се посигурните решенија.
+- По употребата, отстранете ја мрежата, проверете го уредот и сменете ги лозинките ако треба.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Në një hotel gjeni një rrjet të hapur me emër që i ngjan pikërisht emrit të hotelit. Hoteli nuk ka fjalëkalim Wi-Fi dhe thotë se e ka hëngetur ngaqë. Çfarë bëni?",
+                    "en": "In a hotel you find an open network whose name closely matches the hotel's name. The hotel has no Wi-Fi password and says it is hidden that way. What do you do?",
+                    "mk": "Во хотел наоѓате отворена мрежа со име што многу личи на името на хотелот. Хотелот нема WiFi лозинка и вели дека е скриена на тој начин. Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Puntori i recepsionit thotë se rrjeti është i sigurt sepse nuk ka fjalëkalim, ndaj askush nuk mund të përdorë shumë.",
+                    "en": "The receptionist says the network is safe because it has no password, so nobody else can use it much.",
+                    "mk": "Рецепционерот вели дека мрежата е безбедна бидејќи нема лозинка, па никој друг не може да ја користи многу.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Lidheni, sepse emri përputhet me hotelin",
+                            "en": "Connect, because the name matches the hotel",
+                            "mk": "Да се поврзете, бидејќи името се совпаѓа со хотелот",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Nuk lidheni; përdorni hotspotin e telefonit ose VPN-në",
+                            "en": "Do not connect; use your phone's hotspot or the VPN",
+                            "mk": "Да не се поврзете; да го користите хотспотот на телефонот или VPN-то",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Lidheni dhe kontrolloni nëse faqja e hotelit përmend rrjetin",
+                            "en": "Connect and check whether the hotel's website mentions the network",
+                            "mk": "Да се поврзете и да проверите дали веб-страницата на хотелот го споменува мрежата",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Lidheni, por mos hyni në asnjë faqe me të dhëna personale",
+                            "en": "Connect, but do not open any page with personal data",
+                            "mk": "Да се поврзете, но да не отворате ниту една страница со лични податоци",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Një rrjet pa fjalëkalim nuk kripton lidhjen. Emri që i ngjan hotelit nuk e vërteton asgjë — hotspoti juaj ose VPN-ja janë zgjidhje të sigurta.",
+                    "en": "A network without a password does not encrypt the connection. A name that resembles the hotel proves nothing — your hotspot or the VPN are the safe options.",
+                    "mk": "Мрежа без лозинка не го шифрира врскатата. Име што личи на хотелот не докажува ништо — вашиот хотспот или VPN се безбедните решенија.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Çfarë duhet bërë pas përdorimit të rrjetit publik? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "What should you do after using a public network? Select all options that apply.",
+                    "mk": "Што треба да направите по употребата на јавна мрежа? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Hiqeni rrjetin nga lista e rrjeteve të ruajtura",
+                            "en": "Remove the network from the saved list",
+                            "mk": "Да ја отстраните мрежата од зачуваната листа",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Ndryshoni fjalëkalimin nëse keni hynë në llogari sensitive",
+                            "en": "Change the password if you logged in to a sensitive account",
+                            "mk": "Да ја смените лозинката ако сте се најавиле на чувствителна сметка",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Instaloni një antivirus të ri",
+                            "en": "Install a new antivirus",
+                            "mk": "Да инсталирате нов антивирус",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Rinisni kompjuterin",
+                            "en": "Restart the computer",
+                            "mk": "Да го рестартирате компјутерот",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Hiqja e rrjetit dhe ndryshimi i fjalëkalimit janë hapat që mbyllin rrezikun. Antivirusi nuk e zgjidh problemin e rrjetit publik dhe rinisja e kompjuterit nuk ndryshon asgjë.",
+                    "en": "Removing the network and changing the password are the steps that close the risk. An antivirus does not solve the problem of a public network, and restarting the computer changes nothing.",
+                    "mk": "Отстранувањето на мрежата и менувањето на лозинката се чекорите што го затвораат ризикот. Антивирусото не го решава проблемот на јавната мрежа, а рестартирањето на компјутерот не менува ништо.",
+                },
+            },
+            {
+                "type": "true_false",
+                "points": 10,
+                "prompt": {
+                    "sq": "Hotspoti i telefonit është më i sigurt se një rrjet publik me fjalëkalim.",
+                    "en": "Your phone's hotspot is safer than a public network that asks for a password.",
+                    "mk": "Хотспотот на вашиот телефон е посигурен од јавна мрежа што бара лозинка.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "E vërtetë",
+                            "en": "True",
+                            "mk": "Точно",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Jo, rrjeti publik është gjithmonë më i sigurt",
+                            "en": "False — a public network is always safer",
+                            "mk": "Неточно — јавната мрежа се секогаш посигурна",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Hotspoti krijon një rrjet privat me kriptim dhe nuk ndahet me askënd. Shumë rrjete publike kanë fjalëkalim, por shumë prej tyre janë të hapura për çdokënd.",
+                    "en": "A hotspot creates a private, encrypted network that is shared with nobody. Many public networks have a password, but many of them are open to anyone who wants one.",
+                    "mk": "Хотспотот создава приватна, шифрирана мрежа што не се дели со никого. Многу јавни мрежи имаат лозинка, но многу од нив се отворени за секој што сака.",
+                },
+            },
+        ],
+    },
+    # === END MODULE 4 ===
 ]

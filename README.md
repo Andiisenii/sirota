@@ -45,9 +45,9 @@ Sirota/
 │   ├── fonts/              # Nunito (variable) + IBM Plex Sans + DejaVu për PDF
 │   └── js/main.js          # reveal, akordeon, tema, progres
 ├── db/
-│   ├── 001_schema.sql      # 21 tabela
-│   ├── 002_rls.sql         # RLS i detyruar + 51 politika
-│   └── 003_seed.sql        # organizata + kursi Cyber Hygiene
+│   ├── 001_schema.sql      # 20 tabela + 60 indekse + triggerë
+│   ├── 002_rls.sql         # RLS i detyruar në 20 tabela + 52 politika
+│   └── 003_seed.sql        # organizata + kursi Cyber Hygiene (5 module, 17 leksione)
 ├── tests/                  # pytest (24 teste)
 └── tools/
     ├── visual_check.py     # screenshot-e + overflow + gabime konsolë (Playwright)
@@ -105,7 +105,7 @@ konsolë, kërkesa 404 dhe i merr screenshot-et te `.tmp/shots/`.
 - ✅ Landing, katalog, faqja e kursit, si funksionon, për organizatat, verifikim, login/regjistrim, 404/500
 - ✅ Zona e mësimit: dashboard → kurs → leksion (Markdown) → kuiz → rezultat me shpjegime → progres
 - ✅ Tema light/dark/system, 3 gjuhë, mobile-first, animacione
-- ✅ 21 tabela + RLS + seed
+- ✅ 20 tabela + 52 politika RLS + seed (RLS aktiv në çdo tabelë, audit log append-only)
 - ⬜ Paneli i adminit për përmbajtjen (CRUD kurse/module/leksione/kuize + statusi i përkthimeve)
 - ⬜ Certifikatat PDF me QR + faqja publike e verifikimit (e lidhur me DB)
 - ⬜ Paneli i organizatës (ekipi, progresi, evidence pack CSV/PDF)
