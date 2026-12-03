@@ -3,9 +3,9 @@
 **Platformë LMS për trajnime të sigurisë kibernetike** — shqip, maqedonisht, anglisht.
 Kurse të shkurtra (tekst + kuiz me skenarë realë) dhe certifikatë të verifikueshme me QR.
 
-> Statusi: **javë 1 e MVP-së** (nëntori 2026). Faqja publike, katalogu, zona e mësimit
-> (kurs → leksion → kuiz → progres) dhe skema e databazës janë gati. Përpara: paneli i
-> përmbajtjes, certifikatat PDF dhe paneli i organizatës.
+> Statusi: **javë 1 e MVP-së** (4 dhjetor 2026). Faqja publike, katalogu, zona e
+> mësimit (kurs → leksion → kuiz → progres), paneli i përmbajtjes, certifikatat PDF me QR
+> dhe skema e databazës janë gati. Përpara: lidhja me Supabase dhe paneli i organizatës.
 
 ---
 
@@ -29,7 +29,8 @@ Sirota/
 ├── routes/
 │   ├── public.py           # landing, katalog, kurs, verifikim, /lang/<code>
 │   ├── auth.py             # hyrje, regjistrim, dalje
-│   └── app_user.py         # /app — kurset, leksionet, kuizet, progresi
+│   ├── app_user.py         # /app — kurset, leksionet, kuizet, progresi, certifikatat
+│   └── admin.py            # /admin — CRUD i përmbajtjes (pa JavaScript)
 ├── services/
 │   ├── auth.py             # Supabase Auth + rolet (learner/org_admin/platform_admin)
 │   ├── content.py          # kurset (DB ose demo-data)
@@ -44,14 +45,19 @@ Sirota/
 │   ├── css/fonts.css       # @font-face lokale
 │   ├── fonts/              # Nunito (variable) + IBM Plex Sans + DejaVu për PDF
 │   └── js/main.js          # reveal, akordeon, tema, progres
+├── templates/admin/         # paneli i përmbajtjes (6 shabllone)
 ├── db/
-│   ├── 001_schema.sql      # 20 tabela + 60 indekse + triggerë
-│   ├── 002_rls.sql         # RLS i detyruar në 20 tabela + 52 politika
-│   └── 003_seed.sql        # organizata + kursi Cyber Hygiene (5 module, 17 leksione)
-├── tests/                  # pytest (24 teste)
+│   ├── 001_schema.sql      # 21 tabela + indekse + triggerë
+│   ├── 002_rls.sql         # RLS i detyruar në 21 tabela + 52 politika
+│   ├── 003_seed.sql        # organizata + kursi (përkthimet e kursit)
+│   └── 004_content_seed.sql# përmbajtja REALE (15 leksione, 5 module, 35 pyetje)
+├── tests/                  # pytest (73 teste)
 └── tools/
     ├── visual_check.py     # screenshot-e + overflow + gabime konsolë (Playwright)
-    └── fetch_fonts.py      # shkarkim i fonteve + verifikim i URL-ve
+    ├── fetch_fonts.py      # shkarkim i fonteve + verifikim i URL-ve
+    ├── fix_encoding.py     # kontroll/rregullim mojibake (double-encoding CP1252)
+    ├── gen_content_seed.py # gjeneron 004_content_seed.sql nga përmbajtja reale
+    └── check_sql.py        # sintaksa SQL me pglast + kolona + RLS
 ```
 
 ## Nisja lokalisht
@@ -73,12 +79,20 @@ kurset, leksionet, kuizet dhe progresi (i ruajtur në sesion).
 psql -f db/001_schema.sql
 psql -f db/002_rls.sql
 psql -f db/003_seed.sql
+psql -f db/004_content_seed.sql
+
+# nëse ndryshon përmbajtja demo → rigjenero seed-in dhe ekzekuto përsëri:
+python tools/gen_content_seed.py
 ```
+
+Kursi mbetet `is_published = false` dhe leksionet `content_status = 'draft'` derisa
+platform_admin t'i shqyrtojë e t'i publikojë.
 
 ## Testet dhe kontrollet
 
 ```bash
-python -m pytest tests -q                      # 24 teste
+python -m pytest tests -q                      # 73 teste
+python tools/check_sql.py                      # SQL: sintaksa + kolona + RLS
 python tools/visual_check.py http://127.0.0.1:5099   # screenshot-e + overflow
 ```
 
@@ -105,11 +119,14 @@ konsolë, kërkesa 404 dhe i merr screenshot-et te `.tmp/shots/`.
 - ✅ Landing, katalog, faqja e kursit, si funksionon, për organizatat, verifikim, login/regjistrim, 404/500
 - ✅ Zona e mësimit: dashboard → kurs → leksion (Markdown) → kuiz → rezultat me shpjegime → progres
 - ✅ Tema light/dark/system, 3 gjuhë, mobile-first, animacione
-- ✅ 20 tabela + 52 politika RLS + seed (RLS aktiv në çdo tabelë, audit log append-only)
-- ⬜ Paneli i adminit për përmbajtjen (CRUD kurse/module/leksione/kuize + statusi i përkthimeve)
-- ⬜ Certifikatat PDF me QR + faqja publike e verifikimit (e lidhur me DB)
+- ✅ 21 tabela + 52 politika RLS + seed (RLS aktiv në çdo tabelë, audit log append-only)
+- ✅ Përmbajtja reale: 15 leksione × 5 module × 3 gjuhë, 35 pyetje kuizi
+  (single / multi / scenario / true_false) + seed i gjeneruar nga `tools/gen_content_seed.py`
+- ✅ Paneli i adminit për përmbajtjen (CRUD kurse/leksione/kuize + statusi i përkthimeve)
+- ✅ Certifikatat PDF me QR + faqja publike e verifikimit
+- ⬜ Lidhja me Supabase (projekti + çelësat) dhe kalimi i përmbajtjes në DB
 - ⬜ Paneli i organizatës (ekipi, progresi, evidence pack CSV/PDF)
-- ⬜ Përmbajtja e plotë e 4 kurseve në 3 gjuhë (nga shqipja bazë)
+- ⬜ Përmbajtja e plotë e 3 kurseve të tjera në 3 gjuhë
 
 ## Planifikimi
 
