@@ -954,6 +954,9 @@ pre, .mono { overflow-x: auto; max-width: 100%; }
   transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
 }
 .course-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lift); border-color: var(--border-strong); color: inherit; }
+.course-card.is-soon { opacity: .72; }
+.course-card.is-soon:hover { transform: none; box-shadow: none; border-color: var(--border); cursor: default; }
+.course-card.is-soon .icon-tile { filter: grayscale(.6); }
 .course-card h3 { margin: 0; font-size: 20px; }
 .course-card .course-summary { color: var(--slate); font-size: 15px; margin: 0; }
 .course-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: var(--space-2); }

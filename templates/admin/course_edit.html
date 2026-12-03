@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_edit_course') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow"><a class="link-underline" href="{{ url_for('admin.courses') }}">{{ t('admin_courses_title') }}</a></span>
+    <h1>{{ course.title or course.slug or t('admin_edit_course') }}</h1>
+    <p class="lead">{{ t('admin_course_lead') }}</p>
+  </div>
+
+  {% if db_not_configured %}
+    <div class="notice notice-warn">{{ t('admin_db_missing') }}</div>
+  {% elif db_service_missing %}
+    <div class="notice notice-warn">{{ t('admin_db_service_missing') }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('admin.course_edit', course_id=course.id) }}">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>{{ t('admin_course_fields') }}</h2>
+        {% if course.slug %}<span class="pill">{{ course.slug }}</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="audience">{{ t('admin_field_audience') }}</label>
+            <select id="audience" name="audience">
+              {% for value in AUDIENCES %}
+                <option value="{{ value }}" {% if course.audience == value %}selected{% endif %}>{{ t('admin_audience_' + value) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="level">{{ t('admin_field_level') }}</label>
+            <select id="level" name="level">
+              {% for value in LEVELS %}
+                <option value="{{ value }}" {% if course.level == value %}selected{% endif %}>{{ t('admin_level_' + value) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort_order">{{ t('admin_field_sort_order') }}</label>
+            <input type="number" id="sort_order" name="sort_order" value="{{ course.sort_order }}" step="1">
+            <p class="hint">{{ t('admin_hint_sort_order') }}</p>
+          </div>
+          <div class="field">
+            <label for="cert_valid_months">{{ t('admin_field_cert_months') }}</label>
+            <input type="number" id="cert_valid_months" name="cert_valid_months" value="{{ course.cert_valid_months }}" min="0" step="1">
+            <p class="hint">{{ t('admin_hint_cert_months') }}</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check" for="is_published">
+            <input type="checkbox" id="is_published" name="is_published" value="1" {% if course.is_published %}checked{% endif %}>
+            <span>{{ t('admin_field_published') }}</span>
+          </label>
+          <p class="hint">{{ t('admin_hint_published') }}</p>
+        </div>
+      </div>
+    </div>
+
+    {% for lang in LANGS %}
+      {% set tr = course.translations.get(lang, {}) %}
+      <div class="panel mt-4">
+        <div class="panel-head">
+          <h2>{{ lang_name(lang) }}</h2>
+          {% if lang in course.langs %}
+            <span class="pill pill-mint">{{ t('admin_present') }}</span>
+          {% else %}
+            <span class="badge badge-warn">{{ t('admin_missing') }}</span>
+          {% endif %}
+        </div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="title_{{ lang }}">{{ t('admin_field_title') }}</label>
+            <input type="text" id="title_{{ lang }}" name="title_{{ lang }}" value="{{ tr.get('title', '') }}">
+          </div>
+          <div class="field">
+            <label for="summary_{{ lang }}">{{ t('admin_field_summary') }}</label>
+            <textarea id="summary_{{ lang }}" name="summary_{{ lang }}">{{ tr.get('summary', '') }}</textarea>
+          </div>
+          <div class="field">
+            <label for="description_{{ lang }}">{{ t('admin_field_description') }}</label>
+            <textarea id="description_{{ lang }}" name="description_{{ lang }}">{{ tr.get('description_md', '') }}</textarea>
+            <p class="hint">{{ t('admin_markdown_hint') }}</p>
+          </div>
+          {% if tr.get('description_md') %}
+            <div class="panel">
+              <div class="panel-head">
+                <h3>{{ t('admin_preview') }}</h3>
+              </div>
+              <div class="panel-body">{{ tr.get('description_md') | markdown }}</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="actions actions-spaced mt-4">
+      <button class="btn" type="submit" name="action" value="save">{{ t('admin_save') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin.courses') }}">{{ t('admin_back_courses') }}</a>
+    </div>
+  </form>
+
+  <div class="panel mt-4">
+    <div class="panel-head">
+      <h2>{{ t('admin_course_lessons') }}</h2>
+      <span class="pill">{{ course.lessons | length }}</span>
+    </div>
+    <div class="panel-body tight">
+      <div class="table-wrap">
+        <table class="schedule">
+          <thead>
+            <tr>
+              <th>{{ t('admin_col_lesson') }}</th>
+              <th>{{ t('admin_col_module') }}</th>
+              <th>{{ t('admin_col_status') }}</th>
+              <th>{{ t('admin_col_langs') }}</th>
+              <th>{{ t('admin_col_actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for module in course.modules %}
+              {% for lesson in module.lessons %}
+                <tr>
+                  <td>
+                    <strong>{{ lesson.slug }}</strong>
+                  </td>
+                  <td>{{ module.title or module.sort_order }}</td>
+                  <td>{{ t('admin_status_' + lesson.content_status) }}</td>
+                  <td>
+                    {% for lang in LANGS %}
+                      {% if lang in lesson.langs %}
+                        <span class="pill pill-mint">{{ LANG_SHORT[lang] }}</span>
+                      {% else %}
+                        <span class="badge badge-warn">{{ LANG_SHORT[lang] }} — {{ t('admin_missing') }}</span>
+                      {% endif %}
+                    {% endfor %}
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <a class="btn btn-sm" href="{{ url_for('admin.lesson_edit', lesson_id=lesson.id) }}">{{ t('admin_edit') }}</a>
+                      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.quiz_edit', lesson_id=lesson.id) }}">{{ t('admin_quiz') }}</a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endfor %}
+            {% if not course.lessons %}
+              <tr>
+                <td colspan="5" class="empty">{{ t('admin_no_lessons') }}</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -25,6 +25,18 @@
       {{ lesson.body_md | markdown }}
     </div>
 
+    {% if state and state.completed %}
+      <div class="panel reveal lesson-done">
+        <div class="panel-body">
+          <span class="pill pill-mint">{{ t('lesson_done') }}</span>
+          {% if state.score %}
+            <span class="pill">{{ t('quiz_points', n=state.score) }}</span>
+          {% endif %}
+          <a class="link-underline" href="{{ url_for('learner.quiz', slug=lesson.slug) }}">{{ t('lesson_continue') }} →</a>
+        </div>
+      </div>
+    {% endif %}
+
     <div class="lesson-actions">
       <form method="post" action="{{ url_for('learner.lesson_complete', slug=lesson.slug) }}">
         <button class="btn" type="submit">{{ t('lesson_continue') }} →</button>

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_quiz_title') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow"><a class="link-underline" href="{{ url_for('admin.dashboard') }}">{{ t('nav_admin') }}</a></span>
+    <h1>{{ t('admin_quiz_title') }}</h1>
+    <p class="lead">{{ t('admin_quiz_lead') }}</p>
+  </div>
+
+  {% if db_not_configured %}
+    <div class="notice notice-warn">{{ t('admin_db_missing') }}</div>
+  {% elif db_service_missing %}
+    <div class="notice notice-warn">{{ t('admin_db_service_missing') }}</div>
+  {% endif %}
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>{{ lesson.slug or t('admin_quiz_title') }}</h2>
+      <span class="pill">{{ draft | length }} — {{ t('admin_questions') }}</span>
+    </div>
+    <div class="panel-body">
+      <p class="hint">{{ t('admin_quiz_hint') }}</p>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('admin.quiz_edit', lesson_id=lesson.id) }}">
+    {% for question in draft %}
+      {% set qi = loop.index0 %}
+      <div class="panel mt-4">
+        <div class="panel-head">
+          <h2>{{ t('admin_question_n', n=loop.index) }}</h2>
+          <div class="actions">
+            <button class="btn btn-ghost btn-sm" type="submit" name="action" value="remove_question:{{ qi }}">{{ t('admin_remove_question') }}</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <input type="hidden" name="q{{ qi }}_id" value="{{ question.id or '' }}">
+
+          <div class="grid grid-3">
+            <div class="field">
+              <label for="q{{ qi }}_type">{{ t('admin_field_type') }}</label>
+              <select id="q{{ qi }}_type" name="q{{ qi }}_type">
+                {% for value in QUIZ_TYPES %}
+                  <option value="{{ value }}" {% if question.type == value %}selected{% endif %}>{{ t('admin_quiz_type_' + value) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="q{{ qi }}_points">{{ t('admin_field_points') }}</label>
+              <input type="number" id="q{{ qi }}_points" name="q{{ qi }}_points" value="{{ question.points }}" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="q{{ qi }}_sort">{{ t('admin_field_order') }}</label>
+              <input type="number" id="q{{ qi }}_sort" name="q{{ qi }}_sort" value="{{ question.sort_order }}" step="1">
+            </div>
+          </div>
+
+          {% for lang in LANGS %}
+            {% set tr = question.translations.get(lang, {}) %}
+            <div class="form-section">
+              <h3>{{ lang_name(lang) }}</h3>
+              <div class="field">
+                <label for="q{{ qi }}_prompt_{{ lang }}">{{ t('admin_field_prompt') }}</label>
+                <textarea id="q{{ qi }}_prompt_{{ lang }}" name="q{{ qi }}_prompt_{{ lang }}">{{ tr.get('prompt', '') }}</textarea>
+              </div>
+              <div class="field">
+                <label for="q{{ qi }}_scenario_{{ lang }}">{{ t('admin_field_scenario') }}</label>
+                <textarea id="q{{ qi }}_scenario_{{ lang }}" name="q{{ qi }}_scenario_{{ lang }}">{{ tr.get('scenario_md', '') }}</textarea>
+              </div>
+              {% if tr.get('scenario_md') %}
+                <div class="panel">
+                  <div class="panel-head">
+                    <h3>{{ t('admin_preview') }}</h3>
+                  </div>
+                  <div class="panel-body">{{ tr.get('scenario_md') | markdown }}</div>
+                </div>
+              {% endif %}
+              <div class="field">
+                <label for="q{{ qi }}_explanation_{{ lang }}">{{ t('admin_field_explanation') }}</label>
+                <textarea id="q{{ qi }}_explanation_{{ lang }}" name="q{{ qi }}_explanation_{{ lang }}">{{ tr.get('explanation', '') }}</textarea>
+              </div>
+            </div>
+          {% endfor %}
+
+          <h3>{{ t('admin_options') }}</h3>
+          <div class="table-wrap">
+            <table class="schedule">
+              <thead>
+                <tr>
+                  <th>{{ t('admin_option_correct') }}</th>
+                  {% for lang in LANGS %}
+                    <th>{{ lang_name(lang) }}</th>
+                  {% endfor %}
+                  <th>{{ t('admin_col_actions') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for option in question.options %}
+                  {% set oi = loop.index0 %}
+                  <tr>
+                    <td>
+                      <input type="hidden" name="q{{ qi }}_opt{{ oi }}_id" value="{{ option.id or '' }}">
+                      <label class="check" for="q{{ qi }}_opt{{ oi }}_correct">
+                        <input type="checkbox" id="q{{ qi }}_opt{{ oi }}_correct" name="q{{ qi }}_opt{{ oi }}_correct" value="1" {% if option.is_correct %}checked{% endif %}>
+                        <span class="small">{{ t('admin_option_correct') }}</span>
+                      </label>
+                    </td>
+                    {% for lang in LANGS %}
+                      {% set opt = option.translations.get(lang, {}) %}
+                      <td>
+                        <input type="text" name="q{{ qi }}_opt{{ oi }}_label_{{ lang }}" value="{{ opt.get('label', '') }}">
+                      </td>
+                    {% endfor %}
+                    <td>
+                      <button class="btn btn-ghost btn-sm" type="submit" name="action" value="remove_option:{{ qi }}:{{ oi }}">{{ t('admin_remove_option') }}</button>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="5" class="empty">{{ t('admin_no_options') }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="actions actions-spaced mt-4">
+            <button class="btn btn-ghost btn-sm" type="submit" name="action" value="add_option:{{ qi }}">{{ t('admin_add_option') }}</button>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="actions actions-spaced mt-4">
+      <button class="btn" type="submit" name="action" value="add_question">{{ t('admin_add_question') }}</button>
+      <button class="btn btn-ghost" type="submit" name="action" value="save">{{ t('admin_save') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin.lesson_edit', lesson_id=lesson.id) }}">{{ t('admin_back') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

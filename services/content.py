@@ -23,9 +23,9 @@ def _demo_courses(lang: str) -> list[dict]:
                 "duration_min": item["duration_min"],
                 "modules": item["modules"],
                 "lesson_count": item["lesson_count"],
+                "is_published": item.get("is_published", True),
                 "title": item["title"][lang],
                 "summary": item["summary"][lang],
-                "is_published": True,
                 "source": "demo",
             }
         )

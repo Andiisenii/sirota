@@ -1,5 +1,5 @@
 ﻿{% extends "base.html" %}
-{% block title %}Sirota â€” {{ t('hero_title') }}{% endblock %}
+{% block title %}Sirota — {{ t('hero_title') }}{% endblock %}
 
 {% block content %}
 <section class="aura-field">
@@ -141,7 +141,7 @@
       {% endfor %}
     </div>
     <div class="actions actions-spaced">
-      <a class="btn btn-ghost" href="{{ url_for('public.catalog') }}">{{ t('catalog_title') }} â†’</a>
+      <a class="btn btn-ghost" href="{{ url_for('public.catalog') }}">{{ t('catalog_title') }} →</a>
     </div>
   {% else %}
     <p class="empty">{{ t('catalog_empty') }}</p>

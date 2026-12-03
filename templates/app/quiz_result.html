@@ -39,9 +39,19 @@
           <p class="q-text">{{ result.question.prompt }}</p>
           {% if not result.correct %}
             <p class="result-answer">
-              <strong>{{ t('quiz_correct_answer') }}:</strong>
-              {{ result.question.options[result.expected[0] | int].label if result.expected else '' }}
+              <strong>{{ t('quiz_correct_answers') }}:</strong>
+              {% for idx in result.expected %}
+                {{ result.question.options[idx | int].label }}{% if not loop.last %}, {% endif %}
+              {% endfor %}
             </p>
+            {% if result.chosen %}
+              <p class="result-answer">
+                <strong>{{ t('quiz_your_answers') }}:</strong>
+                {% for idx in result.chosen %}
+                  {{ result.question.options[idx | int].label }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </p>
+            {% endif %}
           {% endif %}
           {% if result.question.explanation %}
             <div class="callout">

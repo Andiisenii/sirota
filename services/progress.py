@@ -19,7 +19,22 @@ def demo_mode() -> bool:
 
 
 def _session_progress() -> dict:
-    return session.setdefault("progress", {})
+    """Progresi brenda sesionit (modaliteti demo).
+
+    KUJDES: `session.setdefault()` nuk e shënon sesionin si të ndryshuar
+    (dict.setdefault nuk kalon nëpër __setitem__), ndaj Flask nuk e ruhte
+    cookie-në. Prandaj rishkruajmë çdo herë sesionin me `session["progress"] = data`.
+    """
+    data = session.get("progress")
+    if not isinstance(data, dict):
+        data = {}
+        session["progress"] = data
+    return data
+
+
+def _save_progress(data: dict) -> None:
+    """Shënon sesionin si të ndryshuar që të ruheet në cookie."""
+    session["progress"] = data
 
 
 def mark_lesson_complete(lesson_id: str, lesson_slug: str) -> None:
@@ -30,6 +45,7 @@ def mark_lesson_complete(lesson_id: str, lesson_slug: str) -> None:
         entry["completed"] = True
         entry.setdefault("score", 0)
         data[lesson_slug] = entry
+        _save_progress(data)
         return
     client = get_service_client()
     if not client:
@@ -63,6 +79,7 @@ def record_quiz_attempt(lesson_id: str, lesson_slug: str, score: int, passed: bo
         if passed:
             entry["completed"] = True
         data[lesson_slug] = entry
+        _save_progress(data)
         return
     client = get_service_client()
     if not client:
@@ -141,7 +158,11 @@ def course_percent(lessons: list[dict], progress: dict) -> int:
 
 # ------------------------------------------------------------------ certifikatat
 def _session_certificates() -> dict:
-    return session.setdefault("certificates", {})
+    data = session.get("certificates")
+    if not isinstance(data, dict):
+        data = {}
+        session["certificates"] = data
+    return data
 
 
 def issue_certificate(course_slug: str, course_title: str, score: int, lang: str = "sq") -> dict:
@@ -165,6 +186,7 @@ def issue_certificate(course_slug: str, course_title: str, score: int, lang: str
             "lang": lang,
         }
         store[course_slug] = certificate
+        session["certificates"] = store
         return certificate
 
     client = get_service_client()

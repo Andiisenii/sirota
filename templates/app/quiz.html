@@ -12,24 +12,41 @@
 
     <form method="post" action="{{ url_for('learner.quiz_submit', slug=lesson.slug) }}">
       {% for question in questions %}
+        {% set qidx = loop.index0 %}
         <div class="panel reveal quiz-question">
           <div class="panel-head">
             <h2>{{ t('quiz_question_n', n=loop.index) }}</h2>
-            <span class="pill">{{ t('quiz_points', n=question.points) }}</span>
+            <span class="pill">
+              {% if question.type == 'scenario' %}{{ t('quiz_scenario') }}
+              {% elif question.type == 'true_false' %}{{ t('quiz_true_false') }}
+              {% else %}{{ t('quiz_points', n=question.points) }}{% endif %}
+            </span>
           </div>
           <div class="panel-body">
             {% if question.scenario_md %}
               <div class="scenario">{{ question.scenario_md | markdown }}</div>
             {% endif %}
             <p class="q-text">{{ question.prompt }}</p>
-            <div class="choice-list">
-              {% for option in question.options %}
-                <label class="choice">
-                  <input type="radio" name="q{{ loop.index0 }}" value="{{ loop.index0 }}" required>
-                  <span>{{ option.label }}</span>
-                </label>
-              {% endfor %}
-            </div>
+            {% if question.type == 'multi' %}
+              <p class="hint">{{ t('quiz_select_all') }}</p>
+              <div class="choice-list">
+                {% for option in question.options %}
+                  <label class="choice">
+                    <input type="checkbox" name="q{{ qidx }}" value="{{ loop.index0 }}">
+                    <span>{{ option.label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="choice-list">
+                {% for option in question.options %}
+                  <label class="choice">
+                    <input type="radio" name="q{{ qidx }}" value="{{ loop.index0 }}" required>
+                    <span>{{ option.label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            {% endif %}
           </div>
         </div>
       {% endfor %}

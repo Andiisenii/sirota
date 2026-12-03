@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_lesson_title') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow"><a class="link-underline" href="{{ url_for('admin.dashboard') }}">{{ t('nav_admin') }}</a></span>
+    <h1>{{ lesson.slug or t('admin_lesson_title') }}</h1>
+    <p class="lead">{{ t('admin_lesson_lead') }}</p>
+  </div>
+
+  {% if db_not_configured %}
+    <div class="notice notice-warn">{{ t('admin_db_missing') }}</div>
+  {% elif db_service_missing %}
+    <div class="notice notice-warn">{{ t('admin_db_service_missing') }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('admin.lesson_edit', lesson_id=lesson.id) }}">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>{{ t('admin_lesson_fields') }}</h2>
+        {% if lesson.course %}<span class="pill">{{ lesson.course.slug }}</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        <div class="grid grid-3">
+          <div class="field">
+            <label for="duration_min">{{ t('admin_field_duration') }}</label>
+            <input type="number" id="duration_min" name="duration_min" value="{{ lesson.duration_min }}" min="0" step="1">
+          </div>
+          <div class="field">
+            <label for="passing_score">{{ t('admin_field_passing') }}</label>
+            <input type="number" id="passing_score" name="passing_score" value="{{ lesson.passing_score }}" min="0" max="100" step="1">
+          </div>
+          <div class="field">
+            <label for="content_status">{{ t('admin_field_status') }}</label>
+            <select id="content_status" name="content_status">
+              {% for value in CONTENT_STATUSES %}
+                <option value="{{ value }}" {% if lesson.content_status == value %}selected{% endif %}>{{ t('admin_status_' + value) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check" for="is_kids">
+            <input type="checkbox" id="is_kids" name="is_kids" value="1" {% if lesson.is_kids %}checked{% endif %}>
+            <span>{{ t('admin_field_kids') }}</span>
+          </label>
+          <p class="hint">{{ t('admin_hint_kids') }}</p>
+        </div>
+      </div>
+    </div>
+
+    {% for lang in LANGS %}
+      {% set tr = lesson.translations.get(lang, {}) %}
+      <div class="panel mt-4">
+        <div class="panel-head">
+          <h2>{{ lang_name(lang) }}</h2>
+          {% if lang in lesson.langs %}
+            <span class="pill pill-mint">{{ t('admin_present') }}</span>
+          {% else %}
+            <span class="badge badge-warn">{{ t('admin_missing') }}</span>
+          {% endif %}
+        </div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="title_{{ lang }}">{{ t('admin_field_title') }}</label>
+            <input type="text" id="title_{{ lang }}" name="title_{{ lang }}" value="{{ tr.get('title', '') }}">
+          </div>
+          <div class="field">
+            <label for="body_{{ lang }}">{{ t('admin_field_body') }}</label>
+            <textarea id="body_{{ lang }}" name="body_{{ lang }}">{{ tr.get('body_md', '') }}</textarea>
+            <p class="hint">{{ t('admin_markdown_hint') }}</p>
+          </div>
+          {% if tr.get('body_md') %}
+            <div class="panel">
+              <div class="panel-head">
+                <h3>{{ t('admin_preview') }}</h3>
+              </div>
+              <div class="panel-body">{{ tr.get('body_md') | markdown }}</div>
+            </div>
+          {% endif %}
+          <div class="field">
+            <label for="objectives_{{ lang }}">{{ t('admin_field_objectives') }}</label>
+            <textarea id="objectives_{{ lang }}" name="objectives_{{ lang }}">{{ tr.get('objectives_md', '') }}</textarea>
+          </div>
+          <div class="field">
+            <label for="source_refs_{{ lang }}">{{ t('admin_field_sources') }}</label>
+            <textarea id="source_refs_{{ lang }}" name="source_refs_{{ lang }}">{{ tr.get('source_refs', '') }}</textarea>
+            <p class="hint">{{ t('admin_hint_sources') }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="actions actions-spaced mt-4">
+      <button class="btn" type="submit" name="action" value="save">{{ t('admin_save') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin.quiz_edit', lesson_id=lesson.id) }}">{{ t('admin_quiz') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('admin.dashboard') }}">{{ t('admin_back_panel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

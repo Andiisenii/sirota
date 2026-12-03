@@ -1,4 +1,4 @@
-"""Testet e zonës së mësimit: kurs → leksion → kuiz → progres."""
+"""Testet e zonës së mësimit: kurs → leksion → kuiz → progres → certifikatë."""
 import os
 import sys
 
@@ -9,30 +9,46 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app import create_app  # noqa: E402
 from config import Config  # noqa: E402
 
+COURSE = "cyber-hygiene"
+APP = create_app(Config)
+APP.config.update(TESTING=True)
+
 
 @pytest.fixture()
 def client():
-    app = create_app(Config)
-    app.config.update(TESTING=True)
-    with app.test_client() as test_client:
+    with APP.test_client() as test_client:
         yield test_client
 
 
-def _first_lesson_slug() -> str:
-    from services.demo_content import DEMO_LESSONS
+def _lessons() -> list:
+    from services.lessons import get_course_lessons
 
-    return DEMO_LESSONS[0]["slug"]
+    with APP.app_context():
+        return get_course_lessons(COURSE, "sq")
+
+
+def _lesson(slug: str) -> dict:
+    from services.lessons import get_lesson
+
+    with APP.app_context():
+        return get_lesson(slug, "sq")
+
+
+def _first_lesson_slug() -> str:
+    items = _lessons()
+    assert items, "nuk ka leksione demo"
+    return items[0]["slug"]
 
 
 def test_dashboard_lists_courses(client):
     response = client.get("/app/")
     assert response.status_code == 200
-    assert b"Sirota" in response.data
 
 
 def test_course_page_lists_lessons(client):
-    response = client.get("/app/course/cyber-hygiene")
+    response = client.get(f"/app/course/{COURSE}")
     assert response.status_code == 200
+    assert response.data.count(b'class="lesson-row"') >= 1
 
 
 def test_lesson_page_renders_markdown(client):
@@ -44,29 +60,111 @@ def test_lesson_page_renders_markdown(client):
 def test_quiz_page_has_questions(client):
     response = client.get(f"/app/lesson/{_first_lesson_slug()}/quiz")
     assert response.status_code == 200
-    assert b'input type="radio"' in response.data or b'name="q0"' in response.data
+    assert b'name="q0"' in response.data
 
 
-def test_quiz_submission_scores_and_shows_explanation(client):
+def test_quiz_with_all_correct_answers_scores_100(client):
     slug = _first_lesson_slug()
-    response = client.post(
-        f"/app/lesson/{slug}/quiz",
-        data={"q0": "1", "q1": "0"},
-    )
+    lesson = _lesson(slug)
+    questions = lesson["quiz"]
+    payload = {}
+    for index, question in enumerate(questions):
+        correct = [str(i) for i, option in enumerate(question["options"]) if option["correct"]]
+        payload[f"q{index}"] = correct
+    response = client.post(f"/app/lesson/{slug}/quiz", data=payload)
     assert response.status_code == 200
-    assert b"quiz_result" not in response.data
-    # përgjigjja e parë është e saktë (opsioni 1), e dyta gabon (opsioni 0 është i saktë)
-    assert b"50%" in response.data or b"0%" in response.data
+    assert b"100%" in response.data
 
 
-def test_progress_is_kept_in_session(client):
+def test_quiz_with_wrong_answers_shows_explanation(client):
     slug = _first_lesson_slug()
-    client.post(f"/app/lesson/{slug}/complete")
+    lesson = _lesson(slug)
+    questions = lesson["quiz"]
+    payload = {}
+    for index, question in enumerate(questions):
+        wrong = [
+            str(i) for i, option in enumerate(question["options"]) if not option["correct"]
+        ]
+        payload[f"q{index}"] = wrong or ["0"]
+    response = client.post(f"/app/lesson/{slug}/quiz", data=payload)
+    assert response.status_code == 200
+    assert b"0%" in response.data
+
+
+def test_progress_is_kept_and_course_completes(client):
+    items = _lessons()
+    for item in items:
+        client.post(f"/app/lesson/{item['slug']}/complete")
     response = client.get("/app/")
     assert response.status_code == 200
-    assert "E përfunduar".encode("utf-8") in response.data or b"Completed" in response.data
+    assert "E përfunduar".encode("utf-8") in response.data
+
+
+def test_certificate_is_issued_after_completion(client):
+    items = _lessons()
+    for item in items:
+        client.post(f"/app/lesson/{item['slug']}/complete")
+    listing = client.get("/app/certificates")
+    assert listing.status_code == 200
+    assert b"SIROTA-" in listing.data  # kodi i certifikatës
+
+    pdf = client.get(f"/app/certificate/{COURSE}.pdf")
+    assert pdf.status_code == 200
+    assert pdf.data.startswith(b"%PDF")
 
 
 def test_missing_lesson_returns_404(client):
     response = client.get("/app/lesson/ky-leksion-nuk-ekziston")
     assert response.status_code == 404
+
+
+def test_certificate_pdf_requires_issued_certificate(client):
+    response = client.get("/app/certificate/cyber-hygiene.pdf")
+    assert response.status_code == 404
+
+
+def test_quiz_form_uses_one_name_per_question(client):
+    """Çdo pyetje ka emrin e vet (loop i brendshëm nuk duhet të hijeksojë të jashtin)."""
+    import re
+
+    slug = _first_lesson_slug()
+    lesson = _lesson(slug)
+    response = client.get(f"/app/lesson/{slug}/quiz")
+    assert response.status_code == 200
+    names = re.findall(r'name="(q\d+)"', response.get_data(as_text=True))
+    assert len(set(names)) == len(lesson["quiz"]), "emrat e input-eve duhet të jenë unikë për pyetje"
+    assert names == sorted(names, key=lambda n: int(n[1:]))  # renditje e qëndrueshme
+
+
+def test_multi_choice_question_accepts_several_answers(client):
+    """Pyetjet 'multi' duhet të pranohen me disa përgjigje të sakta."""
+    from services.lessons import get_course_lessons, get_lesson
+
+    slug = None
+    with APP.app_context():
+        for item in get_course_lessons(COURSE, "sq"):
+            for question in item.get("quiz", []):
+                if question.get("type") == "multi":
+                    slug = item["slug"]
+                    break
+            if slug:
+                break
+    assert slug, "ka duhur të ketë pyetje 'multi' në përmbajtjen demo"
+    with APP.app_context():
+        lesson = get_lesson(slug, "sq")
+    payload = {}
+    for index, question in enumerate(lesson["quiz"]):
+        correct = [str(i) for i, o in enumerate(question["options"]) if o["correct"]]
+        payload[f"q{index}"] = correct
+    response = client.post(f"/app/lesson/{slug}/quiz", data=payload)
+    assert response.status_code == 200
+    assert b"100%" in response.data
+
+
+def test_progress_survives_between_requests(client):
+    """Progresi duhet të mbahet pas një kërkese (cookie e sesionit)."""
+    slug = _first_lesson_slug()
+    client.post(f"/app/lesson/{slug}/complete")
+    response = client.get(f"/app/lesson/{slug}")
+    assert response.status_code == 200
+    assert "E përfunduar".encode("utf-8") in response.data

@@ -11,7 +11,8 @@ DEMO_COURSES = [
         "level": "basics",
         "duration_min": 45,
         "modules": 5,
-        "lesson_count": 17,
+        "lesson_count": 15,
+        "is_published": True,
         "title": {
             "sq": "Higjiena kibernetike",
             "en": "Cyber Hygiene",
@@ -48,6 +49,7 @@ DEMO_COURSES = [
     },
     {
         "slug": "phishing-social-engineering",
+        "is_published": False,
         "audience": "employees",
         "level": "intermediate",
         "duration_min": 40,
@@ -86,6 +88,7 @@ DEMO_COURSES = [
     },
     {
         "slug": "security-for-managers",
+        "is_published": False,
         "audience": "employees",
         "level": "advanced",
         "duration_min": 50,
@@ -124,6 +127,7 @@ DEMO_COURSES = [
     },
     {
         "slug": "security-for-parents-teachers",
+        "is_published": False,
         "audience": "parents",
         "level": "basics",
         "duration_min": 35,

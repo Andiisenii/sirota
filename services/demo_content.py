@@ -60,7 +60,7 @@ Fjalëkalimi i fortë nuk është thjesht një varg me shenja të çuditshme. Ë
 Rregulli më i thjeshtë është ky:
 
 - **Të paktën 12–16 shenja** — sa më gjatë, aq më mirë.
-- **Fjalë të pashlidhura** — “kafe-mol-bukë-shqerrë-llap” është më e fortë se “P@ssw0rd!”.
+- **Fjalë të pashlidhura** — „kafe-mol-bukë-shqerrë-llap“ është më e fortë se „P@ssw0rd!“.
 - **Asnjë informim personal** — mos përdorni datën e lindjes, emrin e familjes ose emrin e kompanisë.
 - **Unik për çdo llogari** — një fjalëkalim i vetëm, jo i përsëritur.
 
@@ -126,7 +126,7 @@ An alternative would be `Coffee-Mug-Bread-Window-Moon` — the same number of wo
 Најпростото правило е ова:
 
 - **Најмалку 12–16 знаци** — подолго е подобро.
-- **Независни зборови** — „кафе-чаша-леб-прозорец" е посилно од „P@ssw0rd!".
+- **Независни зборови** — „кафе-чаша-леб-прозорец” е посилно од „P@ssw0rd!”.
 - **Без лични податоци** — никогаш не користите датум на раѓање, име на семејството или име на компанијата.
 - **Уникатна за секоја сметка** — една различна лозинка, не истата искористена повторно.
 
@@ -295,7 +295,7 @@ An alternative would be `Coffee-Mug-Bread-Window-Moon` — the same number of wo
         "body_md": {
             "sq": """## Pse një fjalëkalim i vetëm nuk mjafton
 
-Arsya më e zakonshme pse një llogari thyhet nuk është fjalëkalimi i dobët, por **përsëritja e tij**. Nëse e përdorni të njëjtin fjalëkalim në email, intranet dhe bankë, një vjedhje e vetme jep hyrje në të tria. Sulmuesit e dinë këtë dhe testojnë një fjalëkalim të vjedhur në dhjetëra faqe të tjera — kjo quhet “spray” dhe është shumë i zakonshëm.
+Arsya më e zakonshme pse një llogari thyhet nuk është fjalëkalimi i dobët, por **përsëritja e tij**. Nëse e përdorni të njëjtin fjalëkalim në email, intranet dhe bankë, një vjedhje e vetme jep hyrje në të tria. Sulmuesit e dinë këtë dhe testojnë një fjalëkalim të vjedhur në dhjetëra faqe të tjera — kjo quhet „spray“ dhe është shumë i zakonshëm.
 
 Rregulli i artë: **një llogari, një fjalëkalim**. Kur ndryshon një fjalëkalim, ndryshohen të gjitha llogaritë që përdorin të njëjtin.
 
@@ -353,7 +353,7 @@ In these cases, do not just change one symbol. Generate a completely new passwor
 """,
             "mk": """## Зошто една силна лозинка не е доволна
 
-Најчестата причина зошто некоја сметка се пробива не е слабата лозинка, туку **нејзината повторна употреба**. Ако истата лозинка ја користите за е-пошта, интранет и банка, едно крадење дава пристап до сите три. Нападувачите го знаат тоа: земаат украдена лозинка и ја пробуваат на десетки други сервиси. Тоа се вика „наводнување на податоци" и е многу често.
+Најчестата причина зошто некоја сметка се пробива не е слабата лозинка, туку **нејзината повторна употреба**. Ако истата лозинка ја користите за е-пошта, интранет и банка, едно крадење дава пристап до сите три. Нападувачите го знаат тоа: земаат украдена лозинка и ја пробуваат на десетки други сервиси. Тоа се вика „наводнување на податоци” и е многу често.
 
 Златното правило: **една сметка, една лозинка**. Кога ја менувате една лозинка, ги менувате сите сметки што ја делелеле.
 
@@ -489,7 +489,7 @@ In these cases, do not just change one symbol. Generate a completely new passwor
         },
         "objectives": {
             "sq": [
-                "Të kuptoni çfarë do të thotë “dy faktorë” dhe pse shtresa e dytë ka rëndësi",
+                "Të kuptoni çfarë do të thotë „dy faktorë“ dhe pse shtresa e dytë ka rëndësi",
                 "Të zgjidhni mes kodit me njëherë, aplikacionit të autentikimit dhe çelësit fizik",
                 "Të veproni shpejt dhe i sigurt kur ju vidhet kodi ose pajisja e MFA-së",
             ],
@@ -499,7 +499,7 @@ In these cases, do not just change one symbol. Generate a completely new passwor
                 "Act quickly and safely when your MFA code or device is stolen",
             ],
             "mk": [
-                "Да разберете што значи „два фактора" и зошто е важен вториот слој",
+                "Да разберете што значи „два фактора“ и зошто е важен вториот слој",
                 "Да изберете меѓу еднократни кодови, апликација за авентикација и физички клуч",
                 "Да действувате брзо и безбедно кога ви е украден кодот или уредот за МФА",
             ],
@@ -604,12 +604,12 @@ If you lose control of your MFA, act carefully:
                 "type": "scenario",
                 "points": 10,
                 "prompt": {
-                    "sq": "Në telefon ju vjen mesazh nga një numër i panjohur: “Për të siguruar llogarinë tuaj, dërgoni menjëherë kodin që keni marrë nga SMS-i juaj.” Çfarë bëni?",
+                    "sq": "Në telefon ju vjen mesazh nga një numër i panjohur: „Për të siguruar llogarinë tuaj, dërgoni menjëherë kodin që keni marrë nga SMS-i juaj.“ Çfarë bëni?",
                     "en": "A message from an unknown number arrives on your phone: “To secure your account, send us immediately the code you received by SMS.” What do you do?",
-                    "mk": "На вашиот телефон доаѓа порака од непознат број: „За да ја обезбедите вашата сметка, испратете веднаш кодот што го добивте по СМС." Што правите?",
+                    "mk": "На вашиот телефон доаѓа порака од непознат број: „За да ја обезбедите вашата сметка, испратете веднаш кодот што го добивте по СМС.“ Што правите?",
                 },
                 "scenario_md": {
-                    "sq": "Mesazhi duket i panjoftë dhe përmend një punë që nuk e keni kërkuar ju.",
+                    "sq": "Mesazhi duket i panjohur dhe përmend një punë që nuk e keni kërkuar ju.",
                     "en": "The message looks unknown and refers to an action you never requested.",
                     "mk": "Пораката изгледа непозната и се однесува на дејствие што никогаш не сте го побарале.",
                 },
@@ -798,9 +798,9 @@ Edhe pse teknologjia po ndryshon, objektivet janë gjithmonë të njëjtat: **t�
 
 ## Shenjat që duhen parë
 
-- **Urgjencë artificiale** — “brenda dy orëve”, “llogaria juaj do të mbyllet nesër”.
+- **Urgjencë artificiale** — „brenda dy orëve“, „llogaria juaj do të mbyllet nesër“.
 - **Kërkesë për veprim të çuditshëm** — një bankë nuk ju kërkon fjalëkalimin me email.
-- **Përgjigje generike** — “I dashur klient” ose “I nderuar z. X”, në vend të emrit tuaj.
+- **Përgjigje generike** — „I dashur klient“ ose „I nderuar z. X“, në vend të emrit tuaj.
 - **Domen i ngjashëm** — një shkronjë e ndryshuar mund të fshihet në adresë.
 - **Ndryshim i papritur** — gabime teksti, ngjyra të çuditshme ose buton që dërton te faqe të huaja.
 
@@ -860,9 +860,9 @@ Before you open a link or an attachment:
 
 ## Знаците на кои треба да се внимава
 
-- **Вешталеност** — „во рок од два часа", „вашата сметка ќе биде затворена утре".
+- **Вешталеност** — „во рок од два часа”, „вашата сметка ќе биде затворена утре”.
 - **Барање за необично дејство** — банката никогаш не ја бара вашата лозинка по е-пошта.
-- **Општи формулации** — „Почитувани клиенте" или „Почитувани г-дин Х" наместо вашето име.
+- **Општи формулации** — „Почитувани клиенте” или „Почитувани г-дин Х” наместо вашето име.
 - **Сличен домен** — една поинаква буква може да се скрие во адресата.
 - **Неочекуван стил** — грешки во пишувањето, чудни бои или копче што води некаде друго.
 
@@ -889,9 +889,9 @@ Before you open a link or an attachment:
                 "type": "scenario",
                 "points": 10,
                 "prompt": {
-                    "sq": "Merrni email nga “Departamenti i Burimeve Njerëzore” me domen `hr-albn.net`, që ju kërkon ta konfirmoni llogarinë duke klikuar një buton “Konfirmo të dhënat”. Çfarë do të bënit?",
+                    "sq": "Merrni email nga „Departamenti i Burimeve Njerëzore“ me domen `hr-albn.net`, që ju kërkon ta konfirmoni llogarinë duke klikuar një buton „Konfirmo të dhënat“. Çfarë do të bënit?",
                     "en": "You receive an email from “Human Resources” on the domain `hr-albn.net` asking you to confirm your account by clicking a “Confirm your details” button. What do you do?",
-                    "mk": "Добивате е-пошта од „Човечки ресурси" на доменот `hr-albn.net` што бара да ја потврдите вашата сметка со клик на копче „Потврди ги податоците". Што правите?",
+                    "mk": "Добивате е-пошта од „Човечки ресурси“ на доменот `hr-albn.net` што бара да ја потврдите вашата сметка со клик на копче „Потврди ги податоците“. Што правите?",
                 },
                 "scenario_md": {
                     "sq": "Emaili duket zyrtar: ka logon dhe nënshkrimin e një personi që njihni.",
@@ -1032,9 +1032,9 @@ Phishing-i vjen nga email-i, nga SMS-i, nga telefonata dhe nga rrjetet sociale. 
 
 **Email-i** përdor lidhje që fshihin destinacionin, skedarë bashkëngjitur me zgjerime të çuditshme si `.zip` ose `.html`, dhe ndarje të gabuar të fjalëve për të shmangur filtrat automatikë.
 
-**SMS-i** është i shkurtër dhe i përgjithshëm: “Llogaria juaj u bllokua, konfirmoni këtu”. Numrat që përdoren janë lokalë, ndërsa faqja që hapet duket krejt e vërtetë.
+**SMS-i** është i shkurtër dhe i përgjithshëm: „Llogaria juaj u bllokua, konfirmoni këtu“. Numrat që përdoren janë lokalë, ndërsa faqja që hapet duket krejt e vërtetë.
 
-**Telefoni** përdor zë të autoritetit: dikush pretendon të jetë nga IT-ja ose nga banka dhe kërkon kodin, PIN-in ose që të vendosni një “ndihmës sigurie” në ekran. Nuk ekziston asnjë bankë apo kompani që kërkon PIN-in tuaj.
+**Telefoni** përdor zë të autoritetit: dikush pretendon të jetë nga IT-ja ose nga banka dhe kërkon kodin, PIN-in ose që të vendosni një „ndihmës sigurie“ në ekran. Nuk ekziston asnjë bankë apo kompani që kërkon PIN-in tuaj.
 
 ## Kontrolli i tre sekondave
 
@@ -1044,7 +1044,7 @@ Kur vjen një kërkesë e beftë, kontrolloni tri gjëra:
 - A është kërkesa e tillë normale për atë person?
 - A ju kërkon të zgjidhni diçka që keni bërë vetë — një kod, një kredencial, një instalim?
 
-Nëse përgjigjja është “jo” te njëri prej tyre, nuk veproni. Kërkoni kontaktin e zyrtër nga faqja zyrtare dhe ju vetë.
+Nëse përgjigjja është „jo“ te njëri prej tyre, nuk veproni. Kërkoni kontaktin e zyrtër nga faqja zyrtare dhe ju vetë.
 
 ### Përmbledhje
 
@@ -1088,9 +1088,9 @@ If the answer is “no” to any of them, do not act. Find the official contact 
 
 **Е-поштата** користи линкови што го сокриваат одредиштето, прилози со необични наставки како `.zip` или `.html`, и намерни грешки за да ги избегнат автоматските филтри.
 
-**СМС-от** е краток и нејасен: „Вашата сметка е блокирана, потврдете тука". Броевите често се локални, а страницата што се отвора изгледа целосно вистинска.
+**СМС-от** е краток и нејасен: „Вашата сметка е блокирана, потврдете тука”. Броевите често се локални, а страницата што се отвора изгледа целосно вистинска.
 
-**Телефонскиот повик** ја користи авторитетот на гласот: некој се претставува како ИТ или од банката и бара кодот, ПИН-от или бара да инсталирате „помошник за безбедност" на екранот. Ниту една банка или компанија никогаш не го бара вашиот ПИН.
+**Телефонскиот повик** ја користи авторитетот на гласот: некој се претставува како ИТ или од банката и бара кодот, ПИН-от или бара да инсталирате „помошник за безбедност” на екранот. Ниту една банка или компанија никогаш не го бара вашиот ПИН.
 
 ## Проверка од три секунди
 
@@ -1100,7 +1100,7 @@ If the answer is “no” to any of them, do not act. Find the official contact 
 - Дали ова барање е нормално за тоа лице или таа организација?
 - Бараат ли да завршите нешто што само вие би биле го направиле — код, податок за најава, инсталација?
 
-Ако на кој било од нив одговорот е „не", не дејствувајте. Пронајдете го официјалниот контакт на официјалната страница, сами.
+Ако на кој било од нив одговорот е „не”, не дејствувајте. Пронајдете го официјалниот контакт на официјалната страница, сами.
 
 ### О summarised
 
@@ -1253,10 +1253,10 @@ If the answer is “no” to any of them, do not act. Find the official contact 
 
 Mashtrimet nuk përdorin vetëm email. Ato përdorin **njerëz**: dikush që ju bind me zë të ngurtë, me afat, me autoritet ose me frikë. Mekanizmat më të zakonshëm janë:
 
-- **Urgjencë** — “kjo ofertë mbaron nesër”, “llogaria do të mbyllet brenda orës”.
-- **Autoritet** — “mësuesi juaj”, “taksa”, “sanksionet”.
-- **Frika** — “video juaj po qarkulon”, “karta do të bllokohet”.
-- **Zbutja** — “kemi një ofertë speciale për ju”, “një mërshije falas për kredencialet tuaja”.
+- **Urgjencë** — „kjo ofertë mbaron nesër“, „llogaria do të mbyllet brenda orës“.
+- **Autoritet** — „mësuesi juaj“, „taksa“, „sanksionet“.
+- **Frika** — „video juaj po qarkulon“, „karta do të bllokohet“.
+- **Zbutja** — „kemi një ofertë speciale për ju“, „një mërshije falas për kredencialet tuaja“.
 
 ## Teknikat e reja
 
@@ -1273,7 +1273,7 @@ Kur vjen diçka e pazotë:
 3. **Kërkoni kohë.** Ndonjë kërkesë e vërtetë nuk ka pse të humbë një natë gjumi.
 4. **Raportoni** në kanalin që organizata juaj ka për raportim (shih modulin 5).
 
-Nëse të thonë “po, por vetëm tani”, saktësisht kjo është arsyeja për të ndarë kohën me kujdes.
+Nëse të thonë „po, por vetëm tani“, saktësisht kjo është arsyeja për të ndarë kohën me kujdes.
 
 ### Përmbledhje
 
@@ -1317,10 +1317,10 @@ If they tell you “yes, but only right now”, that is exactly the reason to sl
 
 Измамите не се базираат само на е-пошта. Тие се базираат на **луѓе**: некој што ве убедува со цврст глас, со краен рок, со авторитет или со страв. Најчестите механизми се:
 
-- **Итност** — „оваа понуда завршува утре", „сметката ќе се затвори за еден час".
-- **Авторитет** — „вашиот раководител", „даночното одделение", „глобата".
-- **Страв** — „вашето видео се шири", „картата ќе биде блокирана".
-- **Ласкање** — „имаме специјална понуда за вас", „бесплатно унапреддување за вашата сметка".
+- **Итност** — „оваа понуда завршува утре”, „сметката ќе се затвори за еден час”.
+- **Авторитет** — „вашиот раководител”, „даночното одделение”, „глобата”.
+- **Страв** — „вашето видео се шири”, „картата ќе биде блокирана”.
+- **Ласкање** — „имаме специјална понуда за вас”, „бесплатно унапреддување за вашата сметка”.
 
 ## Постари техники
 
@@ -1337,7 +1337,7 @@ If they tell you “yes, but only right now”, that is exactly the reason to sl
 3. **Барајте време.** Вистинско барање никогаш не мора да ви ја дену ноќта.
 4. **Пријавете го** преку каналот што вашата организација го има за пријавување (видете модул 5).
 
-Ако ви кажат „да, но само сега", токму тоа е причината да забавите.
+Ако ви кажат „да, но само сега”, токму тоа е причината да забавите.
 
 ### О summarised
 
@@ -1351,9 +1351,9 @@ If they tell you “yes, but only right now”, that is exactly the reason to sl
                 "type": "scenario",
                 "points": 10,
                 "prompt": {
-                    "sq": "Në një mesazh në telefon ju thuhet: “Soni, unë jam drejtori, jam jashtë në takim dhe nuk kam mundësi të flas. Më dërgoni menjëherë numrin e kartës që të bëj një pagesë për një punëtor të ri.” Çfarë do të bënit?",
+                    "sq": "Në një mesazh në telefon ju thuhet: „Soni, unë jam drejtori, jam jashtë në takim dhe nuk kam mundësi të flas. Më dërgoni menjëherë numrin e kartës që të bëj një pagesë për një punëtor të ri.“ Çfarë do të bënit?",
                     "en": "A phone message says: “Hi, this is the director. I am in a meeting and cannot talk right now. Send me your card number immediately so I can pay a new employee.” What do you do?",
-                    "mk": "Во телефонска порака ви се вели: „Здраво, јас сум директорот, сум на состанок и не можам сега да зборувам. Испратете ми веднаш бројот на картата за да платам нов работник." Што правите?",
+                    "mk": "Во телефонска порака ви се вели: „Здраво, јас сум директорот, сум на состанок и не можам сега да зборувам. Испратете ми веднаш бројот на картата за да платам нов работник.“ Што правите?",
                 },
                 "scenario_md": {
                     "sq": "Mesazhi vjen nga numri i drejtorit dhe përmend një punëtor të ri që nuk e njihni.",
@@ -1452,9 +1452,9 @@ If they tell you “yes, but only right now”, that is exactly the reason to sl
                 "type": "single",
                 "points": 10,
                 "prompt": {
-                    "sq": "Një mesazh ju njofton se keni fituar një çmim dhe kërkon një “taksë dërgesje” para se t'jua dërgesh. Çfarë bëni?",
+                    "sq": "Një mesazh ju njofton se keni fituar një çmim dhe kërkon një „taksë dërgesje“ para se t'jua dërgesh. Çfarë bëni?",
                     "en": "A message says you have won a prize and asks for a “delivery fee” before sending it. What do you do?",
-                    "mk": "Порака ве известува дека сте освоиле награда и бара „такса за доставање" пред да ви ја испрати. Што правите?",
+                    "mk": "Порака ве известува дека сте освоиле награда и бара „такса за доставање“ пред да ви ја испрати. Што правите?",
                 },
                 "options": [
                     {
@@ -1491,15 +1491,16 @@ If they tell you “yes, but only right now”, that is exactly the reason to sl
                     },
                 ],
                 "explanation": {
-                    "sq": "Çdo kërkesë për para për të marrë një çmim është mashtrim. Edhe një “taksë e vogël” është vetëm hapi i parë: kërkesa vijnë gjithmonë me shumëfish.",
+                    "sq": "Çdo kërkesë për para për të marrë një çmim është mashtrim. Edhe një „taksë e vogël“ është vetëm hapi i parë: kërkesa vijnë gjithmonë me shumëfish.",
                     "en": "Any request for money in order to receive a prize is a scam. Even a small “fee” is only the first step: the demands always grow.",
-                    "mk": "Секое барање за пари за да добиете награда е измама. Дури и мала „такса" е само првиот чекор: барањата секогаш се зголемуваат.",
+                    "mk": "Секое барање за пари за да добиете награда е измама. Дури и мала „такса“ е само првиот чекор: барањата секогаш се зголемуваат.",
                 },
             },
         ],
     },
     # =================================================================
     # MODULI 3 — PAJISJET, UPDATE-T DHE BACKUP
+    # =================================================================
     # =================================================================
     {
         "slug": "pajisjet-e-punes",
@@ -1539,7 +1540,7 @@ If they tell you “yes, but only right now”, that is exactly the reason to sl
         "body_md": {
             "sq": """## Pajisja juaj është portë drejt informacionit
 
-Kush ka kontrollin e pajisjes suaj ka zakonisht edhe çfarëdo gjë që ju shkruani aty. Prandaj puna nuk nis me pyetjen “a e kam email-in të sigurt”, por me vetë pajisjen.
+Kush ka kontrollin e pajisjes suaj ka zakonisht edhe çfarëdo gjë që ju shkruani aty. Prandaj puna nuk nis me pyetjen „a e kam email-in të sigurt“, por me vetë pajisjen.
 
 Tri masa bazë:
 
@@ -1748,14 +1749,14 @@ If you lose a device, tell the security team immediately. Reporting it within th
         "body_md": {
             "sq": """## Ku vijnë instalimet
 
-Shumica e instalimeve të padëshirueshme vijnë nga tri vende: reklama që shfaqet me “merr tani”, faqe që ju kërkojnë “lejo njoftimet” pa arsye, dhe arkive që merrni me email. Të gjitha kanë të njëjtin model — **ju klikoni, sistemi instalon vetë**.
+Shumica e instalimeve të padëshirueshme vijnë nga tri vende: reklama që shfaqet me „merr tani“, faqe që ju kërkojnë „lejo njoftimet“ pa arsye, dhe arkive që merrni me email. Të gjitha kanë të njëjtin model — **ju klikoni, sistemi instalon vetë**.
 
 ## Rregullet para se të instaloni
 
 - **Nga burimi zyrtar** — vetëm nga faqja e zhvilluesit ose dyqani i aplikacioneve.
 - **Kontrolloni lejet** — një kalkulator nuk ka pse të lexojë kontaktet tuaja ose të ndiqë pozicionin.
 - **Hiqni shtojcat që nuk i përdorni** — çdo shtojëse është kod që punon në llogarinë tuaj.
-- **Mos instaloni nga një “kryerje e detyrës” në telefon** — është një nga rrugët më të zakonshme për programe të dëmtuara.
+- **Mos instaloni nga një „kryerje e detyrës“ në telefon** — është një nga rrugët më të zakonshme për programe të dëmtuara.
 
 ## Vetëkontrolli në dy minuta
 
@@ -1769,7 +1770,7 @@ Nëse diçka nuk përshtatet, hiqeni dhe njoftoni ekipin e sigurisë. Mos fshini
 
 ## Rregulli i artë
 
-Nëse nuk e kuptoni pse një program kërkon një leje të caktuar, ai nuk është programi që ju duhet. Kjo vlen edhe për shtojcat “falas” që duken se ju kursojnë kohë.
+Nëse nuk e kuptoni pse një program kërkon një leje të caktuar, ai nuk është programi që ju duhet. Kjo vlen edhe për shtojcat „falas“ që duken se ju kursojnë kohë.
 
 ### Përmbledhje
 
@@ -1810,14 +1811,14 @@ If you cannot explain why a program needs a particular permission, it is not the
 """,
             "mk": """## Од каде доаѓаат инсталациите
 
-Повеќето несакани инсталации доаѓаат од три места: реклама што нуди „бесплатна задача", страница што бара да дозволите известувања без причина, и архива што пристигнува по е-пошта. Сите го следат истиот модел — **вие кликате, системот сам инсталира**.
+Повеќето несакани инсталации доаѓаат од три места: реклама што нуди „бесплатна задача”, страница што бара да дозволите известувања без причина, и архива што пристигнува по е-пошта. Сите го следат истиот модел — **вие кликате, системот сам инсталира**.
 
 ## Правила пред инсталација
 
 - **Од официјалниот извор** — само од страницата на програмерот или од продавницата на апликации.
 - **Проверете ги дозволите** — калкулаторот нема никаква причина да ги чита вашите контакти или да ја следи вашата локација.
 - **Отстранете ги додадниците што не ги користите** — секој додадник е код што работи во вашата сметка.
-- **Никогаш не инсталирајте од „задача" на телефонот** — тоа е еден од најчестите патишта за штетен софтвер.
+- **Никогаш не инсталирајте од „задача” на телефонот** — тоа е еден од најчестите патишта за штетен софтвер.
 
 ## Самопроверка за две минути
 
@@ -1831,7 +1832,7 @@ If you cannot explain why a program needs a particular permission, it is not the
 
 ## Златно правило
 
-Ако не можете да објасните зошто некоја програма бара одредено дозвола, тогаш тоа не е програмата што ви е потребна. Тоа важи и за „бесплатните" додадници што изгледаат како да ве учат.
+Ако не можете да објасните зошто некоја програма бара одредено дозвола, тогаш тоа не е програмата што ви е потребна. Тоа важи и за „бесплатните” додадници што изгледаат како да ве учат.
 
 ### О summarised
 
@@ -1845,9 +1846,9 @@ If you cannot explain why a program needs a particular permission, it is not the
                 "type": "scenario",
                 "points": 10,
                 "prompt": {
-                    "sq": "Ndërsa punoni, del një kërkesë që thotë “Lejo ndarjen e ekranit” nga një faqe që nuk e keni kërkuar ju. Çfarë bëni?",
+                    "sq": "Ndërsa punoni, del një kërkesë që thotë „Lejo ndarjen e ekranit“ nga një faqe që nuk e keni kërkuar ju. Çfarë bëni?",
                     "en": "While you are working, a page you never opened asks you to “allow screen sharing”. What do you do?",
-                    "mk": "Додека работите, се појавува страница што никогаш не сте ја отвориле и бара „Дозволи споделување на екранот". Што правите?",
+                    "mk": "Додека работите, се појавува страница што никогаш не сте ја отвориле и бара „Дозволи споделување на екранот“. Што правите?",
                 },
                 "scenario_md": {
                     "sq": "Faqja duket si ndonjë panel i thjeshtë dhe butoni është i vetmi gjë që duhet shtypur.",
@@ -1905,9 +1906,9 @@ If you cannot explain why a program needs a particular permission, it is not the
                 "options": [
                     {
                         "label": {
-                            "sq": "Reklama që ofron një “kryerje të detyrës falas”",
+                            "sq": "Reklama që ofron një „kryerje të detyrës falas“",
                             "en": "An advertisement offering a “free task”",
-                            "mk": "Реклама што нуди „бесплатна задача"",
+                            "mk": "Реклама што нуди „бесплатна задача“",
                         },
                         "correct": True,
                     },
@@ -2280,9 +2281,9 @@ And keep one simple rule for passwords: **store password copies outside email an
             ],
         },
         "body_md": {
-            "sq": """## Fjalët “e sigurt” dhe “e hapur”
+            "sq": """## Fjalët „e sigurt“ dhe „e hapur“
 
-Emri i rrjetit nuk thotë asgjë. Një rrjet që quhet “Stafi-Office” ose “Kafe-Klientëve” mund të jetë i vërtetë, por mund të jetë edhe i vendosur nga dikush që dëshiron të lexojë trafikun tuaj.
+Emri i rrjetit nuk thotë asgjë. Një rrjet që quhet „Stafi-Office“ ose „Kafe-Klientëve“ mund të jetë i vërtetë, por mund të jetë edhe i vendosur nga dikush që dëshiron të lexojë trafikun tuaj.
 
 Dallojeni dy gjëra:
 
@@ -2293,8 +2294,8 @@ Dallojeni dy gjëra:
 
 - Emër rrjeti që imitojnë një rrjet tjetër, me një shkronjë të ndryshuar.
 - Rrjetet e hapura me emra që tingëllojnë si hotele apo qendra tregtare.
-- Një portal që kërkon “identifikim falas” ose “pranë falas” në një rrjet privat.
-- Njoftim që rrjeti juaj “kërkon rinovim të kodit” — rrafëfimi i rrjeteve.
+- Një portal që kërkon „identifikim falas“ ose „pranë falas“ në një rrjet privat.
+- Njoftim që rrjeti juaj „kërkon rinovim të kodit“ — rrafëfimi i rrjeteve.
 
 ## Çfarë të bëni nëse rrjeti nuk ka fjalëkalim
 
@@ -2346,9 +2347,9 @@ When the job needs sensitive data in an unfamiliar place, **your phone's hotspot
 - Open networks may be able to read your traffic.
 - On public networks use a VPN or a hotspot, and avoid sensitive work.
 """,
-            "mk": """## „Безбедно" и „отворено" се различни нешта
+            "mk": """## „Безбедно” и „отворено” се различни нешта
 
-Името на мрежата не докажува ништо. Мрежа наречена „Служба-Офис" или „Кафе-Гости" може да биде вистинска, а може и да ја поставил некој кој сака да го чита вашиот сообраќај.
+Името на мрежата не докажува ништо. Мрежа наречена „Служба-Офис” или „Кафе-Гости” може да биде вистинска, а може и да ја поставил некој кој сака да го чита вашиот сообраќај.
 
 Разликувајте две работи:
 
@@ -2359,8 +2360,8 @@ When the job needs sensitive data in an unfamiliar place, **your phone's hotspot
 
 - Име на мрежа што го копира друго мрежа, со една поинаква буква.
 - Отворени мрежи со имиња што звучат како хотели или трговски центри.
-- Портал што бара „бесплатно влегување" или „бесплатен пристап за гости" на приватна мрежа.
-- Известување дека вашата мрежа „бара продолжување на кодот" — тоа е лажно претставување на мрежи.
+- Портал што бара „бесплатно влегување” или „бесплатен пристап за гости” на приватна мрежа.
+- Известување дека вашата мрежа „бара продолжување на кодот” — тоа е лажно претставување на мрежи.
 
 ## Што да правите на мрежа без лозинка
 
@@ -2385,9 +2386,9 @@ When the job needs sensitive data in an unfamiliar place, **your phone's hotspot
                 "type": "scenario",
                 "points": 10,
                 "prompt": {
-                    "sq": "Në një kafene gjeni një rrjet të hapur me emrin “CoffeeFree”. Duhet t'ju përgjigjni një emaili urgjent për klientin dhe një faqe ku mbahen të dhëna të rëndësishme. Çfarë bëni?",
+                    "sq": "Në një kafene gjeni një rrjet të hapur me emrin „CoffeeFree“. Duhet t'ju përgjigjni një emaili urgjent për klientin dhe një faqe ku mbahen të dhëna të rëndësishme. Çfarë bëni?",
                     "en": "In a café you find an open network called “CoffeeFree”. You need to answer an urgent client email and open a page holding sensitive data. What do you do?",
-                    "mk": "Во кафе наоѓате отворена мрежа со име „CoffeeFree". Треба да одговорите на итна клиентска е-пошта и да отворите страница со чувствителни податоци. Што правите?",
+                    "mk": "Во кафе наоѓате отворена мрежа со име „CoffeeFree“. Треба да одговорите на итна клиентска е-пошта и да отворите страница со чувствителни податоци. Што правите?",
                 },
                 "scenario_md": {
                     "sq": "Njëri nga klientët pret përgjigje brenda orës, ndërsa të dhënat që hapni janë lista me kontakte.",
@@ -2517,7 +2518,7 @@ Në zyrë, rrjeti i organizatës është i njohur dhe i kontrolluar. Në shtëpi
 
 ## VPN-ja: çfarë bën dhe çfarë nuk bën
 
-**VPN-ja krijon një tunel të kriptuar** midis pajisjes suaj dhe serverit të organizatës. Trafiku nuk lexohet nga askush në rrjetin publik dhe shpesh lidhja bëhet “si të ishte brenda zyrës”.
+**VPN-ja krijon një tunel të kriptuar** midis pajisjes suaj dhe serverit të organizatës. Trafiku nuk lexohet nga askush në rrjetin publik dhe shpesh lidhja bëhet „si të ishte brenda zyrës“.
 
 Por VPN-ja nuk është magji:
 
@@ -2750,7 +2751,7 @@ Rrjetet publike janë një ambient i hapur: njerëzit që nuk njihni njëri-tjet
 
 - **Spy-on trafikun** — lexojë pakonenkriptuar të dhënat që kalojnë.
 - **Imitojë rrjetin** — të krijojë një rrjet me emër që i ngjan të njësitit real, me një shkronjë të ndryshuar.
-- **Kërkojë kontroll** — të kërkojë që të shkarkoni një “version më të ri” të një aplikacioni.
+- **Kërkojë kontroll** — të kërkojë që të shkarkoni një „version më të ri“ të një aplikacioni.
 
 ## Një telefon i keni gjithmonë
 
@@ -2758,12 +2759,12 @@ Telefoni juaj është kontrolli më i mirë i llogarisë së organizatës, i ema
 
 - Hapni **hotspotin e vet** dhe lidhni kompjuterin me të.
 - Përdorni **VPN** para se të hapni çdo gjë që lidhet me punën.
-- Shmangni logjikën “hotspot-i i magjistar” në vende publike — një pajisje mund të ndërtojë një pikë aksesi që shfaqet si një rrjet normal.
+- Shmangni logjikën „hotspot-i i magjistar“ në vende publike — një pajisje mund të ndërtojë një pikë aksesi që shfaqet si një rrjet normal.
 
 ## Bluetooth, USB dhe ekrani
 
 - **Bluetooth** — shmangni ndarjen e skedarëve pa nevojë; kërkoni nëse një pajisje e panjohur kërkon lidhje.
-- **USB** — përdorni vetëm kabllo të besuara. Një “karikues” i panjohur mund të mbajë programe që ekzekutohen automatikisht.
+- **USB** — përdorni vetëm kabllo të besuara. Një „karikues“ i panjohur mund të mbajë programe që ekzekutohen automatikisht.
 - **Ekrani** — në lokale publike, orientoni ekranin nga muri dhe mos lërni pajisjen pa mbikëqyrje.
 
 ## Pas përdorimit
@@ -2822,7 +2823,7 @@ When you get back to the office or home:
 
 - **Да го шпионира сообраќајот** — да чита податоци што минуваат без шифрирање.
 - **Да го имитира мрежата** — да постави мрежа со име што личи на вистинската, со една поинаква буква.
-- **Да бара контрола** — да ве побара да преземете „постара верзија" на некоја апликација.
+- **Да бара контрола** — да ве побара да преземете „постара верзија” на некоја апликација.
 
 ## Телефонот секогаш го имате
 
@@ -2830,12 +2831,12 @@ When you get back to the office or home:
 
 - Вклучете **својот хотспот** и повржете го компјутерот со него.
 - Користете **VPN** пред да отворите нешто поврзано со работата.
-- Избегнувајте ја логиката „магичен хотспот" на јавни места — уред може да постави пристапна точка што изгледа како обична мрежа.
+- Избегнувајте ја логиката „магичен хотспот” на јавни места — уред може да постави пристапна точка што изгледа како обична мрежа.
 
 ## Bluetooth, USB и екран
 
 - **Bluetooth** — одбијте споделување датотеки што не ви е потребно и внимавајте на секој непознат уред што бара поврзување.
-- **USB** — користете само кабли на кои им верувате. Непознат „полнач" може да носи софтвер што се извршува автоматски.
+- **USB** — користете само кабли на кои им верувате. Непознат „полнач” може да носи софтвер што се извршува автоматски.
 - **Екран** — на јавни места насочете го екранот кон ѕидот и никогаш не оставајте го уредот без надзор.
 
 ## По употребата
@@ -2989,5 +2990,774 @@ When you get back to the office or home:
             },
         ],
     },
-    # === END MODULE 4 ===
+    # =================================================================
+    # MODULI 5 — MBROJTJA E TË DHËNAVE DHE RAPORTIMI I INCIDENTEVE
+    # =================================================================
+    {
+        "slug": "te-dhenat-qe-nuk-duhet-te-ndahen",
+        "module_slug": "te-dhenat-raportimi",
+        "module_title": {
+            "sq": "Mbrojtja e të dhënave dhe raportimi i incidenteve",
+            "en": "Data protection and incident reporting",
+            "mk": "Заштита на податоците и пријава на инциденти",
+        },
+        "module_index": 5,
+        "lesson_index": 1,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Të dhënat që nuk duhet të ndahen",
+            "en": "Data you should not share",
+            "mk": "Податоци што не треба да се делат",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni se kujt i takojnë të dhënat e punës",
+                "Të zbatoni tri pyetjet para se të ndani ndonjë informacion",
+                "Të njihni kanalet tipike ku rrjedhin të dhënat pa që njerëzit ta kuptojnë"
+            ],
+            "en": [
+                "Understand who work data belongs to",
+                "Apply the three questions before sharing any information",
+                "Recognise the usual channels where data leaks unnoticed",
+            ],
+            "mk": [
+                "Да разберете на кого му припаѓаат работните податоци",
+                "Да ги примените трите прашања пред да споделите какви било информации",
+                "Да ги препознаете вообичаените начини на истекување на податоците без да се забележи",
+            ],
+        },
+        "body_md": {
+            "sq": """## Të dhënat i takojnë organizatës dhe klientëve
+
+Informacioni që mbani në punë — të dhëna klientësh, kontrata, të dhëna pagash, dokumente — nuk është pronë juaj. Është e dhëna që organizata i beson juve me kundër kushtet që ta mbani të sigurt dhe të mos ndahet me kënd që nuk ka nevojë.
+
+## Tri pyetje para se të ndani
+
+1. A e ka kërkuar kush? Me çfarë bisede?
+2. A i duhet kësaj personi ky informacion për detyrën e tij?
+3. A ka mënyrë më të sigurt — një faqe, një ndarje me leje të kufizuara ose një telefonatë?
+
+Nëse përgjigjja e dytë është „jo“, nuk ndani.
+
+## Kanalet që prishin rregullin
+
+- **Chat personal** — mesazhet e punës në një aplikacion që nuk i menaxhohet nga organizata nuk janë të sigurta.
+- **Fotot e ekranit** — mund të tregojnë emra, numra dhe të dhëna që nuk duhet parë.
+- **Dyshet e fletëve** — fletë pune të lëna në tavolinë publike.
+- **Hyrja në pajisje të përbashkëta** — hyni në llogaritë tuaja në telefonin e një kolegu ose në një kompjuter të huazuar.
+
+## Të dhëna që kërkojnë kujdes të veçantë
+
+- Të dhëna identifikuese: numri personal, adresa, numri i dokumentit.
+- Të dhëna financiare: llogari bankare, karta, të ardhurat.
+- Të dhëna shëndetësore dhe dokumente që lidhen me to.
+- Fjalëkalimet dhe kodet — **kurrë**, me asnjë arsye, me asnjë person.
+
+Nëse një mesazh kërkon që t'i dërgoni një nga këto, njoftoni menjëherë ekipin e sigurisë, edhe nëse nuk jeni plotësisht i sigurt se çfarë kërkohet.
+
+### Përmbledhje
+
+- Të dhënat e punës i takojnë organizatës dhe klientëve, jo të dhuruar jashtë saj.
+- Përdorni tri pyetjet: kush e kërkoi, a i duhet, a ka mënyrë më të sigurt.
+- Mesazhet, fotot dhe hyrja në pajisje të tjera janë rrjetet ku rrjedhin të dhënat.
+""",
+            "en": """## The data belongs to the organisation and to clients
+
+The information you handle at work — client data, contracts, payroll details, documents — is not yours to give away. It is information the organisation trusts you with, on the condition that you keep it safe and do not pass it to anyone who does not need it.
+
+## Three questions before you share
+
+1. Who asked for it, and in what conversation?
+2. Does this person need this information for their job?
+3. Is there a safer route — a page, a share with limited permissions, or a phone call?
+
+If the answer to the second question is “no”, do not share.
+
+## The channels that break the rule
+
+- **Personal chat** — work messages in an app the organisation does not manage are not safe.
+- **Screenshots** — they can expose names, numbers and data that should not be seen.
+- **Loose sheets of paper** — documents left on a table in a public place.
+- **Using shared devices** — logging into your accounts on a colleague's phone or a borrowed computer.
+
+## Data that needs particular care
+
+- Identifying data: personal number, address, identity document number.
+- Financial data: bank accounts, cards, income.
+- Health data and documents related to it.
+- Passwords and codes — **never**, for no reason, to nobody.
+
+If a message asks you to send any of these, tell the security team immediately, even if you are not entirely sure what is being requested.
+
+### Summary
+
+- Work data belongs to the organisation and the clients, not to you to pass on.
+- Use the three questions: who asked, is it needed, is there a safer way.
+- Messages, screenshots and logging in on other devices are where data leaks.
+""",
+            "mk": """## Податоците му припаѓаат на организацијата и на клиентите
+
+Информациите со кои работите — податоци на клиенти, договори, податоци за плати, документи — не се ваши за да ги давате. Тоа се информации со кои организацијата ви се доверува, под услов да ги чувате безбедно и да не ги делите со некој на кого му е потребно.
+
+## Три прашања пред да споделите
+
+1. Кој побарал и во каков разговор?
+2. Дали на ова лице му е потребна оваа информација за неговата работа?
+3. Дали постои посигурен начин — страница, споделување со ограничени дозволи или телефонски повик?
+
+Ако одговорот на второто прашање е „не”, не делете.
+
+## Начините што ја кршат правилото
+
+- **Личен чат** — работните пораки во апликација што ја не менажира организацијата не се безбедни.
+- **Снимки на екранот** — можат да откријат имиња, броеви и податоци што не треба да се гледаат.
+- **Испуштени листови хартија** — документи оставени на маса на јавно место.
+- **Користење на заеднички уреди** — најава на вашите сметки на телефонот на колега или на зает компјутер.
+
+## Податоци што бараат особена грижа
+
+- Идентификувачки податоци: личен број, адреса, број на лична карта.
+- Финансиски податоци: банковски сметки, карти, приходи.
+- Здравствени податоци и документи поврзани со нив.
+- Лозинки и кодови — **никогаш**, без никаков причини, на никого.
+
+Ако порака бара да испратите нешто од ова, веднаш известете го тимот за безбедност, дури и ако не сте сосема сигурни што се бара.
+
+### О summarised
+
+- Работните податоци му припаѓаат на организацијата и на клиентите, а не се ваши за делење.
+- Користете три прашања: кој побарал, дали е потребно, дали постои посигурен начин.
+- Пораките, снимките на екранот и најавата на други уреди се каде што истекуваат податоците.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Një koleg i huaj nga një ekip partnerësh ju kërkon me email „për një punë të përbashkët“ listën e klientëve dhe kontaktet e tyre. Ju keni të drejtë të ndani diçka me ekipin e partnerit. Çfarë bëni?",
+                    "en": "A colleague from a partner team asks you by email, “for a joint piece of work”, for the client list and their contact details. You are allowed to share something with the partner team. What do you do?",
+                    "mk": "Колега од партнерски тим бара по е-пошта, „за заедничка работа“, списокот на клиенти и нивните контакти. Дозволено е да споделите нешто со партнерскиот тим. Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Kërkesa tingëllon e zakonshme dhe ekipi i partnerit është i njohur për bashkëpunë.",
+                    "en": "The request sounds normal and the partner team is a known collaborator.",
+                    "mk": "Барањето звучи нормално и партнерскиот тим е познат соработник.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Të dërgoni listën, sepse janë kollegë dhe kanë nevojë",
+                            "en": "Send the list, because they are colleagues and they need it",
+                            "mk": "Да го испратите списокот, бидејќи се колеги и имаат потреба",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të dërgoni vetëm atë pjesë që është e nevojshme për punën dhe përmes kanalit zyrtar të organizatës",
+                            "en": "Send only the part that is genuinely needed for the work, through the organisation's official channel",
+                            "mk": "Да испратите само делот што навистина е потребен за работата, преку официјалниот канал на организацијата",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të dërgoni listën, por të fshini numrat e telefonit",
+                            "en": "Send the list but delete the phone numbers",
+                            "mk": "Да го испратите списокот, но да ги избришете телефонските броеви",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "T'i thoni kolegut ta kërkojë te menaxheri juaj",
+                            "en": "Tell the colleague to ask your manager instead",
+                            "mk": "Да му кажете на колегата да побара од вашиот раководител",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "E drejta e qasjes vjen nga pozicioni, jo nga marrëdhënia e mirë. Dëshmia më e mirë është ndarja e minimumit të nevojshëm përmes kanalit zyrtar.",
+                    "en": "The right to access comes from the role, not from the friendly relationship. The best evidence is sharing the minimum necessary through the official channel.",
+                    "mk": "Правото на пристап доаѓа од улогата, а не од добрите односи. Најдобрата доказ е делењето на најмалото нужно преку официјалниот канал.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Cili janë kanalet tipike ku rrjedhin të dhënat pa që njerëzit ta kuptojnë? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "Which are typical channels where data leaks without people noticing? Select all options that apply.",
+                    "mk": "Кои се типични начини на истекување на податоците без да се забележи? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Fotot e ekranit dhe printimet e dokumenteve",
+                            "en": "Screenshots and printed documents",
+                            "mk": "Снимки на екранот и испечатени документи",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Mesazhet e punës në një aplikacion chat që nuk i menaxhohet nga organizata",
+                            "en": "Work messages in a chat app that the organisation does not manage",
+                            "mk": "Работни пораки во апликација за чат што ја не менажира организацијата",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Emërtimi i qartë i skedarëve sipas një konventimi të njëjtë",
+                            "en": "Clear file naming according to one shared convention",
+                            "mk": "Јасни означување на датотеките според заедничка конвенција",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Ndërrimi i fjalëkalimeve pas një aksidenti",
+                            "en": "Changing passwords after an incident",
+                            "mk": "Менување на лозинките по инцидент",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Fotot dhe mesazhet në aplikacione të panjohura janë rrjetet më të zakonshme. Emërtimi i qartë i skedarëve dhe ndërrimi i fjalëkalimeve janë praktika të mira, jo rrjedhje të dhënash.",
+                    "en": "Screenshots and messages in unknown apps are the usual networks. Clear file naming and password changes are good practices, not leaks.",
+                    "mk": "Снимките на екранот и пораките во непознати апликации се вообичаените патишта. Јасного означување на датотеките и менувањето на лозинките се добри практики, а не истекување.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "ndarja-e-informacionit-dhe-kriptimi",
+        "module_slug": "te-dhenat-raportimi",
+        "module_title": {
+            "sq": "Mbrojtja e të dhënave dhe raportimi i incidenteve",
+            "en": "Data protection and incident reporting",
+            "mk": "Заштита на податоците и пријава на инциденти",
+        },
+        "module_index": 5,
+        "lesson_index": 2,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Ndarja e informacionit dhe kriptimi",
+            "en": "Sharing information and encryption",
+            "mk": "Делење информации и шифрирање",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni se si lidhet kush ka qasje me përgjegjësinë për të dhënat",
+                "Të zbatoni lejet, grupet dhe një protokol të qartë ndarjeje",
+                "Të dalloni çfarë mbron kriptimi i lidhjes, diskut dhe email-it"
+            ],
+            "en": [
+                "Understand how access links to responsibility for the data",
+                "Apply permissions, groups and a clear sharing protocol",
+                "Tell apart what connection, disk and email encryption protect",
+            ],
+            "mk": [
+                "Да разберете како пристапот е поврзан со одговорноста за податоците",
+                "Да ги примените дозволите, групите и јасен протокол за делење",
+                "Да разликувате што заштитуваат шифрирањето на врскатата, дискот и е-поштата",
+            ],
+        },
+        "body_md": {
+            "sq": """## Kush ka qasje, ka edhe përgjegjësi
+
+Ndarja e informacionit është puna më e rëndësishme pas fjalëkalimit. Nëse dikush ka qasje në një dokument, ai duhet ta ketë arsyen për ta hapur dhe duhet të jetë i loguar kur ta hap.
+
+Tre mjete që i ndihmojnë organizatat:
+
+- **Lejet e qasjes** — çdo grup punonjësh sheh vetëm ato që i duhen. Njoftimet publike nuk duhet lexuar nga të gjithë.
+- **Grupet dhe kanalet e veçanta** — diskutimet sensitive bëhen në një kanal me të drejtë qasje, jo në një grup të gjerë.
+- **Protokolli i ndarjes** — kur kërkohet ndarje, pyetet: cili dokument, cili vend, cili format — jo një spreadsheet me më shumë të dhëna se sa duhet.
+
+## Kriptimi në fjalë të thjeshta
+
+**Kriptimi i lidhjeve** e bën trafikun të lexueshëm vetëm nga palët e autorizuara. Kur shihni simbolin e bllokimit në shfletues, lidhja është e sigurt.
+
+**Kriptimi i diskut** e bën pajisjen të pavetueshme pa kod. Nëse laptopi juaj vidhet, të dhënat nuk hapen dot.
+
+**Kriptimi i email-it** mbron përmbajtjen në rrugë, por jo në pajisjen e marrësit. Prandaj kriptimi nuk zëvendëson edukimin e marrësit.
+
+## Kush ka gjithmonë qasje
+
+Disa njerëz kanë qasje të plotë për arsye pune — administratorë të sistemit, personeli i IT-së, pronarë të organizatës. Kjo është e nevojshme, por kërkon masa të veçanta:
+
+- Qasja e plotë duhet të jetë e përballem dhe e limituar në kohë.
+- Akseset e administratorit duhet të jenë individuale, jo të përbashkëta.
+- Veprimet e administratorit duhet të logohen dhe të kontrollohen.
+
+### Përmbledhje
+
+- Qasja duhet të jetë aq sa duhet dhe aq sa mund.
+- Përdorni leje, grupe të veçanta dhe një protokol të qartë ndarjeje.
+- Kriptimi mbron lidhjen dhe diskun, por jo marrësin e email-it.
+- Qasja e plotë kërkon kontroll të veçantë dhe logim.
+""",
+            "en": """## Access means responsibility
+
+Sharing information is the most important task after the password itself. If someone can open a document, they need a reason to open it, and their access should be logged when they do.
+
+Three tools help organisations here:
+
+- **Permissions** — each team sees only what it needs. Public notices do not need to be read by everyone.
+- **Separate groups and channels** — sensitive discussions belong in a channel with limited access, not in a wide group.
+- **A sharing protocol** — when a share is requested, ask: which document, which location, which format — not a spreadsheet with more data than necessary.
+
+## Encryption in plain words
+
+**Connection encryption** makes traffic readable only by the authorised parties. When you see the padlock in the browser, the connection is secure.
+
+**Disk encryption** makes a device useless without the code. If your laptop is stolen, the data does not open.
+
+**Email encryption** protects the content on the way, but not on the recipient's device. Encryption therefore does not replace educating the recipient.
+
+## Who always has access
+
+Some people need full access for their job — system administrators, IT staff, the owners of the organisation. That is necessary, but it requires specific measures:
+
+- Full access should be justified and time-limited.
+- Administrator accounts should be individual, not shared.
+- Administrator actions should be logged and reviewed.
+
+### Summary
+
+- Access should be as much as needed and as little as possible.
+- Use permissions, separate groups and a clear sharing protocol.
+- Encryption protects the connection and the disk, but not the recipient of an email.
+- Full access requires specific control and logging.
+""",
+            "mk": """## Пристапот значи одговорност
+
+Делењето информации е најважното нешто по лозинката. Ако некој може да отвори документ, мора да има причина зошто го отвора и пристапот треба да биде забележан кога го прави.
+
+Три алатки им помагаат на организациите:
+
+- **Дозволи** — секој тим гледа само тоа што му треба. Јавните соопштенија не треба да ги читаат сите.
+- **Одделни групи и канали** — чувствителните разговори се водат во канал со ограничен пристап, а не во широка група.
+- **Протокол за делење** — кога се бара делење, прашајте: кој документ, која локација, кој формат — не табела со повеќе податоци отколку што е потребно.
+
+## Шифрирањето на едноставен начин
+
+**Шифрирањето на врските** го прави сообраќајот читлив само за овластените страни. Кога го гледате знакот за заклучување во прелистувачот, врскатата е безбедна.
+
+**Шифрирањето на дискот** го прави уредот бескорисен без кодот. Ако вашиот лаптоп се украде, податоците не се отвораат.
+
+**Шифрирањето на е-поштата** ја заштитува содржината во патот, но не и на уредот на примачот. Затоа шифрирањето не ја заменува едукацијата на примачот.
+
+## Кој секогаш има пристап
+
+Некои луѓе имаат целосен пристап заради работата — системски администратори, ИТ персонал, сопствениците на организацијата. Тоа е неопходно, но бара конкретни мерки:
+
+- Целосниот пристап треба да има оправдание и да биде ограничен со време.
+- Администраторските сметки треба да бидат индивидуални, не заеднички.
+- Администраторските активности треба да се логираат и да се прегледуваат.
+
+### О summarised
+
+- Пристапот треба да биде колку што е потребно и колку што може.
+- Користете дозволи, одделни групи и јасен протокол за делење.
+- Шифрирањето ја заштитува врскатата и дискот, но не и примачот на е-поштата.
+- Целосниот пристап бара конкретна контрола и логирање.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Deri tani, një grup pune me 40 veta ka qasje në një dokument me të dhëna të ndjeshme të klientëve, sepse „ka qenë gjithmonë kështu“. Ju vini re dhe do ta ndryshonit. Çfarë bëni?",
+                    "en": "So far, a working group of 40 people has access to a document with sensitive client data, because “it has always been that way”. You notice and want to change it. What do you do?",
+                    "mk": "До сега, работна група од 40 лица има пристап до документ со чувствителни податоци на клиенти, бидејќи „така е секогаш било“. Забележувате и сакате да го промените. Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Askush nuk ka qenë i lënduar, por askush nuk ka qenë i detyruar ta kontrollojë as qasja.",
+                    "en": "Nobody has been harmed, but nobody was ever required to check who can access it either.",
+                    "mk": "Никој не е оштетен, но никој никогаш не бил обврзан да провери кој има пристап.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Nuk ndryshon asgjë, sepse dokumenti duhet të jetë i disponueshëm për të gjithë",
+                            "en": "Change nothing, because the document has to be available to everyone",
+                            "mk": "Да не менувате ништо, бидејќи документот мора да биде достапен за сите",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Proponi të krijohen grupe me leje të kufizuara, të paktën për çdo ekip që e ka nevojë",
+                            "en": "Propose groups with limited permissions, at least for each team that needs it",
+                            "mk": "Да предложите групи со ограничени дозволи, барем за секој тим што навистина има потреба",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Sugjeroni që dokumenti të fshihet dhe të ndahet me email kur nevojitet",
+                            "en": "Suggest hiding the document and sharing it by email when needed",
+                            "mk": "Да предложите документот да се скрие и да се дели по е-пошта кога е потребно",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Kërkoni që të gjithë të hapin vetëm një faqe në vend të dokumentit",
+                            "en": "Ask everyone to open only a web page instead of the document",
+                            "mk": "Да побарате сите да отворат само веб-страница наместо документот",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Lejet e kufizuara i mbajnë të dhënat brenda nevojës reale. Ndarja me email ose faqe nuk e zgjidh problemin e qasjes, vetëm e shpërthen.",
+                    "en": "Limited permissions keep the data within what is genuinely needed. Sharing by email or through a page does not solve the access problem, it only spreads the data.",
+                    "mk": "Ограничените дозволи ги задржуваат податоците во рамките на навистината потребно. Делењето по е-пошта или преку страница не го решава проблемот со пристапот, само го шири.",
+                },
+            },
+            {
+                "type": "true_false",
+                "points": 10,
+                "prompt": {
+                    "sq": "Nëse email-i është i kriptuar në rrugë, ai është i sigurt edhe te marrësi.",
+                    "en": "If an email is encrypted in transit, it is safe at the recipient as well.",
+                    "mk": "Ако е-поштата е шифрирана во патот, таа е безбедна и кај примачот.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "E vërtetë",
+                            "en": "True",
+                            "mk": "Точно",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Jo — kriptimi i rrugës nuk e mbron marrësin",
+                            "en": "False — encryption in transit does not protect the recipient",
+                            "mk": "Неточно — шифрирањето во патот не го штити примачот",
+                        },
+                        "correct": True,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Email-i deshifrohet në pajisjen e marrësit. Këtu ndihmon edukimi i marrësit dhe kujdesi me lidhjet që përmban.",
+                    "en": "The email is decrypted on the recipient's device. That is where recipient training and careful link handling matter.",
+                    "mk": "Е-поштата се отшифрува на уредот на примачот. Тука се важни едукацијата на примачот и вниманието со линковите што ги содржи.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "si-raportohet-nje-incident",
+        "module_slug": "te-dhenat-raportimi",
+        "module_title": {
+            "sq": "Mbrojtja e të dhënave dhe raportimi i incidenteve",
+            "en": "Data protection and incident reporting",
+            "mk": "Заштита на податоците и пријава на инциденти",
+        },
+        "module_index": 5,
+        "lesson_index": 3,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Si raportohet një incident",
+            "en": "How to report an incident",
+            "mk": "Како да се пријави инцидент",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni pse raportimi i menjëhershëm zvogëlon dëmin",
+                "Të ndiqni tri hapat e parë: ndaloni kontaktin, njoftoni, dokumentoni",
+                "Të shkruani një raport të qartë pa ndjekje dhe pa ndjesë turpi"
+            ],
+            "en": [
+                "Understand why immediate reporting limits the damage",
+                "Follow the first three steps: stop contact, notify, document",
+                "Write a clear report without blame and without embarrassment",
+            ],
+            "mk": [
+                "Да разберете зошто итната пријава ја намалува штетата",
+                "Да ги следите првите три чекори: застанете, известете, документирајте",
+                "Да напишете јасен извештај без вина и без срам",
+            ],
+        },
+        "body_md": {
+            "sq": """## Raportimi është veprim i menjëhershëm
+
+Shumica e aksidenteve kibernetike zvogëlohen nga minuta e parë e reagimit, jo nga heroizmi i mëvonshëm. Nëse keni klikuar një lidhje të dyshuar, keni dhënë fjalëkalimin ose keni vënë re diçka të çuditshme, raportoni — nuk prisni të jeni i sigurt se diçka ndodhi.
+
+## Tri hapat e parë
+
+1. **Ndaloni kontaktin** — mbyllni faqen, mos vazhdoni të klikoni, nëse keni vendosur diçka, ndërpreni pajisjen.
+2. **Njoftoni menjëherë** — ekipi i sigurisë ose menaxheri juaj, nëpër kanalin e caktuar të organizatës. Përdorni numrin e rezervë nëse emaili nuk funksionon.
+3. **Dokumentoni** — çfarë ndodhi, kur, çfarë klikuat dhe çfarë vendosët. Ekranet e gabimit dhe mesazhet janë provë.
+
+## Çfarë të thoni
+
+Nuk keni nevojë të jeni specialist. Raporti duhet të përmbajë:
+
+- **Çfarë ndodhi** — për shembull, „klikova një lidhje në një email dhe vendosa fjalëkalimin“.
+- **Kur** — data dhe ora e përafërt.
+- **Çfarë bëra** — hapat që ndërrmorrët.
+- **Çfarë ndjen** — nëse diçka nuk punon, nëse mungojnë të dhëna.
+
+## Pse nuk ka ndjesë turpi
+
+Organizata e di që mashtrimet funksionojnë sepse janë projektuar të duken reale. Askush nuk pret që ju të jeni perfekte. Raporti i shpejtë mbron punonjësit e tjerë, të dhënat dhe emrin e organizatës — dhe kjo ka më shumë vlerë se çdo justifikim.
+
+Pas ngjarjes përfolet me pas, pa ndjekje. Fjala „ndodhi“ është e pranueshme; heshtja është e kushtueshme.
+
+### Përmbledhje
+
+- Raportoni menjëherë, edhe nëse nuk jeni i sigurt.
+- Ndaloni kontaktin, njoftoni ekipin, dokumentoni hapat.
+- Raporti duhet të thotë çfarë, kur dhe çfarë bëra — pa ndjekje.
+""",
+            "en": """## Reporting is an immediate action
+
+Most cyber incidents are limited by the first minutes of the response, not by later heroics. If you clicked a suspicious link, entered your password or noticed something strange, report it — do not wait until you are sure that something actually happened.
+
+## The first three steps
+
+1. **Stop the contact** — close the page, stop clicking, and if you installed something, disconnect the device.
+2. **Notify immediately** — the security team or your manager, through the organisation's designated channel. Use the fallback number if email does not work.
+3. **Document** — what happened, when, what you clicked and what you installed. Error screens and messages are evidence.
+
+## What to say
+
+You do not need to be a specialist. The report should contain:
+
+- **What happened** — for example, “I clicked a link in an email and entered my password”.
+- **When** — the date and approximate time.
+- **What you did** — the steps you took.
+- **What you notice** — if something does not work, if data is missing.
+
+## Why there is no room for embarrassment
+
+The organisation knows that impersonation works because it is designed to look real. Nobody expects you to be perfect. A fast report protects other employees, the data and the name of the organisation — and that is worth more than any excuse.
+
+Afterwards, the incident is reviewed without blame. The phrase “it happened” is acceptable; silence is expensive.
+
+### Summary
+
+- Report immediately, even when you are not sure.
+- Stop the contact, notify the team, document the steps.
+- The report should say what, when and what you did — without blame.
+""",
+            "mk": """## Пријавата е итно дејство
+
+Повеќето сајбер инциденти се ограничуваат со првите минути на реакцијата, а не со подоцнежната херојство. Ако сте кликнале сомнежен линк, внеле лозинка или забележиле нешто чудно — пријавете, не чекајте да сте сигурни дека нешто навистина се случило.
+
+## Првите три чекори
+
+1. **Застанете** — затворете ја страницата, престанете да кликате, а ако сте инсталирале нешто, изгасете го уредот.
+2. **Веднаш известете** — тимот за безбедност или вашиот раководител, преку назначениот канал на организацијата. Користете го резервниот број ако е-поштата не работи.
+3. **Документирајте** — што се случи, кога, што кликнавте и што инсталиравте. Екраните со грешки и пораките се доказ.
+
+## Што да кажете
+
+Не мора да сте стручно лице. Извештајот треба да содржи:
+
+- **Што се случи** — на пример, „кликнав линк во е-пошта и ја внесов лозинката”.
+- **Кога** — датумот и приближното време.
+- **Што направивте** — чекорите што ги преземавте.
+- **Што забележувате** — ако нешто не работи, ако недостигаат податоци.
+
+## Зошто нема срам
+
+Организацијата зна дека лажното претставување функционира затоа што е направено да изгледа реално. Никој не очекува да бидете совршени. Брзата пријава ги штити останатите вработени, податоците и името на организацијата — а тоа вреди повеќе од секое изговарање.
+
+Потоа инцидентот се прегледува без вина. Фразата „се случи” е прифатлива; тишината е скапа.
+
+### О summarised
+
+- Пријавувајте веднаш, дури и кога не сте сигурни.
+- Застанете, известете го тимот, документирајте ги чекорите.
+- Извештајот треба да кажува што, кога и што сте направиле — без вина.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Klikuat një buton në një email që i ngjante punës suaj dhe më pas vendosët fjalëkalimin e llogarisë suaj të punës. Nuk jeni i sigurt nëse emaili ishte mashtrim. Çfarë bëni tani?",
+                    "en": "You clicked a button in an email that looked like work mail and then entered your work account password. You are not sure whether the email was an impersonation. What do you do now?",
+                    "mk": "Кликнавте копче во е-пошта што изгледаше како работна и потоа ја внесовте лозинката за вашата работна сметка. Не сте сигурни дали е-поштата била лажена. Што правите сега?",
+                },
+                "scenario_md": {
+                    "sq": "Emaili dukej si nga një koleg dhe butoni ishte „Verifiko llogarinë“.",
+                    "en": "The email looked like it came from a colleague and the button said “Verify your account”.",
+                    "mk": "Е-поштата изгледаше како од колега, а копчето беше „Потврди ја сметката“.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Të prisni deri nesër për të parë nëse diçka ndodh",
+                            "en": "Wait until tomorrow to see whether anything happens",
+                            "mk": "Да почекате до утре за да видите дали нешто ќе се случи",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të ndryshoni fjalëkalimin menjëherë, të njoftoni ekipin e sigurisë dhe të dokumentoni hapat",
+                            "en": "Change the password immediately, notify the security team and document the steps",
+                            "mk": "Веднаш да ја смените лозинката, да известите го тимот за безбедност и да ги документирате чекорите",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të fshini emailin dhe të vazhdoni punën, sepse emaili është i fshehur",
+                            "en": "Delete the email and carry on working, because the email is gone",
+                            "mk": "Да ја избришете е-поштата и да продолжите со работата, бидејќи е-поштата е избришана",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të pyesni kolegët nëse ata e kanë parë emailin",
+                            "en": "Ask colleagues whether they saw the email",
+                            "mk": "Да ги прашате колегите дали го виделе мејлот",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Ndryshimi i fjalëkalimit dhe njoftimi i menjëhershëm kufizojnë dëmin. Fshirja e emailit nuk e ndryshon atë që ka ndodhur tashmë në llogari.",
+                    "en": "Changing the password and notifying the team immediately limit the damage. Deleting the email does not undo what has already happened to the account.",
+                    "mk": "Менувањето на лозинката и итната пријава го ограничуваат штетата. Бришењето на е-поштата не го отстранува тоа што веќе се случило во сметката.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Çfarë duhet të përmbajë një raport incidenti? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "What should an incident report contain? Select all options that apply.",
+                    "mk": "Што треба да содржи извештајот за инцидент? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Çfarë ndodhi dhe kur",
+                            "en": "What happened and when",
+                            "mk": "Што се случи и кога",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Hapat që ndërrmorrët",
+                            "en": "The steps you took",
+                            "mk": "Чекорите што ги преземавте",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Gjykimi juaj se kush e bëri",
+                            "en": "Your judgement of who did it",
+                            "mk": "Вашата проценка кој го сторил тоа",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Arsyet pse nuk do të ishte problem",
+                            "en": "Why it would not actually be a problem",
+                            "mk": "Зошто всушност не би било проблем",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Fakti dhe veprimet janë informacioni që ekipi i sigurisë e ka nevojë. Gjykimi dhe justifikimi nuk ndihmojnë — ata fshihin informacionin që duhet.",
+                    "en": "Facts and actions are what the security team needs. Judgement and justification do not help — they hide the information that matters.",
+                    "mk": "Фактите и дејствата се тоа што му треба на тимот за безбедност. Проценката и оправданието не помагаат — тие го сокриваат важниот податок.",
+                },
+            },
+            {
+                "type": "single",
+                "points": 10,
+                "prompt": {
+                    "sq": "Sa duhet të prisni për të raportuar një incident pasi të klikoni një lidhje të dyshuar?",
+                    "en": "How long should you wait before reporting an incident after clicking a suspicious link?",
+                    "mk": "Колку треба да чекате пред да пријавите инцидент по клик на сомнежен линк?",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Deri të nesër",
+                            "en": "Until tomorrow",
+                            "mk": "До утре",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Sa më shpejt, menjëherë",
+                            "en": "As fast as possible — immediately",
+                            "mk": "Што е можно брзо — веднаш",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Pas një ore",
+                            "en": "After an hour",
+                            "mk": "По еден час",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Kur të provoni vetë nëse ka pasur problem",
+                            "en": "Once you have checked yourself whether there was a problem",
+                            "mk": "Откако сами ќе проверите дали имало проблем",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Çdo minutë e vonuar e rrit ndikimin e sulmit. Raportimi i menjëhershëm lejon ekipin të ndërtojë rregullin e qasjes dhe të ndihmojë edhe punonjësit e tjerë.",
+                    "en": "Every minute of delay increases the impact. An immediate report lets the team block access and helps the other employees too.",
+                    "mk": "Секоја минута закаснетост го зголемува влијанието. Итната пријава му овозможува на тимот да го блокира пристапот и да им помогне и на останатите вработени.",
+                },
+            },
+        ],
+    },
+    # === END MODULE 5 ===
 ]
+
+
+# =====================================================================
+# Përmbledhje e përmbajtjes demo
+#
+#   15 leksione · 5 module × 3 leksione · 35 pyetje kuizi
+#   Gjuha kryesore: shqip (sq), pastaj maqedonisht (mk) dhe anglisht (en).
+#   Çdo leksion: objektiva + body_md Markdown (2–3 tituj, lista, theks,
+#   kuti përmbledhëse në fund) + kuiz me të paktën 1 pyetje "scenario".
+#
+#   Modulet:
+#     1. fjalekalimet-mfa     — Fjalëkalimet dhe MFA
+#     2. phishing-mashtrimet — Phishing dhe mashtrimet
+#     3. pajisjet-backup     — Pajisjet, update-t dhe backup
+#     4. wifi-distanca       — WiFi, puna në distancë dhe rrjetet publike
+#     5. te-dhenat-raportimi — Mbrojtja e të dhënave dhe raportimi i incidenteve
+# =====================================================================

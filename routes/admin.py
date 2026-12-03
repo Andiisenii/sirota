@@ -1,0 +1,259 @@
+"""Paneli i administratorit të platformës — CRUD i përmbajtjes (Sirota).
+
+Rrugët (të gjitha brenda /admin):
+- GET       /admin                        → përmbledhje
+- GET       /admin/courses                → tabela e kurseve
+- GET+POST  /admin/courses/<id>/edit      → kursi (fusha + 3 gjuhë)
+- GET+POST  /admin/lessons/<id>/edit      → leksioni (fusha + 3 gjuhë)
+- GET+POST  /admin/quiz/<id>/edit         → kuizi i leksionit
+- GET       /admin/translations           → statusi i përkthimeve
+
+Shënime:
+- Pa JavaScript: çdo formë POSTon me buton real; "shto/hiq" rikthen faqen
+  me draft-in e ndërtuar nga payload-i i formës (PRG për ruajtje).
+- Kur Supabase nuk është konfiguruar, faqet renderohen me mesazh — pa crash.
+"""
+from __future__ import annotations
+
+from functools import wraps
+from typing import Any, Callable, Optional
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+
+import i18n
+from services import admin_service
+from services.admin_service import (
+    AUDIENCES,
+    CONTENT_STATUSES,
+    LANGS,
+    LEVELS,
+    QUIZ_TYPES,
+    build_course_payload,
+    build_lesson_payload,
+    build_quiz_draft,
+)
+from services.auth import current_role, current_user
+from services.supabase_client import is_configured
+
+bp = Blueprint("admin", __name__)
+
+
+# ------------------------------------------------------------------ dekoratorët
+def require_platform_admin(view: Callable) -> Callable:
+    """Vetëm administratorët e platformës.
+
+    Nëse Supabase nuk është konfiguruar ende, faqet renderohen me mesazh
+    (për zhvillim) në vend që të bien 403.
+    """
+
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if not is_configured():
+            return view(*args, **kwargs)
+        if current_role() == "platform_admin":
+            return view(*args, **kwargs)
+        if not current_user():
+            return redirect(url_for("auth.login", next=request.path))
+        abort(403)
+
+    return wrapper
+
+
+# ------------------------------------------------------------------ konteksti
+def _shell() -> dict:
+    """Të dhënat e përbashkëta për të gjitha shabllonat admin."""
+    info = admin_service.status()
+    return {
+        "db_configured": info["configured"],
+        "db_service": info["service"],
+        "db_not_configured": not info["configured"],
+        "db_service_missing": bool(info["configured"]) and not info["service"],
+        "LANGS": LANGS,
+        "AUDIENCES": AUDIENCES,
+        "LEVELS": LEVELS,
+        "CONTENT_STATUSES": CONTENT_STATUSES,
+        "QUIZ_TYPES": QUIZ_TYPES,
+    }
+
+
+def _empty_course(course_id: str) -> dict:
+    return {
+        "id": course_id,
+        "slug": "",
+        "audience": admin_service.DEFAULT_AUDIENCE,
+        "level": admin_service.DEFAULT_LEVEL,
+        "duration_min": 0,
+        "is_published": False,
+        "sort_order": 0,
+        "cert_valid_months": admin_service.DEFAULT_CERT_MONTHS,
+        "translations": {},
+        "langs": [],
+        "modules": [],
+        "lessons": [],
+    }
+
+
+def _empty_lesson(lesson_id: str) -> dict:
+    return {
+        "id": lesson_id,
+        "slug": "",
+        "module_id": "",
+        "sort_order": 0,
+        "duration_min": admin_service.DEFAULT_DURATION,
+        "passing_score": admin_service.DEFAULT_PASSING_SCORE,
+        "is_kids": False,
+        "is_required": True,
+        "content_status": admin_service.DEFAULT_STATUS,
+        "translations": {},
+        "langs": [],
+        "module": {},
+        "course": {},
+    }
+
+
+def _safe_index(value: str, length: int) -> Optional[int]:
+    try:
+        index = int(str(value))
+    except (TypeError, ValueError):
+        return None
+    if 0 <= index < length:
+        return index
+    return None
+
+
+def _apply_action(action: str, draft: list[dict]) -> list[dict]:
+    """Ndryshon draft-in e kuizit sipas butonit të klikuar (pa shkrim në DB)."""
+    parts = [part for part in (action or "").split(":")]
+    head = parts[0] if parts else ""
+    if head == "add_question":
+        draft.append(admin_service.blank_question(len(draft)))
+        return draft
+    if head == "add_option" and len(parts) == 2:
+        index = _safe_index(parts[1], len(draft))
+        if index is not None:
+            draft[index]["options"].append(admin_service.blank_option(len(draft[index]["options"])))
+        return draft
+    if head == "remove_option" and len(parts) == 3:
+        q_index = _safe_index(parts[1], len(draft))
+        if q_index is None:
+            return draft
+        o_index = _safe_index(parts[2], len(draft[q_index]["options"]))
+        if o_index is not None:
+            draft[q_index]["options"].pop(o_index)
+        return draft
+    if head == "remove_question" and len(parts) == 2:
+        index = _safe_index(parts[1], len(draft))
+        if index is not None:
+            draft.pop(index)
+        return draft
+    return draft
+
+
+# ------------------------------------------------------------------ rrugët
+@bp.get("/admin")
+@require_platform_admin
+def dashboard():
+    return _render_dashboard()
+
+
+@bp.get("/admin/")
+@require_platform_admin
+def dashboard_slash():
+    return _render_dashboard()
+
+
+def _render_dashboard():
+    data = admin_service.overview()
+    return render_template("admin/dashboard.html", overview=data, **_shell())
+
+
+@bp.get("/admin/courses")
+@require_platform_admin
+def courses():
+    rows = admin_service.list_courses()
+    return render_template("admin/courses.html", courses=rows, **_shell())
+
+
+@bp.route("/admin/courses/<course_id>/edit", methods=["GET", "POST"])
+@require_platform_admin
+def course_edit(course_id: str):
+    if request.method == "POST":
+        payload = build_course_payload(request.form)
+        ok, _error = admin_service.save_course(course_id, payload)
+        flash(i18n.t("admin_saved") if ok else i18n.t("admin_save_failed"),
+              "ok" if ok else "error")
+        return redirect(url_for("admin.course_edit", course_id=course_id))
+
+    course = admin_service.get_course(course_id)
+    if course is None:
+        if admin_service.db_reachable():
+            abort(404)
+        course = _empty_course(course_id)
+    return render_template("admin/course_edit.html", course=course, **_shell())
+
+
+@bp.route("/admin/lessons/<lesson_id>/edit", methods=["GET", "POST"])
+@require_platform_admin
+def lesson_edit(lesson_id: str):
+    if request.method == "POST":
+        payload = build_lesson_payload(request.form)
+        ok, _error = admin_service.save_lesson(lesson_id, payload)
+        flash(i18n.t("admin_saved") if ok else i18n.t("admin_save_failed"),
+              "ok" if ok else "error")
+        return redirect(url_for("admin.lesson_edit", lesson_id=lesson_id))
+
+    lesson = admin_service.get_lesson(lesson_id)
+    if lesson is None:
+        if admin_service.db_reachable():
+            abort(404)
+        lesson = _empty_lesson(lesson_id)
+    return render_template("admin/lesson_edit.html", lesson=lesson, **_shell())
+
+
+@bp.route("/admin/quiz/<lesson_id>/edit", methods=["GET", "POST"])
+@require_platform_admin
+def quiz_edit(lesson_id: str):
+    lesson = admin_service.get_lesson(lesson_id)
+    if lesson is None and admin_service.db_reachable():
+        abort(404)
+
+    draft: list[dict] = []
+    if request.method == "POST":
+        action = (request.form.get("action") or "save").strip()
+        draft = build_quiz_draft(request.form)
+        if action == "save":
+            ok, _error = admin_service.save_quiz(lesson_id, draft)
+            flash(i18n.t("admin_saved") if ok else i18n.t("admin_save_failed"),
+                  "ok" if ok else "error")
+            return redirect(url_for("admin.quiz_edit", lesson_id=lesson_id))
+        draft = _apply_action(action, draft)
+    else:
+        draft = admin_service.get_quiz(lesson_id)
+
+    if not draft:
+        draft = [admin_service.blank_question(0)]
+    return render_template(
+        "admin/quiz_edit.html",
+        lesson=lesson or _empty_lesson(lesson_id),
+        draft=draft,
+        **_shell(),
+    )
+
+
+@bp.get("/admin/translations")
+@require_platform_admin
+def translations():
+    rows = admin_service.translation_status()
+    lang_filter = (request.args.get("lang") or "").strip()
+    if lang_filter not in LANGS:
+        lang_filter = ""
+    if lang_filter:
+        rows = [row for row in rows if lang_filter in row["missing"]]
+    missing = [row for row in rows if row["missing"]]
+    return render_template(
+        "admin/translations.html",
+        rows=rows,
+        missing=missing,
+        lang_filter=lang_filter,
+        **_shell(),
+    )
