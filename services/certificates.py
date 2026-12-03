@@ -1,0 +1,250 @@
+"""Certifikatat PDF me QR + verifikim publik.
+
+Mësimi nga projekti i mëparshëm: fonti duhet të jetë NË REPO (jo i sistemit),
+përndryshe në Linux shkronjat sq/mk delin si katrorë të zinj (tofu).
+"""
+from __future__ import annotations
+
+import io
+import secrets
+from typing import Optional
+
+from flask import current_app
+
+import i18n
+
+FONTS_REGISTERED = False
+
+CERT_TEXTS = {
+    "title": {
+        "sq": "Certifikatë e përfundimit të trajnimit",
+        "en": "Certificate of Training Completion",
+        "mk": "Сертификат за завршено обучение",
+    },
+    "awarded_to": {"sq": "u lëshua", "en": "awarded to", "mk": "се доделува на"},
+    "for_completion": {
+        "sq": "për përfundimin e kursit",
+        "en": "for completing the course",
+        "mk": "за завршување на курсот",
+    },
+    "score": {"sq": "Rezultati", "en": "Score", "mk": "Резултат"},
+    "date": {"sq": "Data e lëshimit", "en": "Date of issue", "mk": "Датум на издавање"},
+    "code": {"sq": "Kodi", "en": "Code", "mk": "Код"},
+    "verify": {
+        "sq": "Verifikoni këtë certifikatë online:",
+        "en": "Verify this certificate online:",
+        "mk": "Проверете го овој сертификат онлај:",
+    },
+    "issuer": {"sq": "Sirota — trajnime për sigurinë kibernetike", "en": "Sirota — cyber security training", "mk": "Сирота — обуки за сајбер безбедност"},
+    "sponsor": {"sq": "Sponsorizuar nga", "en": "Sponsored by", "mk": "Спонзорирано од"},
+    "signature": {"sq": "Drejtori i trajnimeve", "en": "Training Director", "mk": "Директор за обучение"},
+    "validity": {
+        "sq": "Ky certifikatë është i vlefshëm për 12 muaj.",
+        "en": "This certificate is valid for 12 months.",
+        "mk": "Овој сертификат важи 12 месеци.",
+    },
+}
+
+
+def register_fonts() -> None:
+    """Regjistron DejaVuSans në ReportLab nga skedarët e repo-s."""
+    global FONTS_REGISTERED
+    if FONTS_REGISTERED:
+        return
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    regular = current_app.config.get("REPORT_FONT_PATH")
+    bold = current_app.config.get("REPORT_FONT_BOLD_PATH")
+    try:
+        if regular:
+            pdfmetrics.registerFont(TTFont("SirotaSans", regular))
+        if bold:
+            pdfmetrics.registerFont(TTFont("SirotaSans-Bold", bold))
+        from reportlab.pdfbase.pdfmetrics import registerFontFamily
+
+        registerFontFamily(
+            "SirotaSans", normal="SirotaSans", bold="SirotaSans-Bold",
+            italic="SirotaSans", boldItalic="SirotaSans-Bold",
+        )
+    except Exception:
+        pass
+    FONTS_REGISTERED = True
+
+
+def _font(name: str = "SirotaSans") -> str:
+    from reportlab.pdfbase import pdfmetrics
+
+    try:
+        pdfmetrics.getFont(name)
+        return name
+    except Exception:
+        return "Helvetica"
+
+
+def make_code() -> str:
+    """Kod i lexueshëm: SIROTA-XXXX-XXXX."""
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    part = lambda: "".join(secrets.choice(alphabet) for _ in range(4))  # noqa: E731
+    return f"SIROTA-{part()}-{part()}"
+
+
+def make_verify_slug() -> str:
+    return secrets.token_urlsafe(12).replace("-", "").replace("_", "").lower()[:16]
+
+
+def build_certificate_pdf(
+    full_name: str,
+    course_title: str,
+    score: int,
+    issued_at: str,
+    code: str,
+    verify_url: str,
+    lang: str = "sq",
+    sponsor: Optional[str] = None,
+) -> bytes:
+    """Krijon certifikatën PDF (bytes)."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.units import mm
+    from reportlab.pdfgen import canvas
+
+    register_fonts()
+    regular = _font("SirotaSans")
+    bold = _font("SirotaSans-Bold")
+
+    width, height = landscape(A4)
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=(width, height))
+    pdf.setTitle(f"Sirota — {code}")
+
+    accent = colors.HexColor("#2F8C7D")
+    ink = colors.HexColor("#1A2A31")
+    muted = colors.HexColor("#6B7E88")
+    paper = colors.HexColor("#FFFFFF")
+    cream = colors.HexColor("#F6FAF8")
+
+    # ---- sfondi dhe korniza
+    pdf.setFillColor(paper)
+    pdf.rect(0, 0, width, height, fill=1, stroke=0)
+    pdf.setFillColor(cream)
+    pdf.rect(10 * mm, 10 * mm, width - 20 * mm, height - 20 * mm, fill=1, stroke=0)
+    pdf.setStrokeColor(accent)
+    pdf.setLineWidth(1.2)
+    pdf.rect(14 * mm, 14 * mm, width - 28 * mm, height - 28 * mm, fill=0, stroke=1)
+
+    # ---- shiriti i sipërm
+    pdf.setFillColor(accent)
+    pdf.rect(14 * mm, height - 32 * mm, width - 28 * mm, 8 * mm, fill=1, stroke=0)
+
+    # ---- logo (ylli i thjeshtë: formë e mbrojtjes)
+    pdf.setFillColor(accent)
+    cx, cy, r = 30 * mm, height - 48 * mm, 11 * mm
+    path = pdf.beginPath()
+    path.moveTo(cx, cy + r)
+    path.lineTo(cx + r * 0.86, cy + r * 0.5)
+    path.lineTo(cx + r * 0.86, cy - r * 0.3)
+    path.curveTo(cx + r * 0.86, cy - r * 0.95, cx + r * 0.2, cy - r * 1.3, cx, cy - r * 1.45)
+    path.curveTo(cx - r * 0.2, cy - r * 1.3, cx - r * 0.86, cy - r * 0.95, cx - r * 0.86, cy - r * 0.3)
+    path.lineTo(cx - r * 0.86, cy + r * 0.5)
+    path.close()
+    pdf.drawPath(path, fill=1, stroke=0)
+    pdf.setStrokeColor(colors.white)
+    pdf.setLineWidth(2.4)
+    pdf.line(cx - r * 0.34, cy + r * 0.05, cx - r * 0.08, cy - r * 0.32)
+    pdf.line(cx - r * 0.08, cy - r * 0.32, cx + r * 0.42, cy + r * 0.42)
+
+    # ---- titulli
+    pdf.setFillColor(ink)
+    pdf.setFont(bold, 22)
+    pdf.drawString(46 * mm, height - 46 * mm, "Sirota")
+    pdf.setFillColor(muted)
+    pdf.setFont(regular, 10)
+    pdf.drawString(46 * mm, height - 53 * mm, CERT_TEXTS["issuer"][lang])
+
+    pdf.setFillColor(accent)
+    pdf.setFont(bold, 26)
+    pdf.drawCentredString(width / 2, height - 62 * mm, CERT_TEXTS["title"][lang])
+
+    # ---- emri
+    pdf.setFillColor(muted)
+    pdf.setFont(regular, 11)
+    pdf.drawCentredString(width / 2, height - 80 * mm, CERT_TEXTS["awarded_to"][lang])
+    pdf.setFillColor(ink)
+    pdf.setFont(bold, 28)
+    pdf.drawCentredString(width / 2, height - 94 * mm, full_name)
+
+    # ---- Kursi
+    pdf.setFillColor(muted)
+    pdf.setFont(regular, 11)
+    pdf.drawCentredString(width / 2, height - 106 * mm, CERT_TEXTS["for_completion"][lang])
+    pdf.setFillColor(ink)
+    pdf.setFont(bold, 17)
+    pdf.drawCentredString(width / 2, height - 118 * mm, course_title)
+
+    # ---- të dhënat (kuti)
+    box_y = height - 146 * mm
+    pdf.setStrokeColor(colors.HexColor("#CFE0DA"))
+    pdf.setFillColor(paper)
+    pdf.roundRect(70 * mm, box_y, width - 140 * mm, 22 * mm, 3 * mm, fill=1, stroke=1)
+
+    cells = [
+        (CERT_TEXTS["score"][lang], f"{score}%"),
+        (CERT_TEXTS["date"][lang], issued_at),
+        (CERT_TEXTS["code"][lang], code),
+    ]
+    cell_w = (width - 140 * mm) / 3
+    for index, (label, value) in enumerate(cells):
+        x = 70 * mm + cell_w * index + cell_w / 2
+        pdf.setFillColor(muted)
+        pdf.setFont(regular, 9)
+        pdf.drawCentredString(x, box_y + 13 * mm, label)
+        pdf.setFillColor(ink)
+        pdf.setFont(bold, 12)
+        pdf.drawCentredString(x, box_y + 6 * mm, value)
+
+    # ---- QR
+    qr_path = _make_qr(verify_url)
+    if qr_path:
+        pdf.drawImage(qr_path, 22 * mm, 26 * mm, 30 * mm, 30 * mm, preserveAspectRatio=True)
+        pdf.setFillColor(muted)
+        pdf.setFont(regular, 7.5)
+        pdf.drawString(56 * mm, 44 * mm, CERT_TEXTS["verify"][lang])
+        pdf.setFillColor(ink)
+        pdf.setFont(regular, 8)
+        pdf.drawString(56 * mm, 38 * mm, verify_url[:56])
+
+    # ---- sponsor + nënshkrimi
+    if sponsor:
+        pdf.setFillColor(muted)
+        pdf.setFont(regular, 9)
+        pdf.drawString(56 * mm, 30 * mm, f"{CERT_TEXTS['sponsor'][lang]}: {sponsor}")
+    pdf.setFillColor(muted)
+    pdf.setFont(regular, 8.5)
+    pdf.drawString(56 * mm, 24 * mm, CERT_TEXTS["validity"][lang])
+
+    pdf.setStrokeColor(colors.HexColor("#CFE0DA"))
+    pdf.line(width - 70 * mm, 28 * mm, width - 28 * mm, 28 * mm)
+    pdf.setFillColor(muted)
+    pdf.setFont(regular, 8.5)
+    pdf.drawRightString(width - 28 * mm, 23 * mm, CERT_TEXTS["signature"][lang])
+
+    pdf.showPage()
+    pdf.save()
+    return buffer.getvalue()
+
+
+def _make_qr(data: str) -> Optional[str]:
+    """Kthen rrugën e skedarit PNG të QR-it (temp) ose None."""
+    try:
+        import qrcode
+        import tempfile
+    except ImportError:
+        return None
+    try:
+        image = qrcode.make(data, box_size=8, border=2)
+        handle = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+        image.save(handle.name)
+        return handle.name
+    except Exception:
+        return None

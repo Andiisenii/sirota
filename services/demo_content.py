@@ -751,5 +751,1495 @@ If you lose control of your MFA, act carefully:
             },
         ],
     },
-    # === END MODULE 1 ===
+    # =================================================================
+    # MODULI 2 — PHISHING DHE MASHT RIMET
+    # =================================================================
+    {
+        "slug": "si-njohet-phishing",
+        "module_slug": "phishing-mashtrimet",
+        "module_title": {
+            "sq": "Phishing dhe mashtrimet",
+            "en": "Phishing and impersonation",
+            "mk": "Фишинг и лажене",
+        },
+        "module_index": 2,
+        "lesson_index": 1,
+        "duration_min": 4,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Si njihet phishing-i",
+            "en": "How to recognise phishing",
+            "mk": "Како да го препознаете фишингот",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni çfarë kërkon vërtet phishing-i nga ju",
+                "Të identifikoni pesë shenjat më të zakonshme të mashtrimit",
+                "Të kontrolloni një mesazh të dyshuar brenda pesë sekondash"
+            ],
+            "en": [
+                "Understand what phishing really wants from you",
+                "Identify the five most common warning signs of an impersonation attempt",
+                "Check a suspicious message within five seconds",
+            ],
+            "mk": [
+                "Да разберете што навистина бара од вас фишингот",
+                "Да ги идентификувате петте најчести знаци на лажното претставување",
+                "Да проверите сомнежна порака во пет секунди",
+            ],
+        },
+        "body_md": {
+            "sq": """## Çfarë është phishing-i
+
+Phishing-i është mashtrim me email, mesazh ose telefon: dikush imitojnë një person ose institucion që ju besoni për t'ju marrë fjalëkalimin, për t'ju hapur një skedar të dëmtuar ose për t'ju marrë të dhëna që nuk do t'i dërgoni kurrë. Sulmuesi nuk ka nevojë të hyjë në sistem — i mjafton t'ju bindë t'ia jepni ju vetë.
+
+Edhe pse teknologjia po ndryshon, objektivet janë gjithmonë të njëjtat: **të marrin kontroll ose të marrin para**.
+
+## Shenjat që duhen parë
+
+- **Urgjencë artificiale** — “brenda dy orëve”, “llogaria juaj do të mbyllet nesër”.
+- **Kërkesë për veprim të çuditshëm** — një bankë nuk ju kërkon fjalëkalimin me email.
+- **Përgjigje generike** — “I dashur klient” ose “I nderuar z. X”, në vend të emrit tuaj.
+- **Domen i ngjashëm** — një shkronjë e ndryshuar mund të fshihet në adresë.
+- **Ndryshim i papritur** — gabime teksti, ngjyra të çuditshme ose buton që dërton te faqe të huaja.
+
+Asnjë nga këto nuk e dëshmon phishing-in, por disa së bashku janë shenjë paralajmëruese të mjaftueshme për të ndaluar dhe për të kontrolluar.
+
+## Kontrolli i pestë sekondash
+
+Para se të hapni një lidhje ose një bashkëngjitur:
+
+1. **Shikoni adresën e plotë**, jo vetëm emrin e shfaqur. Mund të jetë `perparim.bnk-albn.com` në vend të `banka-tone.al`.
+2. **Kontrolloni kush e dërgoi** — emri i shfaqur nuk është adresa e vërtetë e dërguesit.
+3. **Hapeni përmbajtjen nga një vend tjetër** — shkruani adresën ju vetë ose përdorni ikonën e faqes së preferuar.
+4. **Dëgjojeni tonin** — nëse nuk është e zakonshme, nuk është phishing.
+
+### Përmbledhje
+
+- Phishing-u imitojnë besim për t'ju marrë kontrollin ose paratë.
+- Urgjenca, domeni i ngjashëm dhe përgjigjet generike janë shenjat kryesore.
+- Kontrolloni adresën e plotë, dërguesin dhe tonin para se të veproni.
+""",
+            "en": """## What phishing is
+
+Phishing is impersonation by email, message or phone call: someone pret to be a person or an institution you trust, to take your password, to open a harmful file or to obtain data you would never send. The attacker does not need to break into the system — it is enough to convince you to hand it over yourself.
+
+Technology changes, but the objectives do not: **to take control or to take money**.
+
+## The warning signs
+
+- **Artificial urgency** — “within two hours”, “your account will be closed tomorrow”.
+- **A request for an unusual action** — a bank does not ask for your password by email.
+- **Generic wording** — “Dear customer” or “Dear Mr X” instead of your name.
+- **A look-alike domain** — a single different letter can hide in an address.
+- **Unexpected style** — spelling mistakes, odd colours, or a button that leads somewhere else.
+
+None of these proves phishing on its own, but several of them together are a warning worth stopping for.
+
+## The five-second check
+
+Before you open a link or an attachment:
+
+1. **Look at the full address**, not just the display name. It may read `perparim.bnk-albn.com` instead of `banka-tone.al`.
+2. **Check who sent it** — the display name is not the real sending address.
+3. **Open the content from somewhere else** — type the address yourself or use your bookmark.
+4. **Listen to the tone** — if it is not how they normally write, treat it as phishing.
+
+### Summary
+
+- Phishing impersonates trust in order to get control or money.
+- Urgency, look-alike domains and generic wording are the main signs.
+- Check the full address, the sender and the tone before you act.
+""",
+            "mk": """## Што е фишинг
+
+Фишингот е лажене преку е-пошта, порака или телефонски повик: некој се претставува како лице или институција на која му верувате, за да ви ја земе лозинката, да ви отвори штетен документ или да добие податоци што никогаш не би ги испратиле. Нападувачот не мора да пробие во системот — доволно е да ве убеди да му ги дадете вие самите.
+
+Технологијата се менува, но целите остануваат исти: **да добие контрола или да добие пари**.
+
+## Знаците на кои треба да се внимава
+
+- **Вешталеност** — „во рок од два часа", „вашата сметка ќе биде затворена утре".
+- **Барање за необично дејство** — банката никогаш не ја бара вашата лозинка по е-пошта.
+- **Општи формулации** — „Почитувани клиенте" или „Почитувани г-дин Х" наместо вашето име.
+- **Сличен домен** — една поинаква буква може да се скрие во адресата.
+- **Неочекуван стил** — грешки во пишувањето, чудни бои или копче што води некаде друго.
+
+Ниту едно од ова не го докажува фишингот, но неколку заедно се доволна аларма за да застанете и проверите.
+
+## Проверка од пет секунди
+
+Пред да отворите линк или прилог:
+
+1. **Погледнете ја целата адреса**, не само прикажаното име. Може да пишува `perparim.bnk-albn.com` наместо `banka-tone.al`.
+2. **Проверете кој го испратил** — прикажаното име не е вистинската адреса на испраќачот.
+3. **Отворете ја содржината од друго место** — напишете ја адресата самите или употребете ја вашата омилена страница.
+4. **Слушајте го тонот** — ако не звучи како што вообичаено пишува, третирајте го како фишинг.
+
+### О summarised
+
+- Фишингот лажно се претставува како доверба за да добие контрола или пари.
+- Итногласността, сличните домени и формулациите што звучат општо се главните знаци.
+- Пред да дејствувате, проверете ја целата адреса, испраќачот и тонот.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Merrni email nga “Departamenti i Burimeve Njerëzore” me domen `hr-albn.net`, që ju kërkon ta konfirmoni llogarinë duke klikuar një buton “Konfirmo të dhënat”. Çfarë do të bënit?",
+                    "en": "You receive an email from “Human Resources” on the domain `hr-albn.net` asking you to confirm your account by clicking a “Confirm your details” button. What do you do?",
+                    "mk": "Добивате е-пошта од „Човечки ресурси" на доменот `hr-albn.net` што бара да ја потврдите вашата сметка со клик на копче „Потврди ги податоците". Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Emaili duket zyrtar: ka logon dhe nënshkrimin e një personi që njihni.",
+                    "en": "The email looks official: it has a logo and the signature of someone you know.",
+                    "mk": "Е-поштата изгледа официјална: има лого и потпис на некој што го знаете.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Klikoni butonin për të shpejtojnë, sepse HR-ja ka nevojë të verifikojë punonjësit",
+                            "en": "Click the button to save time, because HR needs to verify employees",
+                            "mk": "Да го кликнете копчето за да заштедите време, бидејќи ЧР треба да ги провери вработените",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Nuk klikoni; hapni sistemin e HR-së nga faqja juaj e zakonshme dhe kontrolloni nëse ka ndonjë kërkesë reale",
+                            "en": "Do not click; open the HR system from your usual page and check whether there is a genuine request",
+                            "mk": "Да не кликате; отворете го системот на ЧР од вашата вообичаена страница и проверете дали има вистинско барање",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Përgjigjuni duke kërkuar një kopje të dokumenteve të identifikimit për të verifikuar se është i vërtetë",
+                            "en": "Reply asking for a copy of identity documents to verify they are genuine",
+                            "mk": "Да одговорите барајќи копија од документите за идентификација за да проверите дека се вистински",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Klikoni butonin, por mos shkruani fjalëkalimin — vetëm për të parë çfarë kërkohet",
+                            "en": "Click the button but do not type the password, just to see what is requested",
+                            "mk": "Да го кликнете копчето, но да не ја внесете лозинката — само за да видите што се бара",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Një kërkesë verifikimi që vjen me email është klasik phishing. Kontrolli nga faqja juaj e zakonshme e konfirmon ose e hedh rastin pa asnjë rrezik.",
+                    "en": "A verification request arriving by email is classic phishing. Checking through your usual page confirms or dismisses it with no risk at all.",
+                    "mk": "Барање за верификација доставено по е-пошта е класичен фишинг. Проверката преку вашата вообичаена страница го потврдува или го отфрла без никаков ризик.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Cila janë shenjat e mundshme të phishing-it? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "Which are possible signs of phishing? Select all options that apply.",
+                    "mk": "Кои се можни знаци на фишингот? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Domen i ngjashëm me atë të një institucioni të njohur",
+                            "en": "A domain that resembles that of a well-known institution",
+                            "mk": "Домен сличен на оној на позната институција",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Kërkesë për të verifikuar llogarinë duke klikuar një lidhje në email",
+                            "en": "A request to verify the account by clicking a link in an email",
+                            "mk": "Барање за верификација на сметката со клик на линк во е-пошта",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Email që vjen nga kolegu juaj me nënshkrimin e tij",
+                            "en": "An email from your colleague with their signature",
+                            "mk": "Е-пошта од вашиот колега со неговиот потпис",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Njoftim nga aplikacioni i bankës në telefon",
+                            "en": "A notification from the banking app on your phone",
+                            "mk": "Известување од банковската апликација на телефонот",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Domeni i ngjashëm dhe verifikimi me klikim janë dy nga shenjat më të zakonshme. Emaili i kolegut dhe njoftimi i aplikacionit mund të jenë krejt të vërtetë, prandaj kontrolloni gjithmonë adresën dhe lidhjen.",
+                    "en": "A look-alike domain and click-to-verify are two of the most common signs. A colleague's email and an app notification may be perfectly genuine, so always check the address and the link.",
+                    "mk": "Сличниот домен и верификацијата со клик се два од најчестите знаци. Е-поштата на колегата и известувањето од апликацијата може да се сосема вистински, па секогаш проверете ја адресата и линкот.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "emailet-sms-et-dhe-telefoni",
+        "module_slug": "phishing-mashtrimet",
+        "module_title": {
+            "sq": "Phishing dhe mashtrimet",
+            "en": "Phishing and impersonation",
+            "mk": "Фишинг и лажене",
+        },
+        "module_index": 2,
+        "lesson_index": 2,
+        "duration_min": 4,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Email-e, SMS-e dhe phishing në telefon",
+            "en": "Emails, SMS and phone phishing",
+            "mk": "Е-пошта, СМС и телефонски фишинг",
+        },
+        "objectives": {
+            "sq": [
+                "Të shihni se shenjat e phishing-it janë të njëjta pavarësisht kanalit",
+                "Të identifikoni teknikat tipike të emailit, SMS-it dhe telefonit",
+                "Të përdorni kontrollin e tre sekundave para se të veproni"
+            ],
+            "en": [
+                "See that the warning signs stay the same whatever the channel",
+                "Identify the typical tricks used over email, SMS and phone",
+                "Use the three-second check before you act",
+            ],
+            "mk": [
+                "Да видите дека знаците на фишингот се исти без оглед на каналот",
+                "Да ги идентификувате типичните трикови преку е-пошта, СМС и телефон",
+                "Да ја користите проверката од три секунди пред да дејствувате",
+            ],
+        },
+        "body_md": {
+            "sq": """## Kanali nuk e ndryshon rregullin
+
+Phishing-i vjen nga email-i, nga SMS-i, nga telefonata dhe nga rrjetet sociale. Ndryshon vetëm guxhi; **objektivi mbetet i njëjtë**. Me telefonatë, edhe më të rrezikshëm është se nuk ka një adresë email-i që mund ta kontrolloni — duhet t'i keni vetë emrin e institucionit dhe numrin e rregullt.
+
+## Shenjat tipike sipas kanalit
+
+**Email-i** përdor lidhje që fshihin destinacionin, skedarë bashkëngjitur me zgjerime të çuditshme si `.zip` ose `.html`, dhe ndarje të gabuar të fjalëve për të shmangur filtrat automatikë.
+
+**SMS-i** është i shkurtër dhe i përgjithshëm: “Llogaria juaj u bllokua, konfirmoni këtu”. Numrat që përdoren janë lokalë, ndërsa faqja që hapet duket krejt e vërtetë.
+
+**Telefoni** përdor zë të autoritetit: dikush pretendon të jetë nga IT-ja ose nga banka dhe kërkon kodin, PIN-in ose që të vendosni një “ndihmës sigurie” në ekran. Nuk ekziston asnjë bankë apo kompani që kërkon PIN-in tuaj.
+
+## Kontrolli i tre sekondave
+
+Kur vjen një kërkesë e beftë, kontrolloni tri gjëra:
+
+- A e di kush po ju shkruan pa që ju ta shihni emrin e tij?
+- A është kërkesa e tillë normale për atë person?
+- A ju kërkon të zgjidhni diçka që keni bërë vetë — një kod, një kredencial, një instalim?
+
+Nëse përgjigjja është “jo” te njëri prej tyre, nuk veproni. Kërkoni kontaktin e zyrtër nga faqja zyrtare dhe ju vetë.
+
+### Përmbledhje
+
+- Kanali ndryshon, por objektivi i mashtrimit është i njëjtë.
+- Mesazhi që kërkon PIN, kod ose instalim është gjithmonë i dyshuar.
+- Kur dyshoni, hyni ju vetë te faqja zyrtare dhe kontrolloni aty.
+""",
+            "en": """## The channel does not change the rule
+
+Phishing arrives by email, by SMS, by phone call and through social media. Only the wrapper changes; **the objective stays the same**. Over the phone it is riskier still, because there is no email address to check — you have to rely on your memory of the institution's name and its real number.
+
+## Typical tricks by channel
+
+**Email** uses links that hide their destination, attachments with unusual extensions such as `.zip` or `.html`, and deliberate typos to slip past automatic filters.
+
+**SMS** is short and vague: “Your account has been blocked, confirm here”. The numbers are often local, while the page that opens looks completely genuine.
+
+**A phone call** uses the voice of authority: someone claims to be from IT or from the bank and asks for the code, the PIN, or for you to install a “security helper” on screen. No bank or company will ever ask for your PIN.
+
+## The three-second check
+
+When a request arrives suddenly, check three things:
+
+- Do you know who is writing, without relying on the name they display?
+- Is this request normal for that person or that organisation?
+- Are they asking you to complete something only you would be doing — a code, a credential, an installation?
+
+If the answer is “no” to any of them, do not act. Find the official contact on the official site yourself.
+
+### Summary
+
+- The channel changes, but the purpose of the impersonation does not.
+- Any message asking for a PIN, a code or an installation is suspect.
+- When in doubt, go to the official site yourself and check there.
+""",
+            "mk": """## Каналот не ја менува правилото
+
+Фишингот доаѓа по е-пошта, по СМС, преку телефонски повик и преку социјалните мрежи. Менува само обвивката; **целта останува иста**. Преку телефонот е уште поризично, бидејќи нема адреса за е-пошта што можете да ја проверите — мора да се потпрете на вашата меморија за името на институцијата и нејзиниот вистински број.
+
+## Вообичаени трикови според каналот
+
+**Е-поштата** користи линкови што го сокриваат одредиштето, прилози со необични наставки како `.zip` или `.html`, и намерни грешки за да ги избегнат автоматските филтри.
+
+**СМС-от** е краток и нејасен: „Вашата сметка е блокирана, потврдете тука". Броевите често се локални, а страницата што се отвора изгледа целосно вистинска.
+
+**Телефонскиот повик** ја користи авторитетот на гласот: некој се претставува како ИТ или од банката и бара кодот, ПИН-от или бара да инсталирате „помошник за безбедност" на екранот. Ниту една банка или компанија никогаш не го бара вашиот ПИН.
+
+## Проверка од три секунди
+
+Кога ненадежно се појавува барање, проверете три работи:
+
+- Знаете ли кој пишува, без да се потпрете на прикажаното име?
+- Дали ова барање е нормално за тоа лице или таа организација?
+- Бараат ли да завршите нешто што само вие би биле го направиле — код, податок за најава, инсталација?
+
+Ако на кој било од нив одговорот е „не", не дејствувајте. Пронајдете го официјалниот контакт на официјалната страница, сами.
+
+### О summarised
+
+- Каналот се менува, но целта на лажното претставување е иста.
+- Секоја порака што бара ПИН, код или инсталација е сомнежна.
+- Кога се сомневате, влезете сами на официјалната страница и проверете таму.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Telefonon ju një person që pretendon të jetë nga IT-ja e organizatës suaj dhe thotë se llogaria juaj ka një problem teknik. Kërkoni që t'i jepni kodin që keni marrë nga SMS-i. Çfarë bëni?",
+                    "en": "Someone claiming to be from your organisation's IT team calls and says your account has a technical problem. They ask you to read out the code you received by SMS. What do you do?",
+                    "mk": "Се јавува некој што се претставува како ИТ од вашата организација и вели дека вашата сметка има технички проблем. Бара од вас да им го дадете кодот што го сте добиле по СМС. Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Telefonuesi është i qetë dhe i sigurt, dhe ka emrin tuaj në ekran.",
+                    "en": "The caller sounds calm and confident, and your name is already on screen.",
+                    "mk": "Повикувачот е тивок и самоуверен, а вашето име веќе е на екранот.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "T'ia jepni kodin, sepse nuk është fjalëkalim dhe nuk ka rrezik",
+                            "en": "To give the code, because it is not a password and there is no risk",
+                            "mk": "Да му го дадете кодот, бидејќи тоа не е лозинка и нема ризик",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Nuk e jepni kodin; thirni IT-në nga numri i brendshëm dhe kontrolloni rastin",
+                            "en": "Not to give the code; to call IT on the internal number and check the case",
+                            "mk": "Да не му го дадете кодот; да се јавите на ИТ на внатрешниот број и да го проверите случајот",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "T'ia jepni gjysmën e kodit, për ta verifikuar identitetin",
+                            "en": "To give half of the code, to verify their identity",
+                            "mk": "Да му дадете половина од кодот за да ја проверите идентификацијата",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të kërkoni që t'ju dërgojnë një email zyrtër nga adresa e tyre",
+                            "en": "To ask them to send an official email from their address",
+                            "mk": "Да ги побарате да ви испратaат официјална е-пошта од нивната адреса",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Kërkesa për kod është gjithmonë mashtrim, pavarësisht kush zë se është. Numri i brendshëm ose faqja zyrtare e organizatës ju mban të sigurt.",
+                    "en": "A request for a code is always impersonation, whoever claims to be calling. The internal number or the organisation's official site keeps you safe.",
+                    "mk": "Барањето за код се секогаш лажене, без оглед кој се претставува дека звони. Внатрешниот број или официјалната страница на организацијата ви чуваат сигурни.",
+                },
+            },
+            {
+                "type": "single",
+                "points": 10,
+                "prompt": {
+                    "sq": "Cili nga këto është shenja më e besueshme se një mesazh është mashtrim?",
+                    "en": "Which of these is the most reliable sign that a message is an impersonation attempt?",
+                    "mk": "Кој од овие е најсигурен знак дека пораката е маскореда?",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Email-i vjen nga një adresë që përmban emrin e kompanisë",
+                            "en": "The email comes from an address that contains the company name",
+                            "mk": "Е-поштата доаѓа од адреса што го содржи името на компанијата",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Mesazhi kërkon një kod që keni marrë nga telefoni juaj",
+                            "en": "The message asks for a code that arrived on your own phone",
+                            "mk": "Пораката бара код што го добивте на вашиот телефон",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Mesazhi përmban logon e kompanisë",
+                            "en": "The message contains the company logo",
+                            "mk": "Пораката го содржи логото на компанијата",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Mesazhi ka shkronja të mëdha në titull",
+                            "en": "The message uses capital letters in the subject",
+                            "mk": "Пораката користи големи букви во насловот",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Asnjë institucion nuk kërkon kodin që ju vjen nga telefoni juaj — as bankë, as IT, as kompania juaj. Emri në adresë, logot dhe shkronjat e mëdha janë të gjitha lehtë për t'u falsifikuar.",
+                    "en": "No institution asks for a code that arrived on your own phone — not a bank, not IT, not your employer. A name in an address, a logo and capital letters are all easy to fake.",
+                    "mk": "Ниту една институција не го бара кодот што дошол на вашиот телефон — ниту банката, ниту ИТ, ниту вашиот работодавач. Името во адресата, логото и големите букви лесно се фалсификуваат.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "mashtrimet-dhe-urgjencat",
+        "module_slug": "phishing-mashtrimet",
+        "module_title": {
+            "sq": "Phishing dhe mashtrimet",
+            "en": "Phishing and impersonation",
+            "mk": "Фишинг и лажене",
+        },
+        "module_index": 2,
+        "lesson_index": 3,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Mashtrimet dhe presioni për të vendosur shpejt",
+            "en": "Scams and pressure to decide fast",
+            "mk": "Измами и притисокот да се одлучува брзо",
+        },
+        "objectives": {
+            "sq": [
+                "Të njihni mekanizmat psikologjikë që përdorin mashtrimet: urgjencë, autoritet, frikë dhe zbutje",
+                "Të kuptoni thirrjet me zë të sintetizuar dhe kërkesat e rreme si punë",
+                "Të zbatoni një procedurë katër-hapëshe para se të veproni"
+            ],
+            "en": [
+                "Recognise the psychological levers used by scams: urgency, authority, fear and flattery",
+                "Understand synthetic voice calls and fake job offers as phishing",
+                "Apply a four-step procedure before you act",
+            ],
+            "mk": [
+                "Да ги препознаете психолошките механизми што ги користат измамите: итност, авторитет, страв и ласкање",
+                "Да разберете ги синтетичките телефонски повици и лажните понуди за работа како фишинг",
+                "Да примените постапка од четири чекори пред да дејствувате",
+            ],
+        },
+        "body_md": {
+            "sq": """## Pse funksionojnë mashtrimet
+
+Mashtrimet nuk përdorin vetëm email. Ato përdorin **njerëz**: dikush që ju bind me zë të ngurtë, me afat, me autoritet ose me frikë. Mekanizmat më të zakonshëm janë:
+
+- **Urgjencë** — “kjo ofertë mbaron nesër”, “llogaria do të mbyllet brenda orës”.
+- **Autoritet** — “mësuesi juaj”, “taksa”, “sanksionet”.
+- **Frika** — “video juaj po qarkulon”, “karta do të bllokohet”.
+- **Zbutja** — “kemi një ofertë speciale për ju”, “një mërshije falas për kredencialet tuaja”.
+
+## Teknikat e reja
+
+Disa mashtrime sot janë **thirrje me zë të sintetizuar**: fjalët e një kolegu ose familjari bien pak pa shkuarë nga origjinali. Shkruani një mesazh në kanalin që zakonisht nuk e përdorni me atë person dhe kërkoni konfirmim nga një numër që e keni ruajtur.
+
+Tjetër teknika është **kërkesa e punës**: email me ofertë të mirë pagese dhe detyrë për të ndërtuar diçka ose për të hapur një skedar. Edhe pse puna ekziston, qëllimi është të vendoset softuer i dëmtuar në pajisjen tuaj.
+
+## Vendimi i vetëm që ruan
+
+Kur vjen diçka e pazotë:
+
+1. **Ndaluni.** Mos klikoni, mos paguani, mos jepni kod.
+2. **Kontrolloni në një kanal tjetër** — telefoni nga numri i ruajtur ose takimi në person.
+3. **Kërkoni kohë.** Ndonjë kërkesë e vërtetë nuk ka pse të humbë një natë gjumi.
+4. **Raportoni** në kanalin që organizata juaj ka për raportim (shih modulin 5).
+
+Nëse të thonë “po, por vetëm tani”, saktësisht kjo është arsyeja për të ndarë kohën me kujdes.
+
+### Përmbledhje
+
+- Mashtrimet luajnë me urgjencë, autoritet, frikë dhe zbutje.
+- Thirrjet me zë të sintetizuar dhe kërkesat e punës janë forma të reja.
+- Ndaluni, kontrolloni në një kanal tjetër, kërkoni kohë dhe raportoni.
+""",
+            "en": """## Why scams work
+
+Scams do not rely on email alone. They rely on **people**: someone who persuades you with a firm voice, a deadline, an authority or a fear. The most common levers are:
+
+- **Urgency** — “this offer ends tomorrow”, “your account closes within the hour”.
+- **Authority** — “your manager”, “the tax office”, “the fine”.
+- **Fear** — “your video is circulating”, “your card will be blocked”.
+- **Flattery** — “we have a special offer for you”, “a free upgrade for your account”.
+
+## Newer techniques
+
+Some scams today are **synthetic voice calls**: the words of a colleague or a relative come through slightly off. Message the person on a channel you do not normally use and confirm through a number you already had saved.
+
+Another technique is the **fake job offer**: an email with attractive pay and a task to build something or open a file. Even if the job is real, the aim is to install harmful software on your device.
+
+## The one decision that saves you
+
+When something unexpected arrives:
+
+1. **Stop.** Do not click, do not pay, do not give a code.
+2. **Check through another channel** — call the saved number, or meet in person.
+3. **Ask for time.** A genuine request never needs to cost you a sleepless night.
+4. **Report it** through the channel your organisation has for reporting (see module 5).
+
+If they tell you “yes, but only right now”, that is exactly the reason to slow down.
+
+### Summary
+
+- Scams pull on urgency, authority, fear and flattery.
+- Synthetic voice calls and fake job offers are the newer shapes.
+- Stop, check through another channel, ask for time and report.
+""",
+            "mk": """## Зошто измамите функционираат
+
+Измамите не се базираат само на е-пошта. Тие се базираат на **луѓе**: некој што ве убедува со цврст глас, со краен рок, со авторитет или со страв. Најчестите механизми се:
+
+- **Итност** — „оваа понуда завршува утре", „сметката ќе се затвори за еден час".
+- **Авторитет** — „вашиот раководител", „даночното одделение", „глобата".
+- **Страв** — „вашето видео се шири", „картата ќе биде блокирана".
+- **Ласкање** — „имаме специјална понуда за вас", „бесплатно унапреддување за вашата сметка".
+
+## Постари техники
+
+Денес некои измами се **телефонски повици со синтетички глас**: зборовите на колега или роднина се слушат малку поинакваат од оригиналот. Напишете порака на канал што вообичаено не го користите со тоа лице и побарајте потврда преку број што веќе го имате зачуван.
+
+Друга техника е **лажна понуда за работа**: е-пошта со атрактивна плата и задача да изградите нешто или да отворите документ. Дури и ако работата постои, целта е да се инсталира штетен софтвер на вашето уред.
+
+## Едното решение што го штити
+
+Кога се појави нешто неочекувано:
+
+1. **Застанете.** Не кликајте, не плаќајте, не давајте код.
+2. **Проверете преку друг канал** — телефон од зачуваниот број или средба лице в лице.
+3. **Барајте време.** Вистинско барање никогаш не мора да ви ја дену ноќта.
+4. **Пријавете го** преку каналот што вашата организација го има за пријавување (видете модул 5).
+
+Ако ви кажат „да, но само сега", токму тоа е причината да забавите.
+
+### О summarised
+
+- Измамите играат со итност, авторитет, страв и ласкање.
+- Повиците со синтетички глас и лажните понуди за работа се постарите облици.
+- Застанете, проверете преку друг канал, побарајте време и пријавете.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Në një mesazh në telefon ju thuhet: “Soni, unë jam drejtori, jam jashtë në takim dhe nuk kam mundësi të flas. Më dërgoni menjëherë numrin e kartës që të bëj një pagesë për një punëtor të ri.” Çfarë do të bënit?",
+                    "en": "A phone message says: “Hi, this is the director. I am in a meeting and cannot talk right now. Send me your card number immediately so I can pay a new employee.” What do you do?",
+                    "mk": "Во телефонска порака ви се вели: „Здраво, јас сум директорот, сум на состанок и не можам сега да зборувам. Испратете ми веднаш бројот на картата за да платам нов работник." Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Mesazhi vjen nga numri i drejtorit dhe përmend një punëtor të ri që nuk e njihni.",
+                    "en": "The message comes from the director's number and mentions a new employee you do not know.",
+                    "mk": "Пораката доаѓа од бројот на директорот и споменува нов работник што не го знаете.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "T'i dërgoni numrin e kartës, sepse kërkesa vjen nga numri i drejtorit",
+                            "en": "To send the card number, because the request comes from the director's number",
+                            "mk": "Да му го испратите бројот на картата, бидејќи барањето доаѓа од бројот на директорот",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Nuk do t'i dërgoni kartën; do të thoni se keni një numër zyrtër për kontrollim dhe do ta thirni aty",
+                            "en": "Not to send the card; you will say you have an official number to check and you will call there",
+                            "mk": "Да не ја испратите картата; ќе кажете дека имате официјален број за проверка и ќе се јавите таму",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "T'i dërgoni vetëm katër shifrat e fundit",
+                            "en": "To send only the last four digits",
+                            "mk": "Да му испратите само последните четири цифри",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "T'i dërgoni numrin, por të kërkoni që të mos e përdorë para se të fluturojnë në email",
+                            "en": "To send the number, but ask them not to use it until they confirm by email",
+                            "mk": "Да му го испратите бројот, но да побарате да не го користат сè додека не потврдат по е-пошта",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Numri i telefonit nuk provon kush është në fund të linjës, veçanërisht kur thirrja thotë se nuk mund të flasë. Duhet një kanal tjetër për verifikim, jo më shumë besim në të njëjtin kanal.",
+                    "en": "A phone number does not prove who is on the line, especially when the caller says they cannot talk. Verification needs a different channel, not more trust in the same one.",
+                    "mk": "Телефонскиот број не докажува кој е на крајот на линијата, особено кога повикувачот вели дека не може да зборува. Проверката бара друг канал, а не уште повеќе доверба во истиот.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Cilat janë shenjat që një mesazh përdor manipulim? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "Which signs show that a message is using manipulation? Select all options that apply.",
+                    "mk": "Кои знаци покажуваат дека пораката користи манипулација? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Afat i shkurtër që kërkon vendim të menjëhershëm",
+                            "en": "A very short deadline that demands an immediate decision",
+                            "mk": "Многу краен рок што бара неодложна одлука",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Kërkesë që ndryshon nga ajo që bëhet zakonisht",
+                            "en": "A request that differs from what usually happens",
+                            "mk": "Барање што се разликува од вообичаеното",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Përmend emrin tuaj dhe përdor ton shqip",
+                            "en": "It mentions your name and uses a friendly tone",
+                            "mk": "Го споменува вашето име и користи пријатен тон",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Vjen në orar zyrtë të punës",
+                            "en": "It arrives during normal working hours",
+                            "mk": "Пристига во редовно работно време",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Afati i shkurtër dhe ndryshimi nga zakoni janë të dy të njëjtit tip manipulimi. Emri juaj dhe orari i punës janë informacione që mashtrimi i merr lehtë.",
+                    "en": "A short deadline and a break from the usual pattern are two faces of the same manipulation. Your name and the working hours are details an impersonator can obtain easily.",
+                    "mk": "Краткиот рок и отстапувањето од вообичаеното се две страни на истата манипулација. Вашето име и работното време се податоци што маскирачот лесно ги добива.",
+                },
+            },
+            {
+                "type": "single",
+                "points": 10,
+                "prompt": {
+                    "sq": "Një mesazh ju njofton se keni fituar një çmim dhe kërkon një “taksë dërgesje” para se t'jua dërgesh. Çfarë bëni?",
+                    "en": "A message says you have won a prize and asks for a “delivery fee” before sending it. What do you do?",
+                    "mk": "Порака ве известува дека сте освоиле награда и бара „такса за доставање" пред да ви ја испрати. Што правите?",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Të paguani, sepse çmimi mund të jetë i vërtetë",
+                            "en": "To pay, because the prize might be genuine",
+                            "mk": "Да платите, бидејќи наградата може да биде вистинска",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të mos paguani dhe ta raportoni si mashtrim",
+                            "en": "Not to pay, and to report it as a scam",
+                            "mk": "Да не платите и да го пријавите како измама",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të paguani vetëm gjysmen, për të parë nëse vijon përgjigje",
+                            "en": "To pay only half, to see whether a reply comes",
+                            "mk": "Да платите само половина, за да видите дали следува одговор",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të pyesni një koleg nëse e ka marrë të njëjtin mesazh",
+                            "en": "To ask a colleague whether they received the same message",
+                            "mk": "Да прашате колега дали го добил истиот месиџ",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Çdo kërkesë për para për të marrë një çmim është mashtrim. Edhe një “taksë e vogël” është vetëm hapi i parë: kërkesa vijnë gjithmonë me shumëfish.",
+                    "en": "Any request for money in order to receive a prize is a scam. Even a small “fee” is only the first step: the demands always grow.",
+                    "mk": "Секое барање за пари за да добиете награда е измама. Дури и мала „такса" е само првиот чекор: барањата секогаш се зголемуваат.",
+                },
+            },
+        ],
+    },
+    # =================================================================
+    # MODULI 3 — PAJISJET, UPDATE-T DHE BACKUP
+    # =================================================================
+    {
+        "slug": "pajisjet-e-punes",
+        "module_slug": "pajisjet-backup",
+        "module_title": {
+            "sq": "Pajisjet, update-t dhe backup",
+            "en": "Devices, updates and backups",
+            "mk": "Уреди, ажурирања и резервни копии",
+        },
+        "module_index": 3,
+        "lesson_index": 1,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Pajisjet e punës dhe siguria e tyre",
+            "en": "Work devices and their security",
+            "mk": "Работни уреди и нивната безбедност",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni pse pajisja është portë drejt të dhënave të punës",
+                "Të aktivizoni tri masat bazë: bllokim ekrani, enkriptim dhe biometri",
+                "Të veproni saktë kur përdorni pajisje personale ose kur pajisja humbet"
+            ],
+            "en": [
+                "Understand why the device is a doorway to work data",
+                "Turn on the three basics: screen lock, encryption and biometrics",
+                "Act correctly when using personal devices or when a device is lost",
+            ],
+            "mk": [
+                "Да разберете зошто уредот е врата кон работните податоци",
+                "Да ги вклучите трите основни работи: заклучување на екранот, шифрирање и биометрија",
+                "Да постапувате правилно кога користите личен уред или кога уредот се изгубил",
+            ],
+        },
+        "body_md": {
+            "sq": """## Pajisja juaj është portë drejt informacionit
+
+Kush ka kontrollin e pajisjes suaj ka zakonisht edhe çfarëdo gjë që ju shkruani aty. Prandaj puna nuk nis me pyetjen “a e kam email-in të sigurt”, por me vetë pajisjen.
+
+Tri masa bazë:
+
+- **Ekran me bllokim** — aktivizoni mbylljen automatike dhe kërkoni kod pas një periudheje qetësie.
+- **Disk i enkriptuar** — nëse dikush vidhet laptopi, të dhënat të mos hapen dot.
+- **Biometria plus kod** — gishti është më i shpejtë dhe më i sigurt se një fjalëkalim i thjeshtë në ekran.
+
+## Përditësimet janë mbrojtja më e qëndrueshme
+
+**Përditësimet e sigurisë** janë më të rëndësishme se çdo program i ri që instaloni. Shumica e sulmuesve përdorin një vrimë të njohur, për të cilën del njëri patch pas pak muajsh. Pa përditësim, pajisja juaj mbetet e hapur për sulme që tashmë janë zgjidhur.
+
+Përditësimet ndihmojnë edhe kur lidheni me Wi-Fi të huaj: pajisja e vjetër dhe e paazhurnuar ngrinë vetë trafikun e vet, por jo pajisjet e tjera në rrjet.
+
+## Kur përdorni pajisje personale
+
+Nëse punoni me telefonin ose laptopin tuaj, zbatoni të njëjtat rregulla: kod, bllokim ekrani, përditësime të menjëhershme dhe **mos ruajtja e dokumenteve të punës në pajisje pa enkriptim**. Kontrolloni çfarë leje aplikacionet kërkojnë për të dhënat e punës.
+
+Nëse keni humbur një pajisje, njoftoni menjëherë ekipin e sigurisë. Nëse e raportoni brenda orës së parë, shpesh mbulohet nga sigurimi dhe sesionet revokohen para se dikush të hyjë.
+
+### Përmbledhje
+
+- Pajisja e sigurt është baza: ekran i bllokuar, disk i enkriptuar, biometri.
+- Përditësimet e sigurisë mbyllin vrimat që sulmuesit i përdorin njëherësh.
+- Pajisjet personale kërkojnë të njëjtat masa dhe duhen raportuar shpejt nëse humbin.
+""",
+            "en": """## Your device is a doorway to information
+
+Whoever controls your device usually controls everything you write on it. That is why security starts with the device itself, not with the question of whether your email is safe.
+
+Three basics:
+
+- **A locked screen** — turn on automatic locking and require a code after a short idle period.
+- **An encrypted disk** — if someone steals the laptop, the data does not open.
+- **Biometrics plus a code** — a fingerprint is faster and safer than a simple on-screen password.
+
+## Updates are the most durable protection
+
+**Security updates** matter more than any new program you install. Most attackers use a known weakness, for which a patch appears after a few months. Without the update, your device stays open to attacks that have already been fixed.
+
+Updates also help when you connect to an unknown Wi-Fi network: an old, unpatched device protects its own traffic, but not the other devices on the network.
+
+## When you use a personal device
+
+If you work from your own phone or laptop, apply the same rules: a code, a screen lock, prompt updates and **do not keep work documents on an unencrypted device**. Check what permissions apps request for work data.
+
+If you lose a device, tell the security team immediately. Reporting it within the first hour often means insurance covers the loss and sessions are revoked before anyone gets in.
+
+### Summary
+
+- A secure device is the base: locked screen, encrypted disk, biometrics.
+- Security updates close the weaknesses attackers reuse.
+- Personal devices need the same measures, and losses must be reported quickly.
+""",
+            "mk": """## Вашиот уред е врата кон информациите
+
+Кој што ја контролира вашиот уред, вообичаено го контролира и сè што запишувате на него. Затоа безбедноста почнува од уредот, а не од прашањето дали вашата е-пошта е безбедна.
+
+Три основни работи:
+
+- **Заклучен екран** — вклучете автоматско заклучување и барајте код по кратко мирување.
+- **Шифриран диск** — ако некој го украде лаптопот, податоците да не се отворат.
+- **Биометрија и код** — прстот е побрз и посигурен од обична лозинка на екранот.
+
+## Ажурирањата се најтрајната заштита
+
+**Ажурирањата за безбедност** се важни повеќе од која било нова програма што ја инсталирате. Повеќето нападувачи користат позната слабост, за која по неколку месеци се појавува исправка. Без ажурирањето, вашиот уред останува отворен за напади што веќе се решени.
+
+Ажурирањата помагаат и кога се поврзувате со непознат WiFi: стариот и неажуриран уред го штити само сопствениот сообраќај, а не и другите уреди во мрежата.
+
+## Кога користите личен уред
+
+Ако работите од својот телефон или лаптоп, примените ги истите правила: код, заклучување на екранот, брз ажурирања и **чување на работни документи само на уред со шифрирање**. Проверете какви дозволи бараат апликациите за работните податоци.
+
+Ако ја изгубите една справа, веднаш известете го тимот за безбедност. Ако пријавите во првиот час, често осигурувањето го покрива губиткото и сесиите се отказваат пред некој да влезе.
+
+### О summarised
+
+- Безбедниот уред е темелот: заклучен екран, шифриран диск, биометрија.
+- Ажурирањата за безбедност ги затвораат слабостите што нападувачите ги користат повторно.
+- Личните уреди бараат исти мерки и мора да се пријавуваат брзо при изгубено.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Laptopi juaj i punës është në servis dhe duhet t'ia lërni teknikëve. Në ekran ka një listë me të dhëna të klientëve dhe një email të hapur. Çfarë bëni para se ta lërni?",
+                    "en": "Your work laptop is going for repair and you have to leave it with the technicians. There is a list of client data on screen and an open email. What do you do before leaving it?",
+                    "mk": "Вашиот работен лаптоп оди на сервис и треба да го оставите кај техничарите. На екранот има список со податоци на клиенти и отворен мејл. Што правите пред да го оставите?",
+                },
+                "scenario_md": {
+                    "sq": "Teknikët do ta kenë pajisjen në dorë për disa orë, ndërsa puna nuk pushon.",
+                    "en": "The technicians will hold the device for a few hours, and work does not stop.",
+                    "mk": "Техничарите ќе го имаат уредот неколку часа, а работата не запира.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "E lini laptopin ashtu, sepse ekrani ka bllokim dhe askush nuk do ta moshtojë",
+                            "en": "Leave the laptop as it is, because the screen is locked and nobody will touch it",
+                            "mk": "Да го оставите лаптопот како што е, бидејќи екранот е заклучен и никој нема да го допре",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "E mbyllni sesionet, e bllokoni ekranin me kod dhe kërkoni që pajisja të ruhet në vend të sigurt",
+                            "en": "Close the sessions, lock the screen with a code, and ask for the device to be kept in a secure place",
+                            "mk": "Да ги затворите сесиите, да го заклучите екранот со код и да побарате уредот да се чува на безбедно место",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "E fshini vetëm emailin e hapur",
+                            "en": "Delete only the open email",
+                            "mk": "Да го избришете само отворениот мејл",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të kërkoni që teknikët ta hapin dhe t'ju tregojnë nëse ka problem",
+                            "en": "Ask the technicians to open it and show you whether there is a problem",
+                            "mk": "Да побарате техничарите да го отворат и да ви покажат дали има проблем",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Bllokimi i ekranit nuk mbron nga dikush që e ka pajisjen fizikisht. Mbyllja e sesioneve dhe ruajtja e pajisjes në vend të sigurt janë masat që zbresin rrezikun.",
+                    "en": "A screen lock does not protect you from someone holding the device. Closing sessions and keeping the device in a secure place are the measures that reduce the risk.",
+                    "mk": "Заклучувањето на екранот не штити од некој што го држи уредот физички. Затворањето на сесиите и чувањето на уредот на безбедно место се мерките што го намалуваат ризикот.",
+                },
+            },
+            {
+                "type": "true_false",
+                "points": 10,
+                "prompt": {
+                    "sq": "Përditësimet automatike të sigurisë janë më të rëndësishme se programet e reja që instaloni.",
+                    "en": "Automatic security updates matter more than the new programs you install.",
+                    "mk": "Автоматските ажурирања за безбедност се важни повеќе од новите програми што ги инсталирате.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "E vërtetë",
+                            "en": "True",
+                            "mk": "Точно",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Jo — vetëm programet e reja e mbajnë pajisjen të sigurt",
+                            "en": "False — only new programs keep the device safe",
+                            "mk": "Неточно — само новите програми ја чуваат безбедноста на уредот",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Shumica e sulmeve përdorin vrima të vjetra që janë rregulluar me një përditësim. Pa atë përditësim, pajisja mbetet e hapur ndaj sulmeve të njohura.",
+                    "en": "Most attacks reuse old weaknesses that have already been patched. Without the update, the device stays open to well-known attacks.",
+                    "mk": "Повеќето напади користат стари слабости што веќе се исправени. Без ажурирањето, уредот останува отворен за добро познати напади.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "perparimete-dhe-instalimet",
+        "module_slug": "pajisjet-backup",
+        "module_title": {
+            "sq": "Pajisjet, update-t dhe backup",
+            "en": "Devices, updates and backups",
+            "mk": "Уреди, ажурирања и резервни копии",
+        },
+        "module_index": 3,
+        "lesson_index": 2,
+        "duration_min": 4,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Aplikacionet, shtojcat dhe instalimet e sigurta",
+            "en": "Apps, extensions and safe installs",
+            "mk": "Апликации, додадници и безбедни инсталации",
+        },
+        "objectives": {
+            "sq": [
+                "Të njihni tri vendet nga vijnë instalimet e padëshirueshme",
+                "Të kontrolloni lejet dhe burimin para se të instaloni diçka",
+                "Të bëni një vetëkontroll të shkurtër të pajisjes suaj"
+            ],
+            "en": [
+                "Know the three places unwanted installations come from",
+                "Check permissions and the source before installing anything",
+                "Run a short self-check on your own device",
+            ],
+            "mk": [
+                "Да знаете од кои три места доаѓаат несаканите инсталации",
+                "Да ги проверите дозволите и изворот пред инсталација",
+                "Да направите кратка самопроверка на вашиот уред",
+            ],
+        },
+        "body_md": {
+            "sq": """## Ku vijnë instalimet
+
+Shumica e instalimeve të padëshirueshme vijnë nga tri vende: reklama që shfaqet me “merr tani”, faqe që ju kërkojnë “lejo njoftimet” pa arsye, dhe arkive që merrni me email. Të gjitha kanë të njëjtin model — **ju klikoni, sistemi instalon vetë**.
+
+## Rregullet para se të instaloni
+
+- **Nga burimi zyrtar** — vetëm nga faqja e zhvilluesit ose dyqani i aplikacioneve.
+- **Kontrolloni lejet** — një kalkulator nuk ka pse të lexojë kontaktet tuaja ose të ndiqë pozicionin.
+- **Hiqni shtojcat që nuk i përdorni** — çdo shtojëse është kod që punon në llogarinë tuaj.
+- **Mos instaloni nga një “kryerje e detyrës” në telefon** — është një nga rrugët më të zakonshme për programe të dëmtuara.
+
+## Vetëkontrolli në dy minuta
+
+Para se të mbyllni punën, kontrolloni:
+
+- A ka ndryshuar papritur diçka në shiritin e shtojcave të shfletuesit?
+- A ka programe të reja që nuk i keni instaluar ju?
+- A janë aktivizuar leje që nuk ju duhen?
+
+Nëse diçka nuk përshtatet, hiqeni dhe njoftoni ekipin e sigurisë. Mos fshini vetë një skedar që nuk e njihni, sepse mund të jetë pjesë e sistemit — ndiqni udhëzimet e ekipit të IT.
+
+## Rregulli i artë
+
+Nëse nuk e kuptoni pse një program kërkon një leje të caktuar, ai nuk është programi që ju duhet. Kjo vlen edhe për shtojcat “falas” që duken se ju kursojnë kohë.
+
+### Përmbledhje
+
+- Instalimet vijnë nga reklama, nga lejet e pakërkuara dhe nga arkivet e email-it.
+- Instaloni vetëm nga burimi zyrtar dhe kontrolloni lejet.
+- Kontrolloni shtojcat dhe programet herë pas gjashtë muajsh, jo vetëm pas një incidenti.
+""",
+            "en": """## Where installations come from
+
+Most unwanted installations arrive from three places: an advertisement offering a “free task”, a page asking you to “allow notifications” for no reason, and an archive that arrives by email. They all follow the same pattern — **you click, the system installs on its own**.
+
+## Rules before you install
+
+- **Use the official source** — only the developer's own page or the app store.
+- **Check the permissions** — a calculator has no reason to read your contacts or follow your location.
+- **Remove extensions you do not use** — every extension is code running in your account.
+- **Never install from a “task” on your phone** — it is one of the most common routes for malicious software.
+
+## A two-minute self-check
+
+Before you close the working day, look at:
+
+- Has anything new appeared in the browser's extension bar?
+- Are there programs you did not install yourself?
+- Are permissions enabled that you do not need?
+
+If something does not add up, remove it and tell the security team. Do not delete a file you do not recognise on your own, because it may be part of the system — follow the instructions from your IT team.
+
+## The golden rule
+
+If you cannot explain why a program needs a particular permission, it is not the program you need. This applies to “free” extensions that seem to train you.
+
+### Summary
+
+- Installations come from advertisements, from unrequested permissions and from emailed archives.
+- Install only from the official source and check the permissions.
+- Review extensions and programs regularly, not only after an incident.
+""",
+            "mk": """## Од каде доаѓаат инсталациите
+
+Повеќето несакани инсталации доаѓаат од три места: реклама што нуди „бесплатна задача", страница што бара да дозволите известувања без причина, и архива што пристигнува по е-пошта. Сите го следат истиот модел — **вие кликате, системот сам инсталира**.
+
+## Правила пред инсталација
+
+- **Од официјалниот извор** — само од страницата на програмерот или од продавницата на апликации.
+- **Проверете ги дозволите** — калкулаторот нема никаква причина да ги чита вашите контакти или да ја следи вашата локација.
+- **Отстранете ги додадниците што не ги користите** — секој додадник е код што работи во вашата сметка.
+- **Никогаш не инсталирајте од „задача" на телефонот** — тоа е еден од најчестите патишта за штетен софтвер.
+
+## Самопроверка за две минути
+
+Пред да завршите со денот, проверете:
+
+- Дали нешто ново се појави на лентата со додадниците во прелистувачот?
+- Дали има програми што не сте ги инсталирале самите?
+- Дали се активнирани дозволи што не ви се потребни?
+
+Ако нешто не се sqemeron, отстранете го и известете го тимот за безбедност. Не бришете самите датотека што не ја препознавате, бидејќи може да е дел од системот — следете ги упатствата на вашиот ИТ тим.
+
+## Златно правило
+
+Ако не можете да објасните зошто некоја програма бара одредено дозвола, тогаш тоа не е програмата што ви е потребна. Тоа важи и за „бесплатните" додадници што изгледаат како да ве учат.
+
+### О summarised
+
+- Инсталациите доаѓаат од реклами, од небарани дозволи и од архиви пристигнати по е-пошта.
+- Инсталирајте само од официјалниот извор и проверете ги дозволите.
+- Редовно прегледувајте ги додадниците и програмите, не само по инцидент.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Ndërsa punoni, del një kërkesë që thotë “Lejo ndarjen e ekranit” nga një faqe që nuk e keni kërkuar ju. Çfarë bëni?",
+                    "en": "While you are working, a page you never opened asks you to “allow screen sharing”. What do you do?",
+                    "mk": "Додека работите, се појавува страница што никогаш не сте ја отвориле и бара „Дозволи споделување на екранот". Што правите?",
+                },
+                "scenario_md": {
+                    "sq": "Faqja duket si ndonjë panel i thjeshtë dhe butoni është i vetmi gjë që duhet shtypur.",
+                    "en": "The page looks like a simple dashboard and the button seems to be the only thing to press.",
+                    "mk": "Страницата изгледа како едноставна контролна таблица, а копчето е единственото што треба да се притисне.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Ta lejojeni, sepse mund të jetë shërbim i punës që i nevojitet ekipit",
+                            "en": "Allow it, because it may be a work service the team needs",
+                            "mk": "Да дозволите, бидејќи може да биде работна услуга што му треба на тимот",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Nuk ta lejojeni, mbyllni faqen dhe kontrolloni nëse ka ndonjë aplikacion të ri në pajisje",
+                            "en": "Do not allow it, close the page and check whether a new application appeared on the device",
+                            "mk": "Да не дозволите, да ја затворите страницата и да проверите дали се појавила нова апликација на уредот",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Ta lejojeni vetëm për pesë minuta",
+                            "en": "Allow it for five minutes only",
+                            "mk": "Да дозволите само пет минути",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Ta lejojeni dhe shënojeni nëse më vonë ju pengon në punë",
+                            "en": "Allow it and report it later if it gets in the way of your work",
+                            "mk": "Да дозволите и да пријавите подоцна ако ви пречи во работата",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Ndarja e ekranit i lejon dikujt të shohë dhe të kontrollojë pajisjen tuaj. Kërkesa e papritur është gjithmonë e dyshuar dhe mund të konfirmojë se dikush po kontrollon sesionin tuaj.",
+                    "en": "Screen sharing lets someone see and control your device. An unexpected request is always suspect and may confirm that somebody is already driving your session.",
+                    "mk": "Споделувањето на екранот им дозволува на некој да го гледа и контролира вашиот уред. Ненадежно барање секогаш е сомнежно и може да потврди дека некој веќе го контролира вашиот сеанс.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Cili janë burime tipike të instalimeve të padëshirueshme? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "Which are typical sources of unwanted installations? Select all options that apply.",
+                    "mk": "Кои се типични извори на несакани инсталации? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Reklama që ofron një “kryerje të detyrës falas”",
+                            "en": "An advertisement offering a “free task”",
+                            "mk": "Реклама што нуди „бесплатна задача"",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Faqe që kërkojnë leje për ndarje ekrani pa arsye",
+                            "en": "Pages asking for screen-sharing permissions for no reason",
+                            "mk": "Страници што бараат дозвола за споделување на екранот без причина",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Faqja zyrtare e zhvilluesit të një programi që e përdorni",
+                            "en": "The official page of a developer whose program you already use",
+                            "mk": "Официјалната страница на програмерот на програма што веќе ја користите",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Aktualizimi i sigurisë i sistemit",
+                            "en": "A security update of the operating system",
+                            "mk": "Ажурирањето за безбедност на оперативниот систем",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Reklamat dhe lejet e pakërkuara janë rrugët kryesore. Faqja zyrtare dhe përditësimet e sigurisë janë burime të zakonshme dhe të sigurta.",
+                    "en": "Advertisements and unrequested permissions are the main routes. The official page and security updates are ordinary, safe sources.",
+                    "mk": "Рекламите и небараните дозволи се главните патишта. Официјалната страница и ажурирањата за безбедност се вообичаени и безбедни извори.",
+                },
+            },
+        ],
+    },
+    {
+        "slug": "backup-et",
+        "module_slug": "pajisjet-backup",
+        "module_title": {
+            "sq": "Pajisjet, update-t dhe backup",
+            "en": "Devices, updates and backups",
+            "mk": "Уреди, ажурирања и резервни копии",
+        },
+        "module_index": 3,
+        "lesson_index": 3,
+        "duration_min": 5,
+        "is_kids": False,
+        "audience": "employees",
+        "title": {
+            "sq": "Backup-et: çfarë rikthehet dhe si",
+            "en": "Backups: what gets restored and how",
+            "mk": "Резервни копии: што се враќа и како",
+        },
+        "objectives": {
+            "sq": [
+                "Të kuptoni rregullin 3-2-1 dhe pse duhet ndjekur",
+                "Të dalloni backup-et reale nga ato që thjesht ekzistojnë",
+                "Të provoni rikthimin dhe të mbani fjalëkalimet e backup-eve të ndryshme"
+            ],
+            "en": [
+                "Understand the 3-2-1 rule and why it exists",
+                "Tell real backups apart from copies that merely exist",
+                "Test a restore and keep backup passwords separate",
+            ],
+            "mk": [
+                "Да разберете го правилото 3-2-1 и зошто постои",
+                "Да ги разликувате вистинските резервни копии од копии што само постојат",
+                "Да го проверите враќањето и да ги држите разделени лозинките на копиите",
+            ],
+        },
+        "body_md": {
+            "sq": """## Backup-i është siguria e fundit
+
+Shumica e aksidenteve nuk janë sulme: janë telefon i lagur, disk i plotë, fjalëkalim i harruar ose një fajëtor që fshij gjithçka. Backup-i është plani B kur plani A dështon — dhe është i vetmi që e kthen një pjesë të dhënash që nuk u ruajtën kurrë.
+
+Rregulli bazë: **tre kopje, dy media, një kopje jashtë vendit**.
+
+- Tre kopje të të dhënave — origjinali plus dy kopje.
+- Dy lloje media — për shembull disk në cloud plus disk i jashtëm fizik.
+- Një kopje jashtë vendit — nëse zjarri apo vjedhja ndodh në zyrë, s'e shkatërron.
+
+## Rregulli 3-2-1 për punë
+
+Nëse punoni me dokumente që duhen për raporte ose klientë:
+
+- Kopje e parë: dosja e punës në kompjuterin tuaj ose në rrjetin e organizatës.
+- Kopja e dytë: disku cloud i organizatës, me sinkronizim të automatik.
+- Kopja e tretë: një kopje e rregullt në një vend që nuk lidhet me rrjetin që punoni.
+
+Mos i keni të gjitha kopjet në të njëjtin vend. Nëse hard disku i rrjetit të organizatës dështon, backup-et duhet të mbeten.
+
+## Cili backup është i vërtetë
+
+Një backup që nuk është provuar nuk është backup. Herë pas gjashtë muajsh:
+
+1. Hapni disa dokumente nga kopja e backup-it.
+2. Kontrolloni që janë të plotëta dhe të hapshme.
+3. Kontrolloni që kanë të drejtat e duhura.
+
+Dhe mbajni një rregull të thjeshtë për fjalëkalimet: **ruani kopjet e fjalëkalimeve jashtë emailit dhe jashtë rrjetit të ndërruar**. Nëse fjalëkalimi i backup-it është i njëjtë me një llogari të ndërruar, sulmuesi e ka të gjithë sistemin.
+
+### Përmbledhje
+
+- Regulli 3-2-1: tre kopje, dy media, një jashtë vendit.
+- Të gjitha kopjet në të njëjtin vend janë një rrezik i vetëm.
+- Testoni rikthimin herë pas gjashtë muajsh dhe mbani backup-in me fjalëkalim të ndryshëm.
+""",
+            "en": """## Backups are the last line of defence
+
+Most security incidents are not attacks: they are a dropped phone, a full disk, a forgotten password or an error that deletes everything. A backup is plan B when plan A fails — and it is the only thing that can bring back data that was never saved.
+
+The basic rule: **three copies, two media, one copy off site**.
+
+- Three copies of the data — the original plus two copies.
+- Two kinds of media — for example a cloud disk plus an external physical disk.
+- One copy off site — if there is a fire or a theft in the office, it does not destroy it.
+
+## The 3-2-1 rule at work
+
+If you work with documents that matter for reports or clients:
+
+- First copy: the work folder on your computer or on the organisation's network.
+- Second copy: the organisation's cloud disk, with automatic synchronisation.
+- Third copy: a regular copy kept somewhere that is not connected to the network you work on.
+
+Do not keep every copy in the same place. If the organisation's network drive fails, the backups must still be there.
+
+## Which backup is real
+
+A backup that has never been tested is not a backup. Every six months:
+
+1. Open some documents from the backup copy.
+2. Check that they are complete and readable.
+3. Check that the permissions are correct.
+
+And keep one simple rule for passwords: **store password copies outside email and outside shared networks**. If the backup password is the same as a shared account, the attacker has the whole system.
+
+### Summary
+
+- The 3-2-1 rule: three copies, two media, one off site.
+- All copies in one place are a single risk.
+- Test the restore every six months and keep the backup under a different password.
+""",
+            "mk": """## Резервната копија е последната линија на одбрана
+
+Повеќето инциденти не се напади: тоа се изгубен телефон, исполнет диск, заборавена лозинка или грешка што брише сè. Резервната копија е план Б кога план А не успеал — и единственото нешто што може да ги врати податоците што никогаш не биле зачувани.
+
+Основното правило: **три копии, два медиума, една копија надвор од локацијата**.
+
+- Три копии од податоците — оригиналот и уште две копии.
+- Два вида медиуми — на пример облак-диск и надворешен физички диск.
+- Една копија надвор од локацијата — ако во канцеларијата има пожар или краѓба, таа не се уништува.
+
+## Правилото 3-2-1 во работата
+
+Ако работите со документи што се важни за извештаи или клиенти:
+
+- Прва копија: работната папка на вашиот компјутер или на мрежата на организацијата.
+- Втора копија: облак-дискот на организацијата, со автоматска синхронизација.
+- Трета копија: редовна копија чуена на место што не е поврзано со мрежата на која работите.
+
+Не ги чувајте сите копии на исто место. Ако мрежниот диск на организацијата откаже, резервните копии мора да останат.
+
+## Која резервна копија е вистинска
+
+Резервна копија што никогаш не е проверена не е резервна копија. На секои шест месеци:
+
+1. Отворете неколку документи од резервната копија.
+2. Проверете дали се целосни и читливи.
+3. Проверете дали дозволите се точни.
+
+И држете едно едноставно правило за лозинките: **чувајте ги копиите надвор од е-поштата и надвор од заедничките мрежи**. Ако лозинката за резервната копија е иста со некоја заедничка сметка, нападувачот го има целиот систем.
+
+### О summarised
+
+- Правилото 3-2-1: три копии, два медиума, една надвор од локацијата.
+- Сите копии на исто место се еден единствен ризик.
+- Проверете го враќањето на секои шест месеци и чувајте ја копијата со различна лозинка.
+""",
+        },
+        "quiz": [
+            {
+                "type": "scenario",
+                "points": 10,
+                "prompt": {
+                    "sq": "Pajisja juaj u prish një mbrëmje. Të dhënat e punës ishin vetëm në laptop dhe në një disk të jashtëm që keni lënë në të njëjtin kabinet. Çfarë do të bënit tani?",
+                    "en": "Your device breaks down one evening. The work data was only on the laptop and on an external disk you left in the same cabinet. What do you do now?",
+                    "mk": "Уредот ви се расиши една вечер. Работните податоци биле само на лаптопот и на надворешен диск што го оставивте во истиот шкаф. Што правите сега?",
+                },
+                "scenario_md": {
+                    "sq": "Është e rëndësishme të dihet kush ka punuar me të dhënat para dhe cili ishte versioni i fundit i ruajtur.",
+                    "en": "It matters who worked on the data before, and which version was last saved.",
+                    "mk": "Важно е кој работел на податоците порано и која верзија била зачувана последен пат.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Të prisni ndërrimin e diskut dhe të rimerrni punën më dorë",
+                            "en": "Wait for the disk to be replaced and redo the work by hand",
+                            "mk": "Да го чекате заменувањето на дискот и да ја повторите работата со рака",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të kontrolloni fillimisht backup-in që është jashtë kabinetit dhe të riktheni punën nga ai",
+                            "en": "Check the backup kept outside the cabinet first and restore the work from it",
+                            "mk": "Да ја проверите прво резервната копија што е надвор од шкафот и да ја вратите работата од неа",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të kërkoni një kopje nga një koleg që ka bërë të njëjtën punë",
+                            "en": "Ask a colleague who did the same work for a copy",
+                            "mk": "Да побарате копија од колега што ја правил истата работа",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të raportoni dhe të prisni udhëzime pa bërë asgjë tjetër",
+                            "en": "Report it and wait for instructions without doing anything else",
+                            "mk": "Да го пријавите и да чекате упатства без да правите ништо друго",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Të gjitha kopjet në të njëjtin vend mbeten të papërdorshme nëse përsëritet e njëjta ngjarje. Kopia jashtë vendit është ajo që e ruan punën në këtë rast.",
+                    "en": "Every copy in the same place is useless if the same thing happens again. The off-site copy is what saves the work in this case.",
+                    "mk": "Сите копии на исто место се неупотребливи ако се случи истото повторно. Копијата надвор од локацијата е таа што ја зачува работата во овој случај.",
+                },
+            },
+            {
+                "type": "single",
+                "points": 10,
+                "prompt": {
+                    "sq": "Sa herë në vit duhet provuar një backup që të dihet se funksionon?",
+                    "en": "How often per year should a backup be tested so that you know it works?",
+                    "mk": "Колку пати годишно треба да се провери една резервна копија за да знаете дека работи?",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Asnjëherë, mjafton ta keni",
+                            "en": "Never — it is enough that it exists",
+                            "mk": "Никогаш — доволно е што постои",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Të paktën një herë në gjashtë muaj",
+                            "en": "At least once every six months",
+                            "mk": "Најмалку еднаш на секои шест месеци",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Çdo ditë",
+                            "en": "Every day",
+                            "mk": "Секој ден",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Vetëm kur ndodh një aksident",
+                            "en": "Only after an incident happens",
+                            "mk": "Само откако ќе се случи инцидент",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Backup-i që nuk është provuar mund të jetë i zbrazët ose i dëmtuar. Prova periodike e kthen besimin në planin B.",
+                    "en": "An untested backup may be empty or corrupted. A regular test restores confidence in plan B.",
+                    "mk": "Непроверената резервна копија може да биде празна или оштетена. Редовната проверка го враќа довербата во план Б.",
+                },
+            },
+            {
+                "type": "multi",
+                "points": 10,
+                "prompt": {
+                    "sq": "Cilat janë dobësitë tipike të një sistemi backup-u? Zgjidhni të gjitha opsionet që vlejnë.",
+                    "en": "What are typical weaknesses of a backup system? Select all options that apply.",
+                    "mk": "Кои се типичните слабости на системот за резервни копии? Изберете ги сите точни одговори.",
+                },
+                "options": [
+                    {
+                        "label": {
+                            "sq": "Të gjitha kopjet janë në të njëjtin disk",
+                            "en": "All copies are on the same disk",
+                            "mk": "Сите копии се на истиот диск",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Kopja e fundit është shumë e vjetër",
+                            "en": "The most recent copy is very old",
+                            "mk": "Најновата копија е многу стара",
+                        },
+                        "correct": True,
+                    },
+                    {
+                        "label": {
+                            "sq": "Skedarët hapen dhe janë të plotë",
+                            "en": "The files open and are complete",
+                            "mk": "Датотеките се отвораат и се целосни",
+                        },
+                        "correct": False,
+                    },
+                    {
+                        "label": {
+                            "sq": "Kopja ndodhet në cloud të organizatës",
+                            "en": "The copy is stored in the organisation's cloud",
+                            "mk": "Копијата се чува во облакот на организацијата",
+                        },
+                        "correct": False,
+                    },
+                ],
+                "explanation": {
+                    "sq": "Të gjitha kopjet në një vend dhe një backup i vjetër janë dobësitë më tipike. Fakti që skedarët hapen tregon se backup-i funksionon dhe nuk është problem.",
+                    "en": "Every copy in one place and an outdated backup are the most typical weaknesses. The fact that the files open shows the backup works and is not a weakness.",
+                    "mk": "Сите копии на исто место и старата резервна копија се најтипичните слабости. Тоа што датотеките се отвораат покажува дека копијата работи и не е слабост.",
+                },
+            },
+        ],
+    },
+    # === END MODULE 3 ===
 ]

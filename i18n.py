@@ -121,7 +121,7 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "app_certificates": ("Certifikatat e mia", "My certificates", "Моите сертификати"),
     "app_continue": ("Vazhdo ku ndalove", "Continue where you left off", "Продолжи каде што застанал"),
     "app_completed": ("Përfunduar", "Completed", "Завршено"),
-    "app_no_certificates": (" ende nuk ke certifikatë. Përfundo një kurs për ta marrë.", " no certificate yet. Finish a course to earn one.", " сè уште немаш сертификат. Заврши курс за да добиеш еден."),
+    "app_no_certificates": ("Nuk ke ende certifikatë. Përfundo një kurs për ta marrë.", " no certificate yet. Finish a course to earn one.", " сè уште немаш сертификат. Заврши курс за да добиеш еден."),
 
     # ---------------------------------------------------------------- verifikimi
     "verify_title": ("Verifikimi i certifikatës", "Certificate verification", "Верификација на сертификат"),

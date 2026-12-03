@@ -162,12 +162,13 @@ jo burik i sigurisë. Të 20 tabelat kanë `ENABLE ROW LEVEL SECURITY`.
 | `public.question_visible(question uuid)` | `boolean` | Pyetja e një leksioni të publikuar. |
 | `public.option_visible(option uuid)` | `boolean` | Opsioni i një pyetjeje të publikueshme. |
 | `public.voucher_org(voucher uuid)` | `uuid` | Organizata e kupont. |
+| `public.can_create_learner_profile(id uuid, email text)` | `boolean` | Lejon krijimin e profilit vetëm për një përdorues të ri të `auth.users` që nuk ka ende profil (politika e regjistrimit). |
 
 ### 4.2 Politikat sipas tabelës
 
 | Tabela | Lexi | Shkrimi |
 |---|---|---|
-| `profiles` | vetëm rreshti i vet; `org_admin` → përdoruesit e të njëjtit org (via `same_org`); `platform_admin` → të gjitha | Përdoruesi editon vetëm veten; insert vetëm `role='learner'`; delete veten ose admini. |
+| `profiles` | vetëm rreshti i vet; `org_admin` → përdoruesit e të njëjtit org (via `same_org`); `platform_admin` → të gjitha | Përdoruesi editon vetëm veten; insert vetëm `role='learner'` (një politikë për `anon` lejon regjistrimin e përdoruesit të ri në `auth.users`, shih `can_create_learner_profile`); delete veten ose admini. |
 | `organizations` | **publik** (katalog + sponsorë) | Shkrim vetëm `org_admin` i asaj orgje ose `platform_admin`. |
 | `courses` | publik për `is_published=true` | Shkrim vetëm `platform_admin`. |
 | `course_translations` | publik për kurs të publikuar | Shkrim vetëm `platform_admin`. |
@@ -312,6 +313,7 @@ order by q.sort_order, o.sort_order;
 | Klienti Supabase | `create_client(SUPABASE_URL, SUPABASE_ANON_KEY)` për kërkesat e përdoruesit; `SUPABASE_SERVICE_KEY` për veprimet e serverit (lëshim certifikatesh, vlerësim kuizi, verifikim publik). |
 | Autentikim | Supabase Auth; pas `sign_in_with_password`, çdo kërkesë përdor `access_token` e përdoruesit → JWT-i vendos `auth.uid()` në DB. |
 | RLS | Nuk bëhet filtrim manual në Python për tabelat e përdoruesit — RLS e bën vetë. Filtrimi manual është vetëm për UI-në (p.sh. të fshehë kolonën `is_correct`). |
+| **Kujdes: service key e shkarkon RLS-në** | Klienti me `SUPABASE_SERVICE_KEY` kalon çdo politikë (BYPASSRLS). Për kërkesat që i takojnë përdoruesit, rekomandohet të përdoret **JWT-ja e përdoruesit** me klientin anon — atëherë RLS-i bëhet porta efektive. Me `service key`, kontrolli i autorizimit mbahet vetëm në kodin e serverit. |
 | Gjuha | `lang` në `sq`/`en`/`mk`; kolonat e përkthimeve zgjidhen me `left join ... and lt.lang = :lang`. |
 | Idempotencia | Të gjitha skriptet e DB-së janë idempotente; mund të rikthehen pas një ndryshimi. |
 | Përmbajtja | Leksionet zbresin në `content_status='draft'`; kursi nuk publikohet parai kur përmbajtja të jetë shqyrtouar (shih komentin në fund të `003_seed.sql`). |
@@ -342,3 +344,12 @@ order by q.sort_order, o.sort_order;
 8. **Forcimi i RLS për pronarin** — nuk përdoret `FORCE ROW LEVEL SECURITY` (do të
    bllokonte triggerët `SECURITY DEFINER`). Mund të aktivizohet pasi të konfirmohet se
    `postgres` ka `BYPASSRLS` (kontroll: `select rolname, rolbypassrls from pg_roles`).
+9. **Cili klient përdor aplikacioni** — sot `services/progress.py`, `lessons.py`,
+   `content.py` dhe `routes/public.py` përdorin `SUPABASE_SERVICE_KEY`, pra RLS nuk
+   aktivizohet për këto rrugë (kontrolli mbahet në kod). Për ta bërë RLS-in portën
+   efektive, kërkesat e përdoruesit duhet të bëhen me JWT-në e përdoruesit
+   (`Authorization: Bearer <access_token>`) me klientin anon — atëherë `auth.uid()`
+   dhe `current_role()` janë të sakta dhe politikat e pronarit zbatohen vetë.
+   Kjo kërkon edhe që klienti i anon të mos mbajë sesionin e një përdoruesi tjetër
+   (klienti është i vetëm — me një sesion të vetëm, kërkesat e përdoruesve të tjerë
+   do të shfaqeshin me token-in e fundit).

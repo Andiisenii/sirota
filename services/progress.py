@@ -137,3 +137,73 @@ def course_percent(lessons: list[dict], progress: dict) -> int:
         return 0
     done = sum(1 for item in lessons if (progress.get(item["slug"]) or {}).get("completed"))
     return int(round(done * 100 / len(lessons)))
+
+
+# ------------------------------------------------------------------ certifikatat
+def _session_certificates() -> dict:
+    return session.setdefault("certificates", {})
+
+
+def issue_certificate(course_slug: str, course_title: str, score: int, lang: str = "sq") -> dict:
+    """Lëshon (ose kthen) certifikatën për një kurs të përfunduar."""
+    from services.certificates import make_code, make_verify_slug
+
+    if demo_mode():
+        store = _session_certificates()
+        existing = store.get(course_slug)
+        if existing:
+            return existing
+        from datetime import datetime
+
+        certificate = {
+            "course_slug": course_slug,
+            "course_title": course_title,
+            "code": make_code(),
+            "verify_slug": make_verify_slug(),
+            "score": score,
+            "issued_at": datetime.now().strftime("%d.%m.%Y"),
+            "lang": lang,
+        }
+        store[course_slug] = certificate
+        return certificate
+
+    client = get_service_client()
+    if not client:
+        return {}
+    from services.auth import current_user
+
+    user = current_user()
+    if not user:
+        return {}
+    try:
+        response = (
+            client.table("certificates")
+            .select("code, verify_slug, score, issued_at, courses!inner(slug,title)")
+            .eq("user_id", user["id"])
+            .eq("courses.slug", course_slug)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+        if rows:
+            row = rows[0]
+            return {
+                "course_slug": course_slug,
+                "course_title": course_title,
+                "code": row.get("code"),
+                "verify_slug": row.get("verify_slug"),
+                "score": row.get("score") or 0,
+                "issued_at": str(row.get("issued_at") or "")[:10],
+                "lang": lang,
+            }
+    except Exception:
+        return {}
+    return {}
+
+
+def get_certificate(course_slug: str) -> Optional[dict]:
+    """Certifikata e një kursi (në sesion në modalit demo)."""
+    if demo_mode():
+        return _session_certificates().get(course_slug)
+    return None
+

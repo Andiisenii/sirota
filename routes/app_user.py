@@ -1,7 +1,9 @@
 """Zona e mësimit (/app) — kurset, leksionet, kuizet, progresi."""
 from __future__ import annotations
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+import io
+
+from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 
 import i18n
 from services import content, lessons as lesson_service, progress
@@ -149,3 +151,80 @@ def quiz_submit(slug: str):
         correct=correct,
         demo=progress.demo_mode(),
     )
+
+
+# ------------------------------------------------------------------ certifikatat
+@bp.get("/certificates")
+def certificates():
+    lang = i18n.current_lang()
+    progress_map = progress.get_progress_map()
+    rows = []
+    for course in content.list_courses(lang):
+        items = lesson_service.get_course_lessons(course["slug"], lang)
+        percent = progress.course_percent(items, progress_map)
+        if percent < 100:
+            continue
+        certificate = progress.get_certificate(course["slug"]) or progress.issue_certificate(
+            course["slug"], course["title"], percent, lang
+        )
+        rows.append({"course": course, "certificate": certificate})
+    return render_template(
+        "app/certificates.html",
+        rows=rows,
+        demo=progress.demo_mode(),
+    )
+
+
+@bp.get("/certificate/<slug>.pdf")
+def certificate_pdf(slug: str):
+    from flask import send_file
+
+    from services.certificates import build_certificate_pdf
+
+    lang = i18n.current_lang()
+    certificate = progress.get_certificate(slug)
+    if not certificate:
+        abort(404)
+    base_url = current_base_url()
+    verify_url = f"{base_url}/verify/{certificate['verify_slug']}"
+    data = build_certificate_pdf(
+        full_name=_demo_name(),
+        course_title=certificate["course_title"],
+        score=int(certificate.get("score") or 0),
+        issued_at=certificate.get("issued_at") or "",
+        code=certificate.get("code") or "",
+        verify_url=verify_url,
+        lang=lang,
+    )
+    return send_file(
+        io.BytesIO(data),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"sirota-{certificate.get('code', 'certifikat')}.pdf",
+    )
+
+
+def _demo_name() -> str:
+    from services.auth import current_user
+
+    user = current_user()
+    if user and user.get("full_name"):
+        return user["full_name"]
+    return "Përdorues Demo"
+
+
+def current_base_url() -> str:
+    from flask import request
+
+    from config import Config
+
+    configured = current_app_config().get("PUBLIC_BASE_URL")
+    if configured and configured.startswith("http"):
+        return configured.rstrip("/")
+    return request.host_url.rstrip("/")
+
+
+def current_app_config() -> dict:
+    from flask import current_app
+
+    return dict(current_app.config)

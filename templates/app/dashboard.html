@@ -15,6 +15,10 @@
       <div class="notice notice-info">{{ t('app_demo_notice') }}</div>
     {% endif %}
 
+    <div class="actions actions-spaced">
+      <a class="btn btn-ghost" href="{{ url_for('learner.certificates') }}">{{ t('app_certificates') }}</a>
+    </div>
+
     {% if rows %}
       <div class="course-grid">
         {% for row in rows %}

@@ -236,6 +236,31 @@ as $$
   select (select v.organization_id from public.vouchers v where v.id = voucher_id);
 $$;
 
+-- 1.13 A mund të krijohet tani profili i një përdoruesi të ri?
+--     Përdoret nga politika e regjistrimit (anon): lejohet VETËM nëse
+--     - përdoruesi ekziston realisht në auth.users me të njëjtin email dhe
+--     - nuk ka ende profil (asnjë rresht për id-në e tij).
+--     Kjo mbulon regjistrimin nga serveri (anon key pa sesion) pa i lënë
+--     askujt tjetër të shkruajë në tabelën e profileve.
+create or replace function public.can_create_learner_profile(target_id uuid, target_email text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1
+      from auth.users u
+     where u.id = target_id
+       and lower(u.email) = lower(coalesce(target_email, ''))
+       and not exists (select 1 from public.profiles p where p.id = u.id)
+  );
+$$;
+
+comment on function public.can_create_learner_profile(uuid, text) is
+  'true vetëm për përdorues të ri të auth.users që nuk ka ende profil.';
+
 
 -- =====================================================================
 -- 2. AKTIVIZIMI I RLS NË TË GJITHA TABELAT
@@ -294,6 +319,16 @@ create policy profiles_insert on public.profiles
   with check (
     public.is_platform_admin()
     or (id = auth.uid() and role = 'learner')
+  );
+
+-- Regjistrimi nga serveri me anon key (pa sesion): lejohet vetëm profili i
+-- përdoruesit që sapo u krijua në auth.users dhe që nuk ka ende profil.
+drop policy if exists profiles_insert_signup on public.profiles;
+create policy profiles_insert_signup on public.profiles
+  for insert to anon
+  with check (
+    role = 'learner'
+    and public.can_create_learner_profile(id, email)
   );
 
 drop policy if exists profiles_update on public.profiles;
