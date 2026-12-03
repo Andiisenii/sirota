@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ t('app_title') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="aura-field">
+  <div class="aura aura-2" aria-hidden="true"></div>
+  <div class="container">
+    <div class="page-head">
+      <span class="eyebrow">Sirota</span>
+      <h1>{{ t('app_title') }}</h1>
+      <p class="lead">{{ t('app_lead') }}</p>
+    </div>
+
+    {% if demo %}
+      <div class="notice notice-info">{{ t('app_demo_notice') }}</div>
+    {% endif %}
+
+    {% if rows %}
+      <div class="course-grid">
+        {% for row in rows %}
+          <article class="course-card">
+            <div class="icon-tile {{ 'mint' if row.percent == 100 else ('' if loop.index0 % 2 == 0 else 'sky') }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6.5v5c0 5 3.4 9.2 8 10.5 4.6-1.3 8-5.5 8-10.5v-5z"/></svg>
+            </div>
+            <h3>{{ row.course.title }}</h3>
+            <p class="course-summary">{{ row.course.summary }}</p>
+
+            <div class="progress-label">
+              <span>{{ t('course_progress', pct=row.percent) }}</span>
+              <span>{{ row.done }}/{{ row.total }}</span>
+            </div>
+            <div class="progress"><span data-percent="{{ row.percent }}"></span></div>
+
+            <div class="course-meta">
+              {% if row.percent == 100 %}
+                <span class="pill pill-mint">{{ t('lesson_done') }}</span>
+              {% elif row.percent > 0 %}
+                <span class="pill pill-accent">{{ t('course_started') }}</span>
+              {% else %}
+                <span class="pill">{{ t('course_not_started') }}</span>
+              {% endif %}
+              <span class="pill">{{ t('course_lessons', n=row.total) }}</span>
+            </div>
+
+            <div class="actions">
+              <a class="btn btn-sm" href="{{ url_for('learner.course', slug=row.course.slug) }}">
+                {% if row.percent > 0 and row.percent < 100 %}{{ t('lesson_continue') }}{% else %}{{ t('course_start') }}{% endif %}
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{{ t('app_no_courses') }}</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

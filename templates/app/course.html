@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="aura-field">
+  <div class="aura aura-3" aria-hidden="true"></div>
+  <div class="container">
+    <div class="page-head">
+      <span class="eyebrow"><a class="link-underline" href="{{ url_for('learner.dashboard') }}">{{ t('app_title') }}</a></span>
+      <h1>{{ course.title }}</h1>
+      <p class="lead">{{ course.summary }}</p>
+      <div class="progress-label">
+        <span>{{ t('course_progress', pct=percent) }}</span>
+        <span>{{ done }}/{{ total }}</span>
+      </div>
+      <div class="progress"><span data-percent="{{ percent }}"></span></div>
+    </div>
+
+    {% for module in modules %}
+      <div class="panel reveal">
+        <div class="panel-head">
+          <h2>{{ module.title or t('course_modules', n=module.index) }}</h2>
+          <span class="pill">{{ t('module_progress', done=module.done, total=module.lessons | length) }}</span>
+        </div>
+        <div class="panel-body">
+          <ul class="lesson-list">
+            {% for item in module.lessons %}
+              {% set state = progress_map.get(item.slug) or {} %}
+              <li>
+                <a class="lesson-row" href="{{ url_for('learner.lesson', slug=item.slug) }}">
+                  <span class="lesson-status {% if state.completed %}is-done{% endif %}" aria-hidden="true">
+                    {% if state.completed %}✓{% else %}{{ loop.index }}{% endif %}
+                  </span>
+                  <span class="lesson-name">{{ item.title }}</span>
+                  <span class="lesson-meta">{{ t('lesson_read_time', n=item.duration_min) }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

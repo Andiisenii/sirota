@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ t('quiz_score') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="narrow">
+    <div class="page-head">
+      <span class="eyebrow">{{ lesson.title }}</span>
+      <h1>{{ t('quiz_score') }}</h1>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-body result-head">
+        <div class="status-seal {% if not passed %}expired{% endif %}">
+          {% if passed %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+          {% else %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+          {% endif %}
+        </div>
+        <div class="result-score">{{ score }}%</div>
+        <p class="result-note">{{ t('quiz_passed') if passed else t('quiz_failed') }}</p>
+        <p class="placeholder-note">{{ t('quiz_correct_count', n=correct, total=total) }}</p>
+      </div>
+    </div>
+
+    {% for result in results %}
+      <div class="panel reveal result-item {% if result.correct %}is-right{% else %}is-wrong{% endif %}">
+        <div class="panel-head">
+          <h2>{{ t('quiz_question_n', n=loop.index) }}</h2>
+          <span class="pill {% if result.correct %}pill-mint{% else %}pill-gold{% endif %}">
+            {{ t('quiz_right') if result.correct else t('quiz_wrong') }}
+          </span>
+        </div>
+        <div class="panel-body">
+          {% if result.question.scenario_md %}
+            <div class="scenario">{{ result.question.scenario_md | markdown }}</div>
+          {% endif %}
+          <p class="q-text">{{ result.question.prompt }}</p>
+          {% if not result.correct %}
+            <p class="result-answer">
+              <strong>{{ t('quiz_correct_answer') }}:</strong>
+              {{ result.question.options[result.expected[0] | int].label if result.expected else '' }}
+            </p>
+          {% endif %}
+          {% if result.question.explanation %}
+            <div class="callout">
+              <span class="callout-title">{{ t('quiz_review') }}</span>
+              {{ result.question.explanation }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="actions actions-spaced">
+      {% if not passed %}
+        <a class="btn" href="{{ url_for('learner.quiz', slug=lesson.slug) }}">{{ t('quiz_retry') }}</a>
+      {% endif %}
+      <a class="btn btn-ghost" href="{{ url_for('learner.course', slug=lesson.module_slug | default('cyber-hygiene')) }}">{{ t('lesson_back_course') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

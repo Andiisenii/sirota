@@ -30,7 +30,10 @@
 --    prandaj nuk ka rekursion mes politikave.
 -- =====================================================================
 
--- 1.1 Roli i përdoruesit aktual ('anon' nëse s'ka profil)
+-- 1.1 Roli i përdoruesit aktual
+--     Vërejtje: 'role' (GUC) nuk ndryshohet nga SECURITY DEFINER, ndaj këtu
+--     shihet roli i sesionit: service_role / postgres / anon.
+--     Për përdoruesit e autentikuar, roli i aplikacionit lexohet nga profili.
 create or replace function public.current_role()
 returns text
 language sql
@@ -38,10 +41,16 @@ stable
 security definer
 set search_path = public, pg_temp
 as $$
-  select coalesce(
-    (select p.role from public.profiles p where p.id = auth.uid()),
-    'anon'
-  );
+  select case
+           when current_setting('role', true) in ('service_role','postgres','supabase_admin')
+             then 'platform_admin'
+           when current_setting('role', true) = 'anon'
+             then 'anon'
+           else coalesce(
+                  (select p.role from public.profiles p where p.id = auth.uid()),
+                  'anon'
+                )
+         end;
 $$;
 
 comment on function public.current_role() is
@@ -506,14 +515,21 @@ create policy enrollments_select on public.enrollments
     or public.org_admin_of(sponsor_org_id)
   );
 
--- Vetëm regjistrim falas mund të bëhet vetë; 'sponsor'/'purchase' nga adminët
+-- Vetëm regjistrim falas mund të bëhet vetë; 'sponsor'/'purchase' nga adminët.
+-- Përdoruesi nuk mund të regjistrohet në një organizatë që s'është e tijë
+-- (kështu nuk konsumohen vende seansi të sponsorit).
 drop policy if exists enrollments_insert on public.enrollments;
 create policy enrollments_insert on public.enrollments
   for insert to authenticated
   with check (
     public.is_platform_admin()
     or public.org_admin_of(sponsor_org_id)
-    or (user_id = auth.uid() and source = 'free' and sponsor_org_id is null)
+    or (
+      user_id = auth.uid()
+      and source = 'free'
+      and sponsor_org_id is null
+      and (organization_id is null or organization_id = public.current_org_id())
+    )
   );
 
 -- Regjistrimi nuk ndryshohet nga pronari (shtrirja e afatit = punë e serverit)
@@ -739,7 +755,9 @@ security invoker
 set search_path = public, pg_temp
 as $$
 begin
-  if current_setting('role', true) in ('service_role','postgres','supabase_admin') then
+  -- Vetëm pronari i bazës (postgres) lejohet ta korrigjë një regjistër të gabuar;
+  -- service_role NUK lejohet (edhe pse kalon RLS, nuk ka privilegj UPDATE/DELETE).
+  if current_setting('role', true) in ('postgres','supabase_admin') then
     return coalesce(new, old);
   end if;
 

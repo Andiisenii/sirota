@@ -306,6 +306,15 @@
     });
   }
 
+  /* ------------------------------------------- shiritat e progresit (pa style inline) */
+  function initProgress() {
+    var bars = Array.prototype.slice.call(document.querySelectorAll(".progress > span[data-percent]"));
+    bars.forEach(function (bar) {
+      var percent = parseFloat(bar.getAttribute("data-percent") || "0");
+      bar.style.width = Math.max(0, Math.min(100, percent)) + "%";
+    });
+  }
+
   function boot() {
     initNav();
     initHeader();
@@ -316,6 +325,7 @@
     initAnchors();
     initCopy();
     initTheme();
+    initProgress();
   }
 
   if (document.readyState === "loading") {

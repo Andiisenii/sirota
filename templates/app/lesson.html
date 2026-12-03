@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <article class="lesson">
+    <div class="page-head">
+      <span class="eyebrow"><a class="link-underline" href="{{ url_for('learner.course', slug=lesson.module_slug | default('cyber-hygiene')) }}">{{ lesson.module_title }}</a></span>
+      <h1>{{ lesson.title }}</h1>
+      <p class="lead">{{ t('lesson_read_time', n=lesson.duration_min) }}</p>
+    </div>
+
+    {% if lesson.objectives %}
+      <div class="panel reveal">
+        <div class="panel-head"><h2>{{ t('lesson_objectives') }}</h2></div>
+        <div class="panel-body">
+          <ul class="tick-list">
+            {% for item in lesson.objectives %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="lesson-body legal-body reveal">
+      {{ lesson.body_md | markdown }}
+    </div>
+
+    <div class="lesson-actions">
+      <form method="post" action="{{ url_for('learner.lesson_complete', slug=lesson.slug) }}">
+        <button class="btn" type="submit">{{ t('lesson_continue') }} →</button>
+      </form>
+      <a class="btn btn-ghost" href="{{ url_for('learner.quiz', slug=lesson.slug) }}">{{ t('quiz_title') }}</a>
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t('app_no_lesson') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="narrow">
+    <div class="page-head">
+      <h1>{{ t('app_no_lesson') }}</h1>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('learner.dashboard') }}">{{ t('app_title') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

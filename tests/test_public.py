@@ -88,6 +88,15 @@ def test_markdown_is_sanitized():
     assert "<strong>ok</strong>" in html
 
 
+def test_markdown_is_rendered_in_lesson(client):
+    from services.demo_content import DEMO_LESSONS
+
+    slug = DEMO_LESSONS[0]["slug"]
+    html = client.get(f"/app/lesson/{slug}").get_data(as_text=True)
+    assert "<h2>" in html, "markdown-i nuk u renderizua"
+    assert "&lt;h2&gt;" not in html, "markdown-i u shfaq si tekst i papërpunuar"
+
+
 def test_i18n_has_all_three_languages():
     import i18n
 

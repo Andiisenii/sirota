@@ -33,9 +33,11 @@ def create_app(config: type | None = None) -> Flask:
 def _register_blueprints(app: Flask) -> None:
     from routes.public import bp as public_bp
     from routes.auth import bp as auth_bp
+    from routes.app_user import bp as learner_bp
 
     app.register_blueprint(public_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(learner_bp)
 
     from services import content  # noqa: F401  (për testimet)
 
@@ -80,9 +82,14 @@ def _register_errors(app: Flask) -> None:
 
 # ------------------------------------------------------------------ filtra
 def _register_filters(app: Flask) -> None:
+    from markupsafe import Markup
+
     from services.markdown_render import render_markdown
 
-    app.jinja_env.filters["markdown"] = render_markdown
+    def _markdown(value):
+        return Markup(render_markdown(value))
+
+    app.jinja_env.filters["markdown"] = _markdown
 
 
 app = create_app()

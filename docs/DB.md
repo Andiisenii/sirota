@@ -150,7 +150,7 @@ jo burik i sigurisë. Të 20 tabelat kanë `ENABLE ROW LEVEL SECURITY`.
 
 | Funksioni | Kthen | Përdorimi |
 |---|---|---|
-| `public.current_role()` | `text` | Roli i përdoruesit aktual (`anon` nëse s'ka profil). |
+| `public.current_role()` | `text` | Roli i përdoruesit aktual (`anon` nëse s'ka profil). Shikon edhe rolin e sesionit (`service_role`/`postgres` → `platform_admin`). |
 | `public.is_platform_admin()` | `boolean` | A është `platform_admin`. |
 | `public.is_org_admin()` | `boolean` | A është `org_admin`. |
 | `public.current_org_id()` | `uuid` | Organizata e përdoruesit aktual. |
@@ -179,7 +179,7 @@ jo burik i sigurisë. Të 20 tabelat kanë `ENABLE ROW LEVEL SECURITY`.
 | `quiz_question_translations` | publik për pyetje të publikueshme | Shkrim vetëm `platform_admin`. |
 | `quiz_options` | publik për pyetje të publikueshme | Shkrim vetëm `platform_admin`. |
 | `quiz_option_translations` | publik për opsion të publikueshëm | Shkrim vetëm `platform_admin`. |
-| `enrollments` | pronari (`auth.uid()=user_id`), `org_admin` i orgjeve (`organization_id`/`sponsor_org_id`), `platform_admin` | Insert: veten vetëm me `source='free'`; adminët mund të krijojnë çdo lloj. Update: vetëm adminët (shtrirja e afatit = punë e serverit). Delete: veten ose adminët. |
+| `enrollments` | pronari (`auth.uid()=user_id`), `org_admin` i orgjeve (`organization_id`/`sponsor_org_id`), `platform_admin` | Insert: veten vetëm me `source='free'` dhe me `organization_id` që është organizata e vet (s'ka abuzim me vende seansi); adminët mund të krijojnë çdo lloj. Update: vetëm adminët (shtrirja e afatit = punë e serverit). Delete: veten ose adminët. |
 | `lesson_progress` | pronari, `org_admin` (përdoruesit e orgjes), `platform_admin` | User-i shkruan vetëm rreshtin e vet. |
 | `quiz_attempts` | pronari, `org_admin`, `platform_admin` | Insert: përdoruesi krijon përpjekje bosh (`passed=false`, `score is null`) — rezultatin e vendos serveri. Update/delete: vetëm `platform_admin`. |
 | `certificates` | pronari, `org_admin`, `platform_admin` | Insert/update/delete: vetëm `platform_admin` (lëshimi/revokimi bëhet nga serveri me service key). |
@@ -201,7 +201,8 @@ jo burik i sigurisë. Të 20 tabelat kanë `ENABLE ROW LEVEL SECURITY`.
 4. **Kuponi nuk kapërcehet.** Triggeri `voucher_guard` e bllokon kredibilitetin dhe e
    rrit `used_count` vetëm pasi kalon.
 5. **Audit vetëm-append.** Triggeri `audit_events_append_only` e ndalon UPDATE/DELETE
-   edhe për `service_role` (përveç `postgres`).
+   për çdo rol, përfshi `service_role` (edhe pse kalon RLS, nuk ka privilegj UPDATE/DELETE).
+   Vetëm pronari i bazës (`postgres` në SQL Editor) mund ta korrigjë një regjistër të gabuar.
 6. **Vetëm një regjistrim për kurs/përdorues** — kufizime `UNIQUE`, jo vetëm logjikë në kod.
 7. **`seats_used` mbahet në sinkron** me triggerin `sync_org_seats`.
 
