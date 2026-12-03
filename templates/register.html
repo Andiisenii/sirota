@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t('register_title') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="narrow">
+    <div class="page-head">
+      <h1>{{ t('register_title') }}</h1>
+      <p class="lead">{{ t('register_lead') }}</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-body">
+        <form method="post" action="{{ url_for('auth.register_post') }}">
+          <div class="field">
+            <label for="full_name">{{ t('field_name') }}</label>
+            <input type="text" id="full_name" name="full_name" required autocomplete="name" autofocus>
+          </div>
+          <div class="field">
+            <label for="email">{{ t('field_email') }}</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="password">{{ t('field_password') }}</label>
+            <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+            <p class="hint">{{ t('field_password_hint') }}</p>
+          </div>
+          <div class="field">
+            <label for="organization">{{ t('field_organization') }}</label>
+            <input type="text" id="organization" name="organization" autocomplete="organization">
+          </div>
+          <button class="btn" type="submit">{{ t('btn_register') }}</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="legal-foot">
+      {{ t('auth_have_account') }}
+      <a class="link-underline" href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+"""Konfigurimi i Sirotës — nga ambienti (env), me vlera të sigurta për zhvillim."""
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+def _load_dotenv() -> None:
+    """Lexon .env pa varësinë python-dotenv (pa varësi të jashtme)."""
+    path = BASE_DIR / ".env"
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+_load_dotenv()
+
+
+class Config:
+    SECRET_KEY = os.environ.get("SECRET_KEY", "sirota-dev-secret-ndrysh-me-ne-prod")
+
+    SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
+    SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "")
+    SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
+
+    PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:5000")
+
+    REPORT_FONT_PATH = os.environ.get(
+        "REPORT_FONT_PATH", str(BASE_DIR / "static" / "fonts" / "pdf" / "DejaVuSans.ttf")
+    )
+    REPORT_FONT_BOLD_PATH = os.environ.get(
+        "REPORT_FONT_BOLD_PATH", str(BASE_DIR / "static" / "fonts" / "pdf" / "DejaVuSans-Bold.ttf")
+    )
+
+    # Seanca e përdoruesit (cookie)
+    SESSION_COOKIE_NAME = "sirota_session"
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
+
+    # Gjuha
+    DEFAULT_LANG = "sq"
+    SUPPORTED_LANGS = ("sq", "en", "mk")
+
+    # Përmbajtja
+    CONTENT_LANGS = ("sq", "en", "mk")
+    CERT_VALID_MONTHS = 12
+
+    MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # 8 MB (ngarkime dëshmish)
+
+
+class ProdConfig(Config):
+    SESSION_COOKIE_SECURE = True
+
+
+def get_config() -> type:
+    env = os.environ.get("FLASK_ENV", "development")
+    return ProdConfig if env == "production" else Config

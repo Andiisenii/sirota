@@ -1,0 +1,247 @@
+"""Sirota — lokalizimi i ndërfaqes në tri gjuhë: shqip (sq), anglisht (en), maqedonisht (mk).
+
+Përdorimi në shabllon:  {{ t('nav_courses') }}
+Përdorimi në kod:        t('course_count', n=5)
+Interpolimi:             {n}, {name} …
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime
+from typing import Any, Optional
+
+from flask import g, request, session
+
+# (sq, en, mk)
+STRINGS: dict[str, tuple[str, str, str]] = {
+    # ---------------------------------------------------------------- navi
+    "nav_courses": ("Kurset", "Courses", "Курсеви"),
+    "nav_how": ("Si funksionon", "How it works", "Како работи"),
+    "nav_for_org": ("Për organizatat", "For organisations", "За организации"),
+    "nav_verify": ("Verifikimi", "Verify", "Верификација"),
+    "nav_login": ("Hyr", "Log in", "Најава"),
+    "nav_register": ("Regjistrohu", "Sign up", "Регистрирај се"),
+    "nav_my_learning": ("Trajnimet e mia", "My learning", "Моето учење"),
+    "nav_admin": ("Paneli", "Panel", "Панел"),
+    "nav_org": ("Organizata ime", "My organisation", "Моја организација"),
+    "lang_label": ("Gjuha", "Language", "Јазик"),
+    "theme_label": ("Tema", "Theme", "Тема"),
+
+    # ---------------------------------------------------------------- hero
+    "hero_eyebrow": ("Trajnime falas për sigurinë kibernetike", "Free cyber security training", "Бесплатна обука за сајбер безбедност"),
+    "hero_title": ("Mëso të mbrohesh. Certifikohu.", "Learn to protect yourself. Get certified.", "Научи да се заштитуваш. Сертификувај се."),
+    "hero_lead": (
+        "Kurse të shkurtra, në shqip, maqedonisht dhe anglisht — me leksione konkrete, "
+        "kuize me skenarë realë dhe certifikatë që mund ta verifikosh kudo.",
+        "Short courses in Albanian, Macedonian and English — practical lessons, "
+        "real-life scenario quizzes and a certificate you can verify anywhere.",
+        "Кратки курсеви на македонски, албански и англиски — практични лекции, квизови со "
+        "реални сценарија и сертификат што може да се провери секаде.",
+    ),
+    "hero_cta_primary": ("Fillo trajnimin falas", "Start free training", "Почни бесплатна обука"),
+    "hero_cta_secondary": ("Shiko kurset", "Browse courses", "Види курсеви"),
+    "hero_meta_1": ("Pa kosto · me sponsorizim të organizatës", "Free · sponsored by your organisation", "Безплатно · спонзорирано од организацијата"),
+    "hero_meta_2": ("Certifikatë me QR, e verifikueshme", "QR certificate, publicly verifiable", "Сертификат со QR, се проведува јавно"),
+    "hero_meta_3": ("Për punonjës, prindër, mësues dhe fëmijë", "For employees, parents, teachers and kids", "За вработени, родители, наставници и деца"),
+
+    # ---------------------------------------------------------------- karakteristikat
+    "features_title": ("Pse Sirota", "Why Sirota", "Зошто Сирота"),
+    "features_lead": ("Gjashtë arsye pse trajnimi kibernetik duhet të jetë i thjeshtë dhe falas.", "Six reasons cyber awareness training should be simple and free.", "Шест причини за обуката да биде едноставна и бесплатна."),
+    "feature_1_title": ("Leksione të shkurtra", "Short lessons", "Кратки лекции"),
+    "feature_1_text": ("Një ide për leksion, 3–5 minuta lexim. Pa video, pa prishje me internet të dobët.", "One idea per lesson, 3–5 minutes of reading. No video, works on weak internet.", "Една идеја по лекција, 3–5 минути читање. Без видео, работи и на слаб интернет."),
+    "feature_2_title": ("Kuize me skenarë realë", "Real scenario quizzes", "Квизови со реални сценарија"),
+    "feature_2_text": ("Pyetje si në jetën reale: «A është ky email i sigurt?» — me shpjegim pas çdo përgjigje.", "Questions like real life: “Is this email safe?” — with an explanation after every answer.", "Прашања како во животот: „Дали овој мејл е безбеден?“ — со објаснување по секој одговор."),
+    "feature_3_title": ("Certifikatë e verifikueshme", "Verifiable certificate", "Проверлив сертификат"),
+    "feature_3_text": ("PDF me kod QR që çdo ekuip mund ta verifikojë online — dhe revokohet nëse duhet.", "A PDF with a QR code anyone can verify online — and revocable when needed.", "PDF со QR-код кој секој може да провери онлај — и се поништува ако треба."),
+    "feature_4_title": ("Tri gjuhë", "Three languages", "Три јазици"),
+    "feature_4_text": ("Shqip, maqedonisht dhe anglisht — për punonjës, prindër dhe fëmijë.", "Albanian, Macedonian and English — for employees, parents and kids.", "Албански, македонски и англиски — за вработени, родители и деца."),
+    "feature_5_title": ("Për të rritur dhe fëmijë", "For adults and kids", "За возрасни и деца"),
+    "feature_5_text": ("Përmbajtje e avancuar për profesionistët, histori dhe ilustra për fëmijët 6–14 vjeç.", "Advanced content for professionals, stories and illustrations for kids 6–14.", "Напредна содржина за професионалци, приказни и слики за деца 6–14 години."),
+    "feature_6_title": ("Dëshmi për audit", "Audit evidence", "Доказ за ревизија"),
+    "feature_6_text": ("Organizatat marrin raport me progresin e ekipit, si CSV ashtu edhe PDF.", "Organisations get a team progress report, as CSV and as PDF.", "Организациите добиваат извештај за напредокот на тимот, во CSV и PDF."),
+
+    # ---------------------------------------------------------------- si funksionon
+    "how_title": ("Si funksionon", "How it works", "Како работи"),
+    "how_lead": ("Katër hapa nga zero deri te certifikatë.", "Four steps from zero to a certificate.", "Четири чекори од нула до сертификат."),
+    "how_1_title": ("Regjistrohu", "Sign up", "Регистрирај се"),
+    "how_1_text": ("Email, emri dhe organizata (nëse ke). Fjalëkalimi i ruajtur i sigurt.", "Email, name and organisation (if you have one). Password stored safely.", "Е-пошта, име и организација (ако имате). Лозинката се чува безбедно."),
+    "how_2_title": ("Zgjidh kursin", "Pick a course", "Избери курс"),
+    "how_2_text": ("Leksione të ndara në module; vazhdon aty ku e le. Nga telefoni ose kompjuteri.", "Lessons split into modules; continue where you stopped. Phone or computer.", "Лекциите се поделени во модули; продолжуваш каде што застанал. Телефон или компјутер."),
+    "how_3_title": ("Mëso dhe testu", "Learn and test", "Учи и тестирај"),
+    "how_3_text": ("Çdo modul ka kuiz me skenarë. Nuk ka gjakë — thjesht mëso dhe provo përsëri.", "Every module has a scenario quiz. No penalty — just learn and retry.", "Секој модул има квиз со сценарија. Без казни — само учи и пробај повторно."),
+    "how_4_title": ("Merr certifikatën", "Get your certificate", "Земи сертификат"),
+    "how_4_text": ("Certifikatë PDF me QR. Verifikohet online nga kushdo, kudo.", "A PDF certificate with a QR. Verified online by anyone, anywhere.", "PDF сертификат со QR. Се проверува онлај од секој, секаде."),
+
+    # ---------------------------------------------------------------- katalogu
+    "catalog_title": ("Kurset", "Courses", "Курсеви"),
+    "catalog_lead": ("Çdo kurs ka module, leksione dhe kuiz në fund. Gjithmonë falas për përdoruesin.", "Every course has modules, lessons and a final quiz. Always free for the learner.", "Секој курс има модули, лекции и завршен квиз. Секогаш бесплатно за корисникот."),
+    "catalog_empty": ("Kurset janë duke u përgatitur. Kthehu sërish te shpejt.",
+                      "Courses are being prepared. Come back soon.",
+                      "Курсевите се подготвуваат. Врати се наскоро."),
+    "course_modules": ("{n} module", "{n} modules", "{n} модули"),
+    "course_lessons": ("{n} leksion", "{n} lessons", "{n} лекции"),
+    "course_duration": ("{n} minuta", "{n} minutes", "{n} минути"),
+    "course_free": ("Falas", "Free", "Бесплатно"),
+    "course_start": ("Fillo", "Start", "Почни"),
+    "course_continue": ("Vazhdo", "Continue", "Продолжи"),
+    "course_audience_workers": ("Për punonjës", "For employees", "За вработени"),
+    "course_audience_parents": ("Për prindër", "For parents", "За родители"),
+    "course_audience_teachers": ("Për mësues", "For teachers", "За наставници"),
+    "course_audience_kids": ("Për fëmijë", "For kids", "За деца"),
+    "course_level": ("Nivel", "Level", "Ниво"),
+    "level_basics": ("Bazë", "Basics", "Основи"),
+    "level_intermediate": ("Mesatar", "Intermediate", "Средно"),
+    "level_advanced": ("Avancuar", "Advanced", "Напредно"),
+    "course_coming_soon": ("Së shpejt", "Coming soon", "Наскоро"),
+
+    # ---------------------------------------------------------------- hyrje / regjistrim
+    "login_title": ("Hyr në Sirotë", "Log in to Sirota", "Најава во Сирота"),
+    "login_lead": ("Vazhdo ku e lashë.", "Continue where you left off.", "Продолжи каде што застанал."),
+    "register_title": ("Krijo llogari", "Create an account", "Креирај сметка"),
+    "register_lead": ("Falas, për të gjithë. Të dhënat mbeten të tua.", "Free, for everyone. Your data stays yours.", "Бесплатно, за сите. Твоите податоци остануваат твои."),
+    "field_email": ("Email", "Email", "Е-пошта"),
+    "field_password": ("Fjalëkalimi", "Password", "Лозинка"),
+    "field_name": ("Emri i plotë", "Full name", "Име и презиме"),
+    "field_organization": ("Organizata (opsional)", "Organisation (optional)", "Организација (опционо)"),
+    "field_password_hint": ("Të paktën 8 shenja.", "At least 8 characters.", "Најмалку 8 знаци."),
+    "btn_login": ("Hyr", "Log in", "Најава"),
+    "btn_register": ("Regjistrohu", "Sign up", "Регистрирај се"),
+    "auth_no_account": ("Nuk ke llogari?", "No account?", "Немаш сметка?"),
+    "auth_have_account": ("Ke llogari?", "Have an account?", "Имаш сметка?"),
+    "auth_error_login": ("Email ose fjalëkalimi është i pasaktë.", "Wrong email or password.", "Неточен е-пошта или лозинка."),
+    "auth_error_register": ("Regjistrimi dështoi. Kontrollo të dhënat.", "Sign-up failed. Check your details.", "Регистрацијата не успеа. Провери ги податоците."),
+    "auth_demo_note": ("Llogaritë e provës krijohen nga administratori i platformës.", "Demo accounts are created by the platform administrator.", "Демо сметките ги создава администраторот на платформата."),
+    "auth_registered": ("Llogaria u krijua. Mirë se vini në Sirotë!", "Account created. Welcome to Sirota!", "Сметката е создадена. Добредојте во Сирота!"),
+
+    # ---------------------------------------------------------------- paneli i përdoruesit
+    "app_title": ("Trajnimet e mia", "My learning", "Моето учење"),
+    "app_lead": ("Kurse në vazhdim, progresi dhe certifikatat e tua.", "Courses in progress, your progress and certificates.", "Курсеви во текст, твојот напредок и сертификатите."),
+    "app_no_courses": ("Nuk ke ende asnjë kurs. Zgjidh një nga katalogu.", "No courses yet. Pick one from the catalogue.", "Немаш уште курс. Избери еден од каталогот."),
+    "app_progress": ("Progresi", "Progress", "Напредок"),
+    "app_certificates": ("Certifikatat e mia", "My certificates", "Моите сертификати"),
+    "app_continue": ("Vazhdo ku ndalove", "Continue where you left off", "Продолжи каде што застанал"),
+    "app_completed": ("Përfunduar", "Completed", "Завршено"),
+    "app_no_certificates": (" ende nuk ke certifikatë. Përfundo një kurs për ta marrë.", " no certificate yet. Finish a course to earn one.", " сè уште немаш сертификат. Заврши курс за да добиеш еден."),
+
+    # ---------------------------------------------------------------- verifikimi
+    "verify_title": ("Verifikimi i certifikatës", "Certificate verification", "Верификација на сертификат"),
+    "verify_lead": ("Shkruaj kodin e certifikatës ose skano QR-në.", "Enter the certificate code or scan the QR.", "Внеси го кодот на сертификатот или скенирај го QR-кодот."),
+    "verify_input": ("Kodi i certifikatës", "Certificate code", "Код на сертификатот"),
+    "verify_button": ("Verifiko", "Verify", "Провери"),
+    "verify_valid": ("Certifikatë e vlefshme", "Valid certificate", "Важечки сертификат"),
+    "verify_revoked": ("Certifikatë e revokuar", "Revoked certificate", "Поништен сертификат"),
+    "verify_expired": ("Certifikatë e skaduar", "Expired certificate", "Истечен сертификат"),
+    "verify_not_found": ("Nuk u gjet certifikatë me këtë kod.", "No certificate found with this code.", "Не е пронајден сертификат со овој код."),
+
+    # ---------------------------------------------------------------- fundi
+    "footer_tagline": ("Siguria kibernetike, e thjeshtë dhe falas për të gjithë.", "Cyber security, simple and free for everyone.", "Сајбер безбедноста, едноставна и бесплатна за сите."),
+    "footer_courses": ("Kurset", "Courses", "Курсеви"),
+    "footer_about": ("Rreth nesh", "About", "За нас"),
+    "footer_legal": ("Ligjore", "Legal", "Правни"),
+    "footer_contact": ("Kontakt", "Contact", "Контакт"),
+    "footer_rights": ("Të gjitha të drejtat e ruajtura.", "All rights reserved.", "Сите права се задржани."),
+    "footer_made": ("Sirota — trajnime për sigurinë kibernetike.", "Sirota — cyber security training.", "Сирота — обуки за сајбер безбедност."),
+
+    # ---------------------------------------------------------------- FAQ
+    "faq_1_q": ("A është vërtet falas trajnimi?", "Is the training really free?", "Дали навистина е бесплатна обуката?"),
+    "faq_1_a": ("Po. Kurset dhe kuizet janë falas për çdokënd. Organizatat sponsorizojnë certifikatat për ekipin e tyre, ndërsa çdo përdorues trajnohet falas.", "Yes. Courses and quizzes are free for everyone. Organisations sponsor the certificates for their team; every learner trains free of charge.", "Да. Курсевите и квизовите се бесплатни за сите. Организациите го спонзорираат сертификатот за својот тим, а секој корисник се обучува бесплатно."),
+    "faq_2_q": ("Sa kohë merr një kurs?", "How long does a course take?", "Колку време трае еден курс?"),
+    "faq_2_a": ("Leksionet janë 3–5 minuta. Kursi bazë «Higjiena kibernetike» është rreth 45 minuta gjithsej — mund ta bësh në një pauzë kafe.", "Lessons are 3–5 minutes. The basic “Cyber Hygiene” course is about 45 minutes in total — you can finish it over a coffee break.", "Лекциите траат 3–5 минути. Основниот курс „Сајбер хигиена“ е околу 45 минути вкупно — можете да го завршите за време на кафе."),
+    "faq_3_q": ("A duhet të jem i ndjuar me teknologjinë?", "Do I need to be good with technology?", "Дали треба да сум добар со технологијата?"),
+    "faq_3_a": ("Jo. Nuk ka instalim, as video, as kod. Hap, lexo, përgjigju pyetjeve — kjo është e gjithë.", "No. No installation, no video, no code. Open, read, answer the questions — that's all.", "Не. Нема инсталација, ниту видео, ниту код. Отворете, прочитајте, одговорете — тоа е сè."),
+    "faq_4_q": ("A janë të vërteta certifikatat? Kush i verifikon?", "Are the certificates real? Who verifies them?", "Дали сертификатите се вистински? Кој ги проверува?"),
+    "faq_4_a": ("Çdo certifikatë ka një kod QR dhe një faqe publike ku verifikohet emri, data dhe statusi. Nëse nevojitet, organizata sponsorizuese mund ta revokojë.", "Every certificate has a QR code and a public page showing the name, date and status. If needed, the sponsoring organisation can revoke it.", "Секој сертификат има QR-код и јавна страница со име, датум и статус. По потреба, организацијата-спонзор може да го поништи."),
+    "faq_5_q": ("Çfarë ndodh me të dhënat e mia?", "What happens to my data?", "Што се случува со моите податоци?"),
+    "faq_5_a": ("Merrim vetëm emailin dhe emrin që të duhet për llogarinë dhe certifikatën. Të dhënat mbeten në Shqipëri/BE dhe nuk shiten.", "We only take the email and name needed for your account and certificate. Data stays in the EU/Albania and is never sold.", "Земаме само е-пошта и име потребни за вашата сметка и сертификат. Податоците остануваат во ЕУ и никогаш не се продаваат."),
+    "faq_6_q": ("Kur do të ketë kurset për fëmijë?", "When will the courses for kids be available?", "Кога ќе бидат достапни курсевите за деца?"),
+    "faq_6_a": ("Po punohet për versionin e fëmijëve 6–14 vjeç: histori të shkurtra, ilustrime dhe kuize pa kundërnotë. Do të jetë gjithmonë falas.", "We are working on the 6–14 version: short stories, illustrations and quizzes with no penalty. It will always be free.", "Работиме на верзијата за деца 6–14 години: кратки приказни, илустрации и квизови без казни. Секогаш ќе биде бесплатно."),
+
+    "error_404_title": ("Faqeja nuk u gjet", "Page not found", "Страницата не е најдена"),
+    "error_404_text": ("Adresa që kërkuat nuk ekziston ose është zhvendosur.", "The address you asked for does not exist or has moved.", "Адресата што ја побара не постои или е преместеена."),
+    "error_500_title": ("Diçka shkoi keq", "Something went wrong", "Нешто оде по зло"),
+    "error_500_text": ("Gabim i papritur. Provo përsëri — nëse vazhdon, na shkruaj.", "An unexpected error. Try again — if it persists, write to us.", "Неочекувана грешка. Обиди повторно — ако продолжува, пиши ни."),
+    "back_home": ("Kthehu në faqe kryesore", "Back to home", "Назад на почетна страница"),
+    "skip_content": ("Kalo te përmbajtja", "Skip to content", "Оди на содржината"),
+    "menu_open": ("Hap menunë", "Open menu", "Отвори мени"),
+    "footer_privacy": ("Politika e privatësisë", "Privacy policy", "Политика за приватност"),
+    "footer_terms": ("Kushtet e përdorimit", "Terms of use", "Услови за користење"),
+}
+
+# renditja e çelësave sipas gjuhës për kontroll të shpejtë
+_BY_LANG: dict[str, dict[str, str]] = {lang: {} for lang in ("sq", "en", "mk")}
+for _key, _tuple in STRINGS.items():
+    for _i, _lang in enumerate(("sq", "en", "mk")):
+        _BY_LANG[_lang][_key] = _tuple[_i]
+
+LANG_NAMES = {"sq": ("Shqip", "Albanian", "Albanian"), "en": ("English", "English", "English"), "mk": ("Македонски", "Macedonian", "Македонски")}
+LANG_SHORT = {"sq": "SQ", "en": "EN", "mk": "МК"}
+
+_PARAM_RE = re.compile(r"\{(\w+)\}")
+
+
+def detect_language() -> str:
+    """Gjuha nga cookie -> Accept-Language -> default."""
+    cookie = request.cookies.get("sirota_lang")
+    if cookie in _BY_LANG:
+        return cookie
+    header = request.headers.get("Accept-Language", "")
+    for part in header.split(","):
+        code = part.split(";")[0].strip().lower()[:2]
+        if code in _BY_LANG:
+            return code
+    return "sq"
+
+
+def current_lang() -> str:
+    return getattr(g, "lang", None) or detect_language()
+
+
+def set_lang(code: str) -> None:
+    if code in _BY_LANG:
+        g.lang = code
+
+
+def t(key: str, lang: Optional[str] = None, **params: Any) -> str:
+    """Përkthen çelësin; nëse mungon kthen çelësin (që të duket gabimi në zhvillim)."""
+    lang = lang or current_lang()
+    table = _BY_LANG.get(lang) or _BY_LANG["sq"]
+    text = table.get(key)
+    if text is None:
+        return key
+    if params:
+        def repl(match: "re.Match[str]") -> str:
+            name = match.group(1)
+            return str(params.get(name, match.group(0)))
+        text = _PARAM_RE.sub(repl, text)
+    return text
+
+
+def lang_name(code: str, lang: Optional[str] = None) -> str:
+    lang = lang or current_lang()
+    index = {"sq": 0, "en": 1, "mk": 2}[lang]
+    return LANG_NAMES[code][index]
+
+
+def format_date(value, lang: Optional[str] = None, fmt: str = "%d %m %Y") -> str:
+    if not value:
+        return ""
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return value
+    lang = lang or current_lang()
+    if lang == "mk":
+        return value.strftime("%d.%m.%Y")
+    if lang == "en":
+        return value.strftime("%d %B %Y")
+    return value.strftime(fmt)
+
+
+def register_jinja(app) -> None:
+    app.jinja_env.globals["t"] = t
+    app.jinja_env.globals["current_lang"] = current_lang
+    app.jinja_env.globals["lang_name"] = lang_name
+    app.jinja_env.globals["LANG_SHORT"] = LANG_SHORT
+    app.jinja_env.globals["format_date"] = format_date
+    app.jinja_env.globals["SUPPORTED_LANGS"] = ("sq", "en", "mk")

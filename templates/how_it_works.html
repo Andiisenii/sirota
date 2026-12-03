@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ t('how_title') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="aura-field">
+  <div class="aura aura-3" aria-hidden="true"></div>
+  <div class="container">
+    <div class="page-head">
+      <span class="eyebrow">Sirota</span>
+      <h1>{{ t('how_title') }}</h1>
+      <p class="lead">{{ t('how_lead') }}</p>
+    </div>
+
+    <div class="timeline reveal">
+      {% for i in range(1, 5) %}
+        <div class="timeline-step">
+          <div class="num">{{ i }}</div>
+          <h3>{{ t('how_%d_title' % i) }}</h3>
+          <p>{{ t('how_%d_text' % i) }}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="grid grid-2 mt-4">
+      <div class="panel reveal">
+        <div class="panel-head"><h2>{{ t('features_title') }}</h2></div>
+        <div class="panel-body">
+          <ul class="tick-list">
+            <li>{{ t('feature_1_text') }}</li>
+            <li>{{ t('feature_2_text') }}</li>
+            <li>{{ t('feature_3_text') }}</li>
+            <li>{{ t('feature_4_text') }}</li>
+            <li>{{ t('feature_5_text') }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel reveal">
+        <div class="panel-head"><h2>FAQ</h2></div>
+        <div class="panel-body">
+          <div class="accordion">
+            {% for i in range(1, 7) %}
+              {% set fid = 'how-faq-%d' % i %}
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="{{ fid }}">
+                  <span>{{ t('faq_%d_q' % i) }}</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="accordion-panel" id="{{ fid }}">
+                  <div>{{ t('faq_%d_a' % i) }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions actions-spaced">
+      <a class="btn" href="{{ url_for('auth.register') }}">{{ t('hero_cta_primary') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('public.catalog') }}">{{ t('hero_cta_secondary') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

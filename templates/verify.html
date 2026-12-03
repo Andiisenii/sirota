@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ t('verify_title') }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="verify-box">
+    <div class="page-head">
+      <h1>{{ t('verify_title') }}</h1>
+      <p class="lead">{{ t('verify_lead') }}</p>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-body">
+        <form method="get" action="{{ url_for('public.verify') }}">
+          <div class="field">
+            <label for="code">{{ t('verify_input') }}</label>
+            <input type="text" id="code" name="code" value="{{ code }}" placeholder="SIROTA-XXXX-XXXX">
+          </div>
+          <button class="btn" type="submit">{{ t('verify_button') }}</button>
+        </form>
+      </div>
+    </div>
+
+    {% if result %}
+      <div class="panel reveal">
+        <div class="panel-body">
+          {% if result.status == 'valid' %}
+            <div class="status-seal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            </div>
+            <h2>{{ t('verify_valid') }}</h2>
+          {% elif result.status == 'revoked' %}
+            <div class="status-seal invalid">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </div>
+            <h2>{{ t('verify_revoked') }}</h2>
+          {% elif result.status == 'expired' %}
+            <div class="status-seal expired">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+            </div>
+            <h2>{{ t('verify_expired') }}</h2>
+          {% else %}
+            <div class="status-seal invalid">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+            </div>
+            <h2>{{ t('verify_not_found') }}</h2>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

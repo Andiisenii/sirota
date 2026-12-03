@@ -1,0 +1,19 @@
+{
+  "name": "Sirota — trajnime për sigurinë kibernetike",
+  "short_name": "Sirota",
+  "description": "Kurse të shkurtra, kuize me skenarë realë dhe certifikatë të verifikueshme për sigurinë kibernetike.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6FAF8",
+  "theme_color": "#2F8C7D",
+  "lang": "sq",
+  "icons": [
+    {
+      "src": "/static/img/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

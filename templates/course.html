@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — Sirota{% endblock %}
+
+{% block content %}
+<section class="aura-field">
+  <div class="aura aura-1" aria-hidden="true"></div>
+  <div class="container">
+    <div class="page-head">
+      <span class="eyebrow">{{ t('catalog_title') }}</span>
+      <h1>{{ course.title }}</h1>
+      <p class="lead">{{ course.summary }}</p>
+      <div class="course-meta">
+        <span class="pill pill-accent">{{ t('course_free') }}</span>
+        <span class="pill">{{ t('course_modules', n=course.modules) }}</span>
+        <span class="pill">{{ t('course_lessons', n=course.lesson_count) }}</span>
+        <span class="pill pill-sky">{{ t('course_duration', n=course.duration_min) }}</span>
+        <span class="pill pill-gold">{{ t('course_level') }}: {{ t('level_' ~ course.level) }}</span>
+      </div>
+      <div class="actions actions-spaced">
+        <a class="btn" href="{{ url_for('auth.register') }}">{{ t('hero_cta_primary') }}</a>
+        <a class="btn btn-ghost" href="{{ url_for('public.catalog') }}">{{ t('catalog_title') }}</a>
+      </div>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <h2>{{ t('how_title') }}</h2>
+      </div>
+      <div class="panel-body">
+        <ul class="tick-list">
+          <li>{{ t('feature_1_text') }}</li>
+          <li>{{ t('feature_2_text') }}</li>
+          <li>{{ t('feature_3_text') }}</li>
+          <li>{{ t('feature_6_text') }}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
