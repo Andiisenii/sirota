@@ -5,7 +5,7 @@
 <section class="container">
   <article class="lesson">
     <div class="page-head">
-      <span class="eyebrow"><a class="link-underline" href="{{ url_for('learner.course', slug=lesson.module_slug | default('cyber-hygiene')) }}">{{ lesson.module_title }}</a></span>
+      <span class="eyebrow"><a class="link-underline" href="{{ url_for('learner.course', slug=lesson.course_slug | default('cyber-hygiene')) }}">{{ lesson.module_title }}</a></span>
       <h1>{{ lesson.title }}</h1>
       <p class="lead">{{ t('lesson_read_time', n=lesson.duration_min) }}</p>
     </div>

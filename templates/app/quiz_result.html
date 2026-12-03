@@ -67,7 +67,7 @@
       {% if not passed %}
         <a class="btn" href="{{ url_for('learner.quiz', slug=lesson.slug) }}">{{ t('quiz_retry') }}</a>
       {% endif %}
-      <a class="btn btn-ghost" href="{{ url_for('learner.course', slug=lesson.module_slug | default('cyber-hygiene')) }}">{{ t('lesson_back_course') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('learner.course', slug=lesson.course_slug | default('cyber-hygiene')) }}">{{ t('lesson_back_course') }}</a>
     </div>
   </div>
 </section>

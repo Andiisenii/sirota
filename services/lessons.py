@@ -68,11 +68,14 @@ def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
             if item.get("lang") == lang:
                 title = item.get("title") or ""
                 break
+        courses = module.get("courses") or []
+        course_slug = courses[0].get("slug") if courses else ""
         result.append(
             {
                 "id": row.get("id"),
                 "slug": row.get("slug"),
                 "module_id": row.get("module_id"),
+                "course_slug": course_slug,
                 "module_title": title,
                 "module_index": module.get("sort_order", 0),
                 "lesson_index": row.get("sort_order", 0),
@@ -105,6 +108,7 @@ def _localize_lesson(item: dict, lang: str) -> dict:
     out = dict(item)
     out["title"] = _localized(item.get("title"), lang)
     out["module_title"] = _localized(item.get("module_title"), lang)
+    out["course_slug"] = item.get("course_slug") or "cyber-hygiene"
     out["objectives"] = _localized(item.get("objectives"), lang) or []
     out["body_md"] = _localized(item.get("body_md"), lang) or ""
     quiz = []

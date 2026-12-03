@@ -168,3 +168,16 @@ def test_progress_survives_between_requests(client):
     response = client.get(f"/app/lesson/{slug}")
     assert response.status_code == 200
     assert "E përfunduar".encode("utf-8") in response.data
+
+
+def test_lesson_links_back_to_its_course(client):
+    """Breadcrumb-u i leksionit duhet të çojë te kursi (jo te slug-u i modulit)."""
+    import re
+
+    slug = _first_lesson_slug()
+    response = client.get(f"/app/lesson/{slug}")
+    assert response.status_code == 200
+    links = re.findall(r'href="(/app/course/[^"]+)"', response.get_data(as_text=True))
+    assert links, "leksioni duhet të ketë lidhje te kursi"
+    for link in links:
+        assert client.get(link).status_code == 200, f"lidhja {link} është e thyer"

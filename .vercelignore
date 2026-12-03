@@ -1,0 +1,32 @@
+# Secrets and local state
+.env
+.env.*
+!.env.example
+data/
+backup/
+.tmp/
+
+# Python cache / venv
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+env
+
+# Tests and dev tools (kept in the repo, not in the deploy)
+tests/
+tools/
+db/
+.pytest_cache/
+
+# Git / docs
+.git/
+.gitignore
+*.md
+docs/
+
+# Misc
+.github/
+.DS_Store
+*.log
