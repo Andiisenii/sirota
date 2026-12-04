@@ -29,6 +29,35 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
             </div>
             <h2>{{ t('verify_valid') }}</h2>
+            {% set cert = result.certificate or {} %}
+            {% set course = cert.courses.title if cert.courses else '' %}
+            {% set holder = cert.profiles.full_name if cert.profiles else '' %}
+            {% set org = cert.organizations.name if cert.organizations else '' %}
+            {% if course or holder %}
+              <dl class="verify-details">
+                {% if course %}
+                  <div><dt>{{ t('verify_course') }}</dt><dd>{{ course }}</dd></div>
+                {% endif %}
+                {% if holder %}
+                  <div><dt>{{ t('verify_holder') }}</dt><dd>{{ holder }}</dd></div>
+                {% endif %}
+                {% if org %}
+                  <div><dt>{{ t('verify_sponsor') }}</dt><dd>{{ org }}</dd></div>
+                {% endif %}
+                {% if cert.issued_at %}
+                  <div><dt>{{ t('verify_issued') }}</dt><dd>{{ cert.issued_at }}</dd></div>
+                {% endif %}
+                {% if cert.expires_at %}
+                  <div><dt>{{ t('verify_expires') }}</dt><dd>{{ cert.expires_at }}</dd></div>
+                {% endif %}
+                {% if cert.score %}
+                  <div><dt>{{ t('quiz_score') }}</dt><dd>{{ cert.score }}%</dd></div>
+                {% endif %}
+              </dl>
+            {% endif %}
+            {% if cert.demo %}
+              <p class="hint">{{ t('verify_demo_note') }}</p>
+            {% endif %}
           {% elif result.status == 'revoked' %}
             <div class="status-seal invalid">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>

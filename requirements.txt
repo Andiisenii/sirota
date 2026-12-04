@@ -1,16 +1,19 @@
 # Sirota — varurit
-Flask==3.0.3
-Werkzeug==3.0.6
-Jinja2==3.1.4
+# Versionet janë fiksuar (pin) sipas versioneve të TESTUARA lokalisht
+# (kontrollo me: pip list | grep -i <paketë>).
+# supabase 2.34.x: API-ja e re ka `auth.sign_in_with_password` dhe `auth.set_session`.
+Flask==3.1.3
+Werkzeug==3.1.9
+Jinja2==3.1.6
 itsdangerous==2.2.0
-click==8.1.7
-blinker==1.8.2
-requests==2.32.3
-python-dotenv==1.0.1
-supabase==2.7.4
-PyJWT==2.9.0
-qrcode==7.4.2
-reportlab==4.2.5
-markdown-it-py==3.0.0
-bleach==6.1.0
-pytest==8.3.3
+click==8.4.2
+blinker==1.9.0
+requests==2.33.0
+python-dotenv==1.2.2
+supabase==2.34.1
+PyJWT==2.15.1
+qrcode==8.2
+reportlab==4.2.0
+markdown-it-py==4.3.0
+bleach==6.4.0
+pytest==9.1.1

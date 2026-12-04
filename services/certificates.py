@@ -54,8 +54,8 @@ def register_fonts() -> None:
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
 
-    regular = current_app.config.get("REPORT_FONT_PATH")
-    bold = current_app.config.get("REPORT_FONT_BOLD_PATH")
+    regular = _resolve_font(current_app.config.get("REPORT_FONT_PATH"), "DejaVuSans.ttf")
+    bold = _resolve_font(current_app.config.get("REPORT_FONT_BOLD_PATH"), "DejaVuSans-Bold.ttf")
     try:
         if regular:
             pdfmetrics.registerFont(TTFont("SirotaSans", regular))
@@ -67,9 +67,30 @@ def register_fonts() -> None:
             "SirotaSans", normal="SirotaSans", bold="SirotaSans-Bold",
             italic="SirotaSans", boldItalic="SirotaSans-Bold",
         )
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("Sirota: fonti i PDF-së s'u regjistrua (%s) — do të përdoret Helvetica", exc)
     FONTS_REGISTERED = True
+
+
+def _resolve_font(path: Optional[str], fallback_name: str) -> Optional[str]:
+    """Zgjidh rrugën e fontit: absolute ose relative (ndaj BASE_DIR), me fallback në repo.
+
+    Mësimi: në Linux nuk ka fontet e sistemit; nëse rruga nuk ekziston,
+    ReportLab kthehet te Helvetica dhe shkronjat kirilike dalin si katrorë.
+    """
+    from pathlib import Path
+
+    candidates = []
+    if path:
+        candidate = Path(path)
+        if not candidate.is_absolute():
+            candidate = Path(current_app.root_path) / candidate
+        candidates.append(candidate)
+    candidates.append(Path(current_app.root_path) / "static" / "fonts" / "pdf" / fallback_name)
+    for candidate in candidates:
+        if candidate.exists():
+            return str(candidate)
+    return None
 
 
 def _font(name: str = "SirotaSans") -> str:
@@ -89,8 +110,55 @@ def make_code() -> str:
     return f"SIROTA-{part()}-{part()}"
 
 
-def make_verify_slug() -> str:
-    return secrets.token_urlsafe(12).replace("-", "").replace("_", "").lower()[:16]
+def make_verify_slug(payload: Optional[dict] = None) -> str:
+    """Slug i verifikueshëm.
+
+    Me databazë → slug i rastësishëm (verifikohet duke kërkuar në DB).
+    Pa databazë (demo) → slug i nënshkruar: base64(payload) + HMAC-SHA256
+    me SECRET_KEY → verifikohet pa asnjë databazë.
+    """
+    if not payload:
+        return secrets.token_urlsafe(12).replace("-", "").replace("_", "").lower()[:16]
+    import base64
+    import hashlib
+    import hmac
+    import json
+
+    from flask import current_app
+
+    body = base64.urlsafe_b64encode(
+        json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).decode("ascii").rstrip("=")
+    secret = (current_app.config.get("SECRET_KEY") or "sirota").encode("utf-8")
+    signature = hmac.new(secret, body.encode("ascii"), hashlib.sha256).hexdigest()[:16]
+    return f"{body}.{signature}"
+
+
+def read_verify_slug(slug: str) -> Optional[dict]:
+    """Lexon slug-un e nënshkruar (pa DB). Kthen payload-in ose None."""
+    if not slug or "." not in slug:
+        return None
+    import base64
+    import hashlib
+    import hmac
+    import json
+
+    from flask import current_app
+
+    body, _, signature = slug.partition(".")
+    if not body or not signature:
+        return None
+    secret = (current_app.config.get("SECRET_KEY") or "sirota").encode("utf-8")
+    expected = hmac.new(secret, body.encode("ascii"), hashlib.sha256).hexdigest()[:16]
+    if not hmac.compare_digest(expected, signature):
+        return None
+    try:
+        padding = "=" * (-len(body) % 4)
+        raw = base64.urlsafe_b64decode(body + padding).decode("utf-8")
+        data = json.loads(raw)
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
 
 
 def build_certificate_pdf(

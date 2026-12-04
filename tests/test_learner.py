@@ -111,11 +111,32 @@ def test_certificate_is_issued_after_completion(client):
     pdf = client.get(f"/app/certificate/{COURSE}.pdf")
     assert pdf.status_code == 200
     assert pdf.data.startswith(b"%PDF")
+    # Mësim: fonti i PDF-së duhet të jetë në repo (DejaVuSans), jo Helvetica —
+    # përndryshe shkronjat sq/mk dalin si katrorë të zinj (tofu) në Linux.
+    assert b"DejaVuSans" in pdf.data, "fonti i PDF-së nuk është DejaVuSans nga repo"
 
 
 def test_missing_lesson_returns_404(client):
     response = client.get("/app/lesson/ky-leksion-nuk-ekziston")
     assert response.status_code == 404
+
+
+def test_demo_certificate_can_be_verified_publicly(client):
+    """Pa databazë, certifikata demo verifikohet me slug-un e nënshkruar (HMAC)."""
+    import re
+
+    items = _lessons()
+    for item in items:
+        client.post(f"/app/lesson/{item['slug']}/complete")
+    listing = client.get("/app/certificates")
+    assert listing.status_code == 200
+    slug = re.search(r"/verify/([A-Za-z0-9_\-\.]+)", listing.get_data(as_text=True))
+    assert slug, "faqja e certifikatave duhet të ketë lidhje /verify/<slug>"
+    response = client.get(f"/verify/{slug.group(1)}")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "not_found" not in body, "certifikata demo duhet të verifikohet"
+    assert "Higjiena kibernetike" in body or "Cyber Hygiene" in body
 
 
 def test_certificate_pdf_requires_issued_certificate(client):

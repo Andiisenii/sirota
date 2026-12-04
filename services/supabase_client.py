@@ -3,10 +3,12 @@ from __future__ import annotations
 
 from typing import Optional
 
-from flask import current_app
+from flask import current_app, session
 
 _client = None
 _service_client = None
+_user_client = None
+_user_client_token = None
 
 
 def _make(key: str):
@@ -41,6 +43,34 @@ def get_service_client():
     return _service_client
 
 
+def get_user_client():
+    """Klienti me çelësin anon + token-in e përdoruesit → RLS vepron si 'portë' e vërtetë.
+
+    Arsyeja: service key e shmang RLS-in, ndaj operacionet e përdoruesit
+    (lesson_progress, quiz_attempts, certificates) duhet të kalojnë me JWT-në
+    e tij — atëherë politikat `auth.uid()` mbrojnë të dhënat përkatëse.
+
+    Nëse s'ka sesion (përdorues i paidentifikuar), kthehet service client —
+    përmbajtja publike dhe progresi i përkohshëm duhet të punojnë edhe pa login.
+    """
+    global _user_client, _user_client_token
+    token = session.get("access_token")
+    if not token:
+        return get_service_client()
+    if _user_client is not None and _user_client_token == token:
+        return _user_client
+    client = _make(current_app.config.get("SUPABASE_ANON_KEY"))
+    if client is None:
+        return get_service_client()
+    try:
+        client.auth.set_session(token, session.get("refresh_token") or "")
+    except Exception:  # token i pavlefshëm/ekspiruar → rikthehu te service key
+        return get_service_client()
+    _user_client = client
+    _user_client_token = token
+    return client
+
+
 def is_configured() -> bool:
     return bool(current_app.config.get("SUPABASE_URL")) and bool(
         current_app.config.get("SUPABASE_ANON_KEY")
@@ -49,6 +79,8 @@ def is_configured() -> bool:
 
 def reset_clients() -> None:
     """Për testet — pastron cache-në e klientëve."""
-    global _client, _service_client
+    global _client, _service_client, _user_client, _user_client_token
     _client = None
     _service_client = None
+    _user_client = None
+    _user_client_token = None

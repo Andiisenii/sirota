@@ -76,12 +76,12 @@ def verify_code(code: str):
 
 
 def _lookup_certificate(code: str) -> dict:
-    """Kërkon certifikatën në DB; nëse s'ka DB → 'nuk u gjet'."""
+    """Kërkon certifikatën në DB; nëse s'ka DB → provon slug-un e nënshkruar (demo)."""
     from services.supabase_client import get_service_client
 
     client = get_service_client()
     if not client:
-        return {"status": "not_found", "certificate": None}
+        return _lookup_signed(code)
     try:
         response = (
             client.table("certificates")
@@ -93,9 +93,9 @@ def _lookup_certificate(code: str) -> dict:
         )
         rows = getattr(response, "data", None) or []
     except Exception:
-        return {"status": "not_found", "certificate": None}
+        return _lookup_signed(code)
     if not rows:
-        return {"status": "not_found", "certificate": None}
+        return _lookup_signed(code)
     row = rows[0]
     status = row.get("status") or "valid"
     if status == "valid" and row.get("expires_at"):
@@ -108,6 +108,29 @@ def _lookup_certificate(code: str) -> dict:
         except Exception:
             pass
     return {"status": status, "certificate": row}
+
+
+def _lookup_signed(code: str) -> dict:
+    """Pa databazë: verifikon slug-un e nënshkruar (HMAC) të certifikatës demo."""
+    from services.certificates import read_verify_slug
+
+    payload = read_verify_slug((code or "").strip())
+    if not payload:
+        return {"status": "not_found", "certificate": None}
+    return {
+        "status": "valid",
+        "certificate": {
+            "code": "SIROTA-DEMO",
+            "verify_slug": code,
+            "score": payload.get("s", 0),
+            "issued_at": payload.get("d", ""),
+            "status": "valid",
+            "demo": True,
+            "courses": {"title": payload.get("t", "")},
+            "profiles": {"full_name": ""},
+            "organizations": {"name": ""},
+        },
+    }
 
 
 # ------------------------------------------------------------------ gjuha

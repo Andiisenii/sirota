@@ -1015,6 +1015,11 @@ pre, .mono { overflow-x: auto; max-width: 100%; }
 /* --------------------------------------------------------------- verifikimi */
 .verify-box { max-width: 560px; margin-inline: auto; text-align: center; }
 .verify-box .panel { text-align: left; }
+
+.verify-details { margin: var(--space-2) 0 0; display: grid; gap: 10px; }
+.verify-details > div { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.verify-details dt { color: var(--muted); font-size: 13px; margin: 0; }
+.verify-details dd { margin: 0; font-weight: 500; text-align: right; }
 .status-seal {
   width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center;
   margin: 0 auto var(--space-2); border: 2px solid var(--accent); color: var(--accent);

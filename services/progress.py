@@ -10,7 +10,7 @@ from typing import Any, Optional
 
 from flask import session
 
-from services.supabase_client import get_service_client, is_configured
+from services.supabase_client import get_user_client, is_configured
 
 
 def demo_mode() -> bool:
@@ -47,7 +47,7 @@ def mark_lesson_complete(lesson_id: str, lesson_slug: str) -> None:
         data[lesson_slug] = entry
         _save_progress(data)
         return
-    client = get_service_client()
+    client = get_user_client()
     if not client:
         return
     from services.auth import current_user
@@ -81,7 +81,7 @@ def record_quiz_attempt(lesson_id: str, lesson_slug: str, score: int, passed: bo
         data[lesson_slug] = entry
         _save_progress(data)
         return
-    client = get_service_client()
+    client = get_user_client()
     if not client:
         return
     from services.auth import current_user
@@ -118,7 +118,7 @@ def get_progress_map() -> dict:
     """Karta progresi për leksionet (slug → {completed, score, attempts})."""
     if demo_mode():
         return _session_progress()
-    client = get_service_client()
+    client = get_user_client()
     if not client:
         return {}
     from services.auth import current_user
@@ -176,20 +176,31 @@ def issue_certificate(course_slug: str, course_title: str, score: int, lang: str
             return existing
         from datetime import datetime
 
+        issued = datetime.now().strftime("%d.%m.%Y")
         certificate = {
             "course_slug": course_slug,
             "course_title": course_title,
             "code": make_code(),
-            "verify_slug": make_verify_slug(),
+            # Pa DB → slug i nënshkruar: faqja publike e verifikimit funksionon
+            # edhe në modalit demo (pa databazë).
+            "verify_slug": make_verify_slug(
+                {
+                    "c": course_slug,
+                    "d": issued,
+                    "l": lang,
+                    "s": score,
+                    "t": course_title,
+                }
+            ),
             "score": score,
-            "issued_at": datetime.now().strftime("%d.%m.%Y"),
+            "issued_at": issued,
             "lang": lang,
         }
         store[course_slug] = certificate
         session["certificates"] = store
         return certificate
 
-    client = get_service_client()
+    client = get_user_client()
     if not client:
         return {}
     from services.auth import current_user
