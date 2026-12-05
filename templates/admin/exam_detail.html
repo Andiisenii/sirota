@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_exams') }} - Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow">{{ t('admin_title') }}</span>
+    <h1>{{ t('admin_attempt') }}</h1>
+    <p class="lead">
+      {{ (attempt.get('user') or {}).get('full_name') or '-' }} ·
+      {{ (attempt.get('course') or {}).get('title') or '' }}
+    </p>
+  </div>
+
+  <div class="actions actions-spaced">
+    <a class="btn btn-sm" href="{{ url_for('admin.exams') }}">{{ t('admin_exams') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.certificates') }}">{{ t('admin_certificates') }}</a>
+  </div>
+
+  <div class="grid grid-4 mt-4">
+    <div class="status-card">
+      <div class="label">{{ t('admin_score') }}</div>
+      <h3>{{ attempt.get('score') if attempt.get('score') is not none else '-' }}%</h3>
+      <p class="small muted">{{ attempt.get('correct_answers') or 0 }} / {{ attempt.get('total_questions') or 0 }}</p>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_status') }}</div>
+      <h3 style="font-size: 20px;">{{ attempt.get('status') }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_violations') }}</div>
+      <h3>{{ (attempt.get('violations') or []) | length }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('exam_time_limit', minutes=attempt.get('time_limit_min') or 60) }}</div>
+      <h3 style="font-size: 20px;">{{ (attempt.get('started_at') or '')[:16] }}</h3>
+    </div>
+  </div>
+
+  {% if attempt.get('violations') %}
+    <div class="panel exam-notice mt-4">
+      <div class="panel-head"><h2><span class="exam-warn" aria-hidden="true">!</span> {{ t('admin_violations') }}</h2></div>
+      <div class="panel-body">
+        <ul class="tick-list">
+          {% for violation in attempt.get('violations') or [] %}
+            <li>
+              {{ t('exam_violation_copy') if violation.get('kind') == 'copy' else t('exam_violation_tab') }}
+              — {{ violation.get('at') }}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="panel mt-4">
+    <div class="panel-head"><h2>{{ t('admin_answers') }}</h2></div>
+    <div class="panel-body">
+      {% if not attempt.get('answers') %}
+        <p class="empty">{{ t('admin_no_rows') }}</p>
+      {% else %}
+        <ol class="exam-rules">
+          {% for answer in attempt.get('answers') %}
+            <li>
+              <strong>{{ answer.get('prompt') }}</strong>
+              <br>
+              {% for option in answer.get('options') or [] %}
+                <span class="badge {% if option.get('correct') %}is-ok{% endif %} {% if option.get('chosen') %}is-muted{% endif %}">
+                  {{ option.get('label') }}{% if option.get('correct') %} ✓{% endif %}
+                </span>
+              {% endfor %}
+              <br><span class="small muted">{{ t('admin_correct') if answer.get('is_correct') else t('admin_wrong') }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="panel-head"><h2>{{ t('admin_note') }}</h2></div>
+    <div class="panel-body">
+      <form method="post" action="{{ url_for('admin.exam_review', attempt_id=attempt.get('id')) }}" class="form-grid">
+        <input type="text" name="note" value="{{ attempt.get('review_note') or '' }}" placeholder="{{ t('admin_note') }}">
+        <div class="actions">
+          <button class="btn" type="submit" name="action" value="approve">{{ t('admin_approve') }}</button>
+          <button class="btn btn-ghost" type="submit" name="action" value="decline">{{ t('admin_decline') }}</button>
+        </div>
+      </form>
+      {% if attempt.get('certificate_id') %}
+        <p class="notice notice-ok mt-2">{{ t('admin_cert_valid') }} — {{ attempt.get('certificate_id') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

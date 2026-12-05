@@ -59,7 +59,8 @@ class Config:
 
 
 class ProdConfig(Config):
-    SESSION_COOKIE_SECURE = True
+    # Në Vercel/https: True. Për teste lokale mbi http: vendos SESSION_COOKIE_SECURE=0
+    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "1") == "1"
 
 
 def get_config() -> type:

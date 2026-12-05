@@ -21,6 +21,7 @@ from typing import Any, Callable, Optional
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 import i18n
+from services import admin_ops
 from services import admin_service
 from services.admin_service import (
     AUDIENCES,
@@ -257,3 +258,148 @@ def translations():
         lang_filter=lang_filter,
         **_shell(),
     )
+
+
+# =====================================================================
+# ADMIN: PËRDORUESIT, CERTIFIKATAT, PROVIMET, MESAZHET
+# =====================================================================
+
+@bp.get("/admin/users")
+@require_platform_admin
+def users():
+    query = (request.args.get("q") or "").strip()
+    rows = admin_ops.list_users(query)
+    return render_template(
+        "admin/users.html",
+        rows=rows,
+        query=query,
+        stats=admin_ops.stats(),
+        **_shell(),
+    )
+
+
+@bp.post("/admin/users/<user_id>/suspend")
+@require_platform_admin
+def user_suspend(user_id: str):
+    reason = (request.form.get("reason") or "").strip()
+    admin_ops.set_user_suspended(user_id, True, reason)
+    return redirect(url_for("admin.users"))
+
+
+@bp.post("/admin/users/<user_id>/activate")
+@require_platform_admin
+def user_activate(user_id: str):
+    admin_ops.set_user_suspended(user_id, False)
+    return redirect(url_for("admin.users"))
+
+
+@bp.post("/admin/users/<user_id>/role")
+@require_platform_admin
+def user_role(user_id: str):
+    role = (request.form.get("role") or "").strip()
+    admin_ops.set_user_role(user_id, role)
+    return redirect(url_for("admin.users"))
+
+
+@bp.get("/admin/certificates")
+@require_platform_admin
+def certificates():
+    status = (request.args.get("status") or "").strip()
+    query = (request.args.get("q") or "").strip()
+    rows = admin_ops.list_certificates(status, query)
+    return render_template(
+        "admin/certificates.html",
+        rows=rows,
+        status=status,
+        query=query,
+        stats=admin_ops.stats(),
+        **_shell(),
+    )
+
+
+@bp.post("/admin/certificates/<cert_id>/status")
+@require_platform_admin
+def certificate_status(cert_id: str):
+    status = (request.form.get("status") or "").strip()
+    reason = (request.form.get("reason") or "").strip()
+    admin_ops.set_certificate_status(cert_id, status, reason)
+    return redirect(url_for("admin.certificates"))
+
+
+@bp.get("/admin/exams")
+@require_platform_admin
+def exams():
+    status = (request.args.get("status") or "").strip()
+    rows = admin_ops.list_exams(status)
+    return render_template(
+        "admin/exams.html",
+        rows=rows,
+        status=status,
+        stats=admin_ops.stats(),
+        **_shell(),
+    )
+
+
+@bp.get("/admin/exams/<attempt_id>")
+@require_platform_admin
+def exam_detail(attempt_id: str):
+    attempt = admin_ops.exam_detail(attempt_id)
+    if not attempt:
+        abort(404)
+    return render_template(
+        "admin/exam_detail.html",
+        attempt=attempt,
+        stats=admin_ops.stats(),
+        **_shell(),
+    )
+
+
+@bp.post("/admin/exams/<attempt_id>/review")
+@require_platform_admin
+def exam_review(attempt_id: str):
+    action = (request.form.get("action") or "").strip()
+    note = (request.form.get("note") or "").strip()
+    admin_ops.review_exam(attempt_id, action == "approve", note)
+    return redirect(url_for("admin.exam_detail", attempt_id=attempt_id))
+
+
+@bp.get("/admin/messages")
+@require_platform_admin
+def messages():
+    status = (request.args.get("status") or "").strip()
+    rows = admin_ops.list_messages(status)
+    return render_template(
+        "admin/messages.html",
+        rows=rows,
+        status=status,
+        stats=admin_ops.stats(),
+        **_shell(),
+    )
+
+
+@bp.get("/admin/messages/<message_id>")
+@require_platform_admin
+def message_detail(message_id: str):
+    row = admin_ops.message_detail(message_id)
+    if not row:
+        abort(404)
+    return render_template(
+        "admin/message_detail.html",
+        message=row,
+        stats=admin_ops.stats(),
+        **_shell(),
+    )
+
+
+@bp.post("/admin/messages/<message_id>/reply")
+@require_platform_admin
+def message_reply(message_id: str):
+    reply = (request.form.get("reply") or "").strip()
+    action = (request.form.get("action") or "reply").strip()
+    if action == "spam":
+        admin_ops.set_message_status(message_id, "spam")
+    elif action == "resolve":
+        admin_ops.set_message_status(message_id, "resolved", reply)
+    else:
+        admin_ops.set_message_status(message_id, "in_progress", reply)
+    return redirect(url_for("admin.message_detail", message_id=message_id))

@@ -77,6 +77,8 @@ create table if not exists public.profiles (
   organization_id    uuid references public.organizations(id) on delete set null,
   locale             text default 'sq',
   is_minor           bool default false,
+  is_suspended       bool default false,
+  suspended_reason   text,
   guardian_email     text,
   guardian_consent_at timestamptz,
   created_at         timestamptz default now()

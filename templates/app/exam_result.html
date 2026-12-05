@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t('exam_result_title') }} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="narrow">
+    <div class="page-head">
+      <span class="eyebrow">{{ course.title }}</span>
+      <h1>{{ t('exam_result_title') }}</h1>
+      <p class="lead">
+        {% if attempt.get('status') == 'invalidated' %}{{ t('exam_result_invalid') }}
+        {% elif attempt.get('passed') %}{{ t('exam_result_passed') }}
+        {% else %}{{ t('exam_result_failed') }}{% endif %}
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>{{ t('exam_score', score=attempt.get('score') if attempt.get('score') is not none else 0) }}</h2></div>
+      <div class="panel-body">
+        <ul class="tick-list">
+          <li>{{ attempt.get('total_questions') or 0 }} {{ t('quiz_questions') }} — {{ attempt.get('correct_answers') or 0 }}</li>
+          <li>{{ attempt.get('status') }}</li>
+          {% if attempt.get('review_note') %}
+            <li>{{ t('exam_review_note') }}: {{ attempt.get('review_note') }}</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    {% if violations %}
+      <div class="panel exam-notice">
+        <div class="panel-head"><h2><span class="exam-warn" aria-hidden="true">!</span> {{ t('exam_violation_title') }}</h2></div>
+        <div class="panel-body">
+          <ul class="tick-list">
+            {% for violation in violations %}
+              <li>
+                {{ t('exam_violation_copy') if violation.get('kind') == 'copy' else t('exam_violation_tab') }}
+                — {{ violation.get('at') }}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="actions actions-spaced">
+      <a class="btn" href="{{ url_for('learner.certificates') }}">{{ t('nav_my_learning') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('exam.intro', slug=course.slug) }}">{{ t('exam_start') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

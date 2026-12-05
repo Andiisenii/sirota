@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_messages') }} - Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow">{{ t('admin_title') }}</span>
+    <h1>{{ message.get('name') }} {{ message.get('surname') or '' }}</h1>
+    <p class="lead">{{ message.get('email') }} · <span class="badge is-muted">{{ message.get('category') }}</span></p>
+  </div>
+
+  <div class="actions actions-spaced">
+    <a class="btn btn-sm" href="{{ url_for('admin.messages') }}">{{ t('admin_messages') }}</a>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="panel-head"><h2>{{ t('admin_message_body') }}</h2></div>
+    <div class="panel-body">
+      {% if message.get('subject') %}<p><strong>{{ message.get('subject') }}</strong></p>{% endif %}
+      <p style="white-space: pre-wrap;">{{ message.get('message') }}</p>
+      <p class="small muted">{{ (message.get('created_at') or '')[:16] }} · {{ message.get('status') }}</p>
+    </div>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="panel-head"><h2>{{ t('admin_reply') }}</h2></div>
+    <div class="panel-body">
+      {% if message.get('admin_reply') %}
+        <div class="notice notice-ok">{{ message.get('admin_reply') }}</div>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin.message_reply', message_id=message.get('id')) }}" class="form-grid">
+        <textarea name="reply" placeholder="{{ t('admin_reply_placeholder') }}">{{ message.get('admin_reply') or '' }}</textarea>
+        <div class="actions">
+          <button class="btn" type="submit" name="action" value="reply">{{ t('admin_send_reply') }}</button>
+          <button class="btn btn-ghost" type="submit" name="action" value="resolve">{{ t('admin_mark_resolved') }}</button>
+          <button class="btn btn-ghost" type="submit" name="action" value="spam">{{ t('admin_mark_spam') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

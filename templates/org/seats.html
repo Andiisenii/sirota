@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t('org_seats') }} - Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow">{{ org.get('name') }}</span>
+    <h1>{{ t('org_seats') }}</h1>
+    <p class="lead">{{ t('org_seats_used', used=used, total=total) }} · {{ t('org_seats_free', free=free) }}</p>
+  </div>
+
+  <div class="actions actions-spaced">
+    <a class="btn btn-sm" href="{{ url_for('org.dashboard') }}">{{ t('org_dashboard') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('org.team') }}">{{ t('org_team') }}</a>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="panel-head"><h2>{{ t('org_members') }}</h2></div>
+    <div class="panel-body">
+      {% if not rows %}
+        <p class="empty">{{ t('admin_no_rows') }}</p>
+      {% else %}
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>{{ t('admin_user') }}</th>
+                <th>{{ t('admin_role') }}</th>
+                <th>{{ t('admin_joined') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>{{ row.get('full_name') or row.get('email') }}</td>
+                  <td>{{ row.get('role') }}</td>
+                  <td class="num">{{ row.get('created_at') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

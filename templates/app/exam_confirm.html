@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t('exam_confirm_title') }} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="narrow">
+    <div class="page-head">
+      <span class="eyebrow">{{ course.title }}</span>
+      <h1>{{ t('exam_confirm_title') }}</h1>
+      <p class="lead">{{ t('exam_confirm_text', answered=answered, total=total) }}</p>
+    </div>
+
+    <div class="panel exam-notice">
+      <div class="panel-head"><h2><span class="exam-warn" aria-hidden="true">!</span> {{ t('exam_notice_title') }}</h2></div>
+      <div class="panel-body">
+        <ul class="tick-list">
+          <li>{{ t('exam_rules_5') }}</li>
+          <li>{{ t('exam_time_limit', minutes=attempt.get('time_limit_min', 60)) }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="actions actions-spaced">
+      <form method="post" action="{{ url_for('exam.submit', slug=course.slug, attempt_id=attempt.id) }}">
+        <button class="btn" type="submit">{{ t('exam_confirm_yes') }}</button>
+      </form>
+      <a class="btn btn-ghost" href="{{ url_for('exam.question', slug=course.slug, attempt_id=attempt.id, index=total if total else 1) }}">{{ t('exam_back') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

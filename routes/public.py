@@ -110,7 +110,58 @@ def contact():
         title=i18n.t("legal_contact_title"),
         lead=i18n.t("legal_contact_lead"),
         email=current_app.config.get("CONTACT_EMAIL", ""),
+        categories=(
+            "sign_in", "sign_up", "certificate", "course",
+            "organization", "billing", "bug", "other",
+        ),
+        values={},
+        sent=False,
+        error=False,
     )
+
+
+@bp.post("/contact")
+def contact_post():
+    """Mesazhi nga formulari i kontaktit -> shkon te paneli i administratorit."""
+    from services import admin_ops
+
+    name = (request.form.get("name") or "").strip()
+    surname = (request.form.get("surname") or "").strip()
+    email = (request.form.get("email") or "").strip()
+    category = (request.form.get("category") or "other").strip()
+    subject = (request.form.get("subject") or "").strip()
+    message = (request.form.get("message") or "").strip()
+    honeypot = (request.form.get("website") or "").strip()
+
+    values = {
+        "name": name, "surname": surname, "email": email,
+        "category": category, "subject": subject, "message": message,
+    }
+    categories = (
+        "sign_in", "sign_up", "certificate", "course",
+        "organization", "billing", "bug", "other",
+    )
+
+    def _render(sent: bool = False, error: bool = False):
+        return render_template(
+            "contact.html",
+            title=i18n.t("legal_contact_title"),
+            lead=i18n.t("legal_contact_lead"),
+            email=current_app.config.get("CONTACT_EMAIL", ""),
+            categories=categories,
+            values=values,
+            sent=sent,
+            error=error,
+        )
+
+    if honeypot:
+        # Bot i mbushur fushin e fshehur -> shfaqet si sukses, por nuk ruhet.
+        return _render(sent=True)
+    if not (name and email and "@" in email and len(message) >= 5):
+        return _render(error=True)
+    if not admin_ops.create_message(name, surname, email, category, subject, message):
+        return _render(error=True)
+    return _render(sent=True)
 
 
 # ------------------------------------------------------------------ verifikimi
@@ -140,8 +191,9 @@ def _lookup_certificate(code: str) -> dict:
         response = (
             client.table("certificates")
             .select("code, verify_slug, status, issued_at, expires_at, score, revoked_reason,"
-                    " courses!inner(id, slug), profiles(full_name), organizations(name)")
-            .eq("verify_slug", code.strip().lower())
+                    " user_id, course_id, organization_id,"
+                    " courses!inner(id, slug), profiles(full_name)")
+            .eq("verify_slug", code.strip())
             .limit(1)
             .execute()
         )
@@ -156,8 +208,7 @@ def _lookup_certificate(code: str) -> dict:
     row["courses"] = {"title": _course_title(client, course.get("id")) or course.get("slug") or ""}
     profiles = as_list(row.get("profiles"))
     row["profiles"] = profiles[0] if profiles else {}
-    organizations = as_list(row.get("organizations"))
-    row["organizations"] = organizations[0] if organizations else {}
+    row["organizations"] = _organization(client, row.get("organization_id"))
     status = row.get("status") or "valid"
     if status == "valid" and row.get("expires_at"):
         try:
@@ -169,6 +220,24 @@ def _lookup_certificate(code: str) -> dict:
         except Exception:
             pass
     return {"status": status, "certificate": row}
+
+
+def _organization(client, organization_id) -> dict:
+    """Emri i organizates (pa embed: certificates ka dy FK te organizations -> PostgREST 300)."""
+    if not organization_id:
+        return {}
+    try:
+        response = (
+            client.table("organizations")
+            .select("id, name, slug")
+            .eq("id", organization_id)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return {}
+    return rows[0] if rows else {}
 
 
 def _course_title(client, course_id) -> str:

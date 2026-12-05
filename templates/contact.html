@@ -13,6 +13,53 @@
 
     <div class="grid grid-2 mt-4">
       <div class="panel reveal">
+        <div class="panel-head"><h2>{{ t('contact_form_title') }}</h2></div>
+        <div class="panel-body">
+          {% if sent %}
+            <div class="notice notice-ok">{{ t('contact_sent') }}</div>
+          {% elif error %}
+            <div class="notice notice-warn">{{ t('contact_required') }}</div>
+          {% endif %}
+          <form method="post" action="{{ url_for('public.contact_post') }}" class="form-grid">
+            <div class="grid grid-2">
+              <div>
+                <label for="name">{{ t('contact_name') }} *</label>
+                <input type="text" id="name" name="name" required maxlength="120" value="{{ values.name or '' }}">
+              </div>
+              <div>
+                <label for="surname">{{ t('contact_surname') }}</label>
+                <input type="text" id="surname" name="surname" maxlength="120" value="{{ values.surname or '' }}">
+              </div>
+            </div>
+            <div>
+              <label for="email">{{ t('contact_email') }} *</label>
+              <input type="email" id="email" name="email" required maxlength="200" value="{{ values.email or '' }}">
+            </div>
+            <div>
+              <label for="category">{{ t('contact_category') }} *</label>
+              <select id="category" name="category" required>
+                {% for key in categories %}
+                  <option value="{{ key }}" {% if values.category == key %}selected{% endif %}>{{ t('contact_cat_' ~ key) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="subject">{{ t('contact_subject') }}</label>
+              <input type="text" id="subject" name="subject" maxlength="200" value="{{ values.subject or '' }}">
+            </div>
+            <div>
+              <label for="message">{{ t('contact_message') }} *</label>
+              <textarea id="message" name="message" required minlength="5" maxlength="5000">{{ values.message or '' }}</textarea>
+            </div>
+            <input type="text" name="website" class="sr-only" tabindex="-1" autocomplete="off">
+            <div class="actions">
+              <button class="btn" type="submit">{{ t('contact_send') }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel reveal">
         <div class="panel-head"><h2>{{ t('legal_contact_email_label') }}</h2></div>
         <div class="panel-body">
           <p>{{ t('legal_contact_email_text', email=email) }}</p>
@@ -29,13 +76,6 @@
       </div>
 
       <div class="panel reveal">
-        <div class="panel-head"><h2>{{ t('legal_contact_bug_label') }}</h2></div>
-        <div class="panel-body">
-          <p>{{ t('legal_contact_bug_text') }}</p>
-        </div>
-      </div>
-
-      <div class="panel reveal">
         <div class="panel-head"><h2>{{ t('footer_legal') }}</h2></div>
         <div class="panel-body">
           <ul class="tick-list">
@@ -44,10 +84,6 @@
           </ul>
         </div>
       </div>
-    </div>
-
-    <div class="actions actions-spaced">
-      <a class="btn" href="{{ url_for('public.index') }}">{{ t('back_home') }}</a>
     </div>
   </div>
 </section>

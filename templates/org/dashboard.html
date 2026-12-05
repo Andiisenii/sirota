@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ t('org_title') }} - Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow">{{ t('org_title') }}</span>
+    <h1>{{ org.get('name') }}</h1>
+    <p class="lead">{{ org.get('plan') }} · {{ t('org_seats_used', used=org.get('seats_used') or 0, total=org.get('seats_total') or 0) }}</p>
+  </div>
+
+  <div class="actions actions-spaced">
+    <a class="btn btn-sm" href="{{ url_for('org.team') }}">{{ t('org_team') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('org.seats') }}">{{ t('org_seats') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('org.evidence_csv') }}">{{ t('org_evidence_csv') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('org.evidence_pdf') }}">{{ t('org_evidence_pdf') }}</a>
+  </div>
+
+  <div class="grid grid-3 mt-4">
+    <div class="status-card">
+      <div class="label">{{ t('org_members') }}</div>
+      <h3>{{ members }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('org_valid_certs') }}</div>
+      <h3>{{ valid_certs }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('org_evidence') }}</div>
+      <h3>{{ total_certs }}</h3>
+    </div>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="panel-head"><h2>{{ t('org_team') }}</h2></div>
+    <div class="panel-body">
+      {% if not rows %}
+        <p class="empty">{{ t('admin_no_rows') }}</p>
+      {% else %}
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>{{ t('admin_user') }}</th>
+                <th>{{ t('org_progress') }}</th>
+                <th>{{ t('org_valid_certs') }}</th>
+                <th>{{ t('admin_joined') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>
+                    <strong>{{ row.get('full_name') or '-' }}</strong><br>
+                    <span class="small muted">{{ row.get('email') }}</span>
+                  </td>
+                  <td class="num">{{ row.get('progress') }}%</td>
+                  <td class="num">{{ row.get('valid_certificates') }}</td>
+                  <td class="num">{{ row.get('created_at') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

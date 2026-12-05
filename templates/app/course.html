@@ -16,6 +16,13 @@
       <div class="progress"><span data-percent="{{ percent }}"></span></div>
     </div>
 
+    {% if percent >= 100 %}
+      <div class="notice notice-ok">
+        {{ t('exam_requirement_done') }}
+        <a class="btn btn-sm" href="{{ url_for('exam.intro', slug=course.slug) }}">{{ t('exam_start') }}</a>
+      </div>
+    {% endif %}
+
     {% for module in modules %}
       <div class="panel reveal">
         <div class="panel-head">

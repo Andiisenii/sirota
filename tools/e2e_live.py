@@ -142,24 +142,44 @@ for slug in slugs:
 print(f"5) kuize te kaluara: {passed}/{len(slugs)}" + (f"  dështojnë: {failed}" if failed else ""))
 
 # ---------------------------------------------------------------- 6-8) certifikatë
+# Nëse kursi ka provim, certifikata lëshohet vetëm pas verifikimit nga admini.
+has_exam = False
+try:
+    rows = management(
+        "select count(*) as n from exam_questions q "
+        "join courses c on c.id = q.course_id where c.slug = 'cyber-hygiene'"
+    )
+    has_exam = bool(rows and rows[0].get("n"))
+except Exception as exc:  # noqa: BLE001
+    print("   kontrolli i provimit dështoi:", exc)
+
+if has_exam:
+    from tools.exam_flow import run_exam_and_approve
+
+    flow = run_exam_and_approve(BASE, "cyber-hygiene", email, password, user_id, opener)
+    print(f"6) provimi: {flow['status']} · score: {flow['score']} · "
+          f"certifikata: {(flow.get('certificate') or {}).get('code')}")
+    problems = list(flow.get("problems") or [])
+else:
+    problems = []
+
 cert_html = get("/app/certificates")
 code = re.search(r"SIROTA-[A-Z0-9]{4}-[A-Z0-9]{4}", cert_html)
-print("6) kodi i certifikatës:", code.group(0) if code else "NUK U GJET")
+print("7) kodi i certifikatës:", code.group(0) if code else "NUK U GJET")
 
-problems = []
 if code:
     pdf = post_bytes("/app/certificate/cyber-hygiene.pdf")
     out = ROOT / ".tmp" / "cert.pdf"
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(pdf)
-    print(f"7) PDF: {len(pdf)} B -> {out}")
+    print(f"8) PDF: {len(pdf)} B -> {out}")
     if not pdf.startswith(b"%PDF"):
         problems.append("PDF nuk fillon me %PDF")
     if b"DejaVuSans" not in pdf:
         problems.append("fonti DejaVuSans mungon ne PDF")
     verify = get(f"/verify/{code.group(0)}")
     valid = ("E2E Test" in verify) or ("valid" in verify.lower())
-    print("8) verifikim publik:", "OK" if valid else "PROBLEM")
+    print("9) verifikim publik:", "OK" if valid else "PROBLEM")
     if not valid:
         problems.append("verifikimi publik nuk e njeh certifikaten")
     if "demo" in verify.lower() and "E2E Test" not in verify:

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from flask import current_app
+
 import i18n
 from services.supabase_client import as_list, get_service_client, is_configured
 
@@ -114,12 +116,14 @@ def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
                     " modules!inner(id, sort_order, course_id, courses!inner(slug),"
                     " module_translations(title, lang))")
             .eq("modules.courses.slug", course_slug)
-            .order("modules.sort_order", desc=False)
+            # NB: PostgREST nuk pranon 'modules.sort_order' (PGRST100) — duhet 'modules(sort_order)'
+            .order("modules(sort_order)", desc=False)
             .order("sort_order", desc=False)
             .execute()
         )
         rows = getattr(response, "data", None) or []
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("db_lessons: %s (%s)", exc, course_slug)
         return None
 
     result = []
@@ -167,7 +171,8 @@ def _db_lesson(slug: str, lang: str) -> Optional[dict]:
             .execute()
         )
         rows = getattr(response, "data", None) or []
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("db_lesson %s: %s", slug, exc)
         return None
     if not rows:
         return None

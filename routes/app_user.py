@@ -156,18 +156,41 @@ def quiz_submit(slug: str):
 # ------------------------------------------------------------------ certifikatat
 @bp.get("/certificates")
 def certificates():
+    """Certifikatat.
+
+    - Kurs pa provim (ose pa databazë = demo) → certifikata lëshohet nëse kursi përfundoi.
+    - Kurs me provim → certifikata lëshohet vetëm pasi admini e verifikon përpjekjen.
+    """
+    from services import exam as exam_service
+    from services.auth import current_user
+
     lang = i18n.current_lang()
     progress_map = progress.get_progress_map()
+    user = current_user()
     rows = []
     for course in content.list_courses(lang):
         items = lesson_service.get_course_lessons(course["slug"], lang)
         percent = progress.course_percent(items, progress_map)
         if percent < 100:
             continue
-        certificate = progress.get_certificate(course["slug"], lang) or progress.issue_certificate(
-            course["slug"], course["title"], percent, lang
+        certificate = progress.get_certificate(course["slug"], lang)
+        attempt = None
+        has_exam = exam_service.course_has_exam(course.get("id")) if course.get("id") else False
+        if not certificate and not has_exam:
+            # Kurs pa provim: certifikata ndiqet automatikisht pas përfundimit.
+            certificate = progress.issue_certificate(
+                course["slug"], course["title"], percent, lang
+            )
+        if user and course.get("id") and not certificate and has_exam:
+            attempt = exam_service.latest_attempt(user["id"], course["id"])
+        rows.append(
+            {
+                "course": course,
+                "certificate": certificate,
+                "attempt": attempt,
+                "percent": percent,
+            }
         )
-        rows.append({"course": course, "certificate": certificate})
     return render_template(
         "app/certificates.html",
         rows=rows,

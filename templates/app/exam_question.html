@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ t('exam_question_of', index=index, total=total) }} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<section class="container exam-shell"
+         data-exam-url="{{ url_for('exam.violation', slug=course.slug, attempt_id=attempt.id) }}"
+         data-copy-blocked="{{ t('exam_copy_blocked') }}"
+         data-index="{{ index }}"
+         data-remaining="{{ remaining }}">
+  <div class="narrow">
+    <div class="exam-bar">
+      <span class="pill pill-sky">{{ t('exam_question_of', index=index, total=total) }}</span>
+      <span class="pill exam-timer" id="exam-timer" role="timer" aria-live="polite">--:--</span>
+    </div>
+
+    <form method="post" action="{{ url_for('exam.answer', slug=course.slug, attempt_id=attempt.id, index=index) }}" id="exam-form">
+      <div class="panel exam-question">
+        <div class="panel-head">
+          <h2>{{ t('exam_question_of', index=index, total=total) }}</h2>
+          <span class="pill">{{ question.points }} {{ t('quiz_points', n=question.points) if false else 'pikë' }}</span>
+        </div>
+        <div class="panel-body">
+          {% if question.scenario_md %}
+            <div class="scenario">{{ question.scenario_md | markdown }}</div>
+          {% endif %}
+          <p class="q-text">{{ question.prompt }}</p>
+          {% if question.type == 'multi' %}
+            <p class="hint">{{ t('quiz_select_all') }}</p>
+            <div class="choice-list">
+              {% for option in question.options %}
+                <label class="choice">
+                  <input type="checkbox" name="choice" value="{{ option.id }}"
+                         {% if option.id in saved %}checked{% endif %}>
+                  <span>{{ option.label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="choice-list">
+              {% for option in question.options %}
+                <label class="choice">
+                  <input type="radio" name="choice" value="{{ option.id }}" required
+                         {% if option.id in saved %}checked{% endif %}>
+                  <span>{{ option.label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="actions actions-spaced">
+        <button class="btn" type="submit">{{ t('exam_next') if index < total else t('exam_submit') }}</button>
+        <a class="btn btn-ghost" href="{{ url_for('learner.dashboard') }}">{{ t('nav_my_learning') }}</a>
+      </div>
+    </form>
+
+    <p class="hint exam-hint">{{ t('exam_rules_1') }} · {{ t('exam_rules_2') }}</p>
+  </div>
+</section>
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+{% endblock %}

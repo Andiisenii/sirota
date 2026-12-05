@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ t('org_team') }} - Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow">{{ org.get('name') }}</span>
+    <h1>{{ t('org_team') }}</h1>
+    <p class="lead">{{ rows | length }} {{ t('org_members') }}</p>
+  </div>
+
+  <div class="actions actions-spaced">
+    <a class="btn btn-sm" href="{{ url_for('org.dashboard') }}">{{ t('org_dashboard') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('org.evidence_csv') }}">{{ t('org_evidence_csv') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('org.evidence_pdf') }}">{{ t('org_evidence_pdf') }}</a>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="panel-body">
+      {% if not rows %}
+        <p class="empty">{{ t('admin_no_rows') }}</p>
+      {% else %}
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>{{ t('admin_user') }}</th>
+                <th>{{ t('org_progress') }}</th>
+                <th>{{ t('admin_certificates') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>
+                    <strong>{{ row.get('full_name') or '-' }}</strong><br>
+                    <span class="small muted">{{ row.get('email') }} · {{ row.get('role') }}</span>
+                  </td>
+                  <td class="num">{{ row.get('progress') }}%<br><span class="small muted">{{ row.get('completed') }} {{ t('app_module_lessons') }}</span></td>
+                  <td>
+                    {% if not row.get('certificates') %}
+                      <span class="badge is-muted">{{ t('org_no_certs') }}</span>
+                    {% else %}
+                      {% for cert in row.get('certificates') %}
+                        <div class="small">
+                          {{ cert.get('course') }} — <strong>{{ cert.get('code') }}</strong>
+                          {% if cert.get('status') == 'valid' %}
+                            <span class="badge is-ok">{{ t('admin_cert_valid') }}</span>
+                          {% else %}
+                            <span class="badge is-danger">{{ t('admin_cert_revoked') }}</span>
+                          {% endif %}
+                          <span class="muted">{{ cert.get('issued_at') }}</span>
+                        </div>
+                      {% endfor %}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

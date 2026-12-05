@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_messages') }} - Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow">{{ t('admin_title') }}</span>
+    <h1>{{ t('admin_messages') }}</h1>
+    <p class="lead">{{ stats.messages_new }} {{ t('admin_stats_messages') }}</p>
+  </div>
+
+  <div class="actions actions-spaced">
+    <a class="btn btn-sm" href="{{ url_for('admin.dashboard') }}">{{ t('admin_dashboard') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">{{ t('admin_users') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.certificates') }}">{{ t('admin_certificates') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.exams') }}">{{ t('admin_exams') }}</a>
+  </div>
+
+  <form method="get" action="{{ url_for('admin.messages') }}" class="mt-4">
+    <select name="status">
+      <option value="">— {{ t('admin_status') }} —</option>
+      <option value="new" {% if status == 'new' %}selected{% endif %}>new</option>
+      <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>in_progress</option>
+      <option value="resolved" {% if status == 'resolved' %}selected{% endif %}>resolved</option>
+      <option value="spam" {% if status == 'spam' %}selected{% endif %}>spam</option>
+    </select>
+    <button class="btn btn-sm" type="submit">{{ t('admin_search') }}</button>
+  </form>
+
+  <div class="panel mt-4">
+    <div class="panel-body">
+      {% if not rows %}
+        <p class="empty">{{ t('admin_no_rows') }}</p>
+      {% else %}
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>{{ t('admin_message_from') }}</th>
+                <th>{{ t('admin_category') }}</th>
+                <th>{{ t('admin_message_body') }}</th>
+                <th>{{ t('admin_status') }}</th>
+                <th>{{ t('admin_date') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>
+                    <strong>{{ row.get('name') }} {{ row.get('surname') or '' }}</strong><br>
+                    <span class="small muted">{{ row.get('email') }}</span>
+                  </td>
+                  <td><span class="badge is-muted">{{ row.get('category') }}</span></td>
+                  <td style="max-width: 320px;">{{ (row.get('subject') or '') }} — {{ (row.get('message') or '')[:120] }}</td>
+                  <td>
+                    {% if row.get('status') == 'new' %}<span class="badge is-warn">new</span>
+                    {% elif row.get('status') == 'resolved' %}<span class="badge is-ok">resolved</span>
+                    {% else %}<span class="badge is-muted">{{ row.get('status') }}</span>{% endif %}
+                  </td>
+                  <td class="num">{{ (row.get('created_at') or '')[:16] }}</td>
+                  <td><a class="btn btn-sm btn-ghost" href="{{ url_for('admin.message_detail', message_id=row.get('id')) }}">{{ t('admin_view_answers') }}</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

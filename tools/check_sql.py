@@ -139,7 +139,14 @@ def check_rls(schema_path: str, rls_path: str) -> list[str]:
 
 def main() -> int:
     paths = sys.argv[1:] or sorted(glob.glob(os.path.join(DB, "*.sql")))
-    tables = schema_columns(os.path.join(DB, "001_schema.sql"))
+    schema_path = os.path.join(DB, "001_schema.sql")
+    tables = schema_columns(schema_path)
+    # Tabelat e shtesave (005_exam_admin.sql) i njohim si pjesë e skemës.
+    extra_path = os.path.join(DB, "005_exam_admin.sql")
+    if os.path.exists(extra_path):
+        extra = schema_columns(extra_path)
+        for name, cols in extra.items():
+            tables.setdefault(name, set()).update(cols)
     total = 0
     rls_problems = check_rls(os.path.join(DB, "001_schema.sql"), os.path.join(DB, "002_rls.sql"))
     total += len(rls_problems)

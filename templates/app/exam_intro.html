@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ t('exam_title') }} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="narrow">
+    <div class="page-head">
+      <span class="eyebrow">{{ course.title }}</span>
+      <h1>{{ t('exam_title') }}</h1>
+      <p class="lead">{{ t('exam_lead') }}</p>
+    </div>
+
+    <div class="panel exam-notice">
+      <div class="panel-head">
+        <h2><span class="exam-warn" aria-hidden="true">!</span> {{ t('exam_notice_title') }}</h2>
+      </div>
+      <div class="panel-body">
+        <ol class="exam-rules">
+          <li>{{ t('exam_rules_1') }}</li>
+          <li>{{ t('exam_rules_2') }}</li>
+          <li>{{ t('exam_rules_3') }}</li>
+          <li>{{ t('exam_rules_4') }}</li>
+          <li>{{ t('exam_rules_5') }}</li>
+          <li>{{ t('exam_rules_6') }}</li>
+          <li>{{ t('exam_rules_7') }}</li>
+        </ol>
+        <div class="pill-row">
+          <span class="pill">{{ t('exam_time_limit', minutes=time_limit) }}</span>
+          <span class="pill">{{ t('exam_questions_count', count=question_count) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>{{ t('exam_requirement_done') if done else t('exam_requirement_missing', done=finished, total=total) }}</h2></div>
+      <div class="panel-body">
+        {% if not done %}
+          <p><a class="btn btn-ghost btn-sm" href="{{ url_for('learner.course', slug=course.slug) }}">{{ t('nav_courses') }}</a></p>
+        {% elif question_count == 0 %}
+          <p>{{ t('exam_no_questions') }}</p>
+        {% else %}
+          <form method="post" action="{{ url_for('exam.start', slug=course.slug) }}">
+            <button class="btn" type="submit">{{ t('exam_start') }}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if attempts %}
+      <div class="panel">
+        <div class="panel-head"><h2>{{ t('exam_result_title') }}</h2></div>
+        <div class="panel-body">
+          <ul class="tick-list">
+            {% for attempt in attempts %}
+              <li>
+                {{ attempt.get('score') if attempt.get('score') is not none else '-' }}% ·
+                {{ attempt.get('status') }}
+                {% if attempt.get('review_note') %} — {{ attempt.get('review_note') }}{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

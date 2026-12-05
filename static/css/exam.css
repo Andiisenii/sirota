@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Sirota - stilet e provimit (exam) + njoftimet e adminit
+   ========================================================================== */
+
+.exam-shell { user-select: none; -webkit-user-select: none; }
+.exam-shell input, .exam-shell textarea { user-select: text; -webkit-user-select: text; }
+
+.exam-notice { border-color: var(--warn); }
+.exam-notice .panel-head { background: rgba(169, 120, 27, .10); }
+
+.exam-warn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; margin-right: 8px; vertical-align: -4px;
+  border-radius: 50%; background: var(--warn); color: #fff;
+  font-weight: 800; font-size: 16px; line-height: 1;
+}
+
+.exam-rules { margin: 0; padding-left: 20px; }
+.exam-rules li { margin-bottom: 8px; color: var(--slate); }
+.exam-rules li:last-child { margin-bottom: 0; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--space-2); }
+
+.exam-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: var(--space-2);
+}
+
+.exam-timer {
+  font-family: var(--font-display); font-size: 20px; font-weight: 800;
+  color: var(--accent); letter-spacing: .5px;
+}
+.exam-timer.is-urgent { color: var(--warn); }
+
+.exam-question .panel-head h2 { font-size: 17px; }
+.exam-hint { margin-top: var(--space-2); }
+
+/* Njoftimet (mesazhet e kontaktit / provat në pritje) */
+.notice {
+  border-left: 3px solid var(--sky);
+  background: rgba(95, 168, 211, .10);
+  padding: 12px 14px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: var(--space-2); color: var(--slate);
+}
+.notice.is-warn { border-left-color: var(--warn); background: rgba(169, 120, 27, .10); }
+.notice.is-ok { border-left-color: var(--accent); background: var(--accent-soft); }
+
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: .2px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.badge.is-warn { background: rgba(169, 120, 27, .14); color: var(--warn); }
+.badge.is-danger { background: rgba(200, 80, 70, .14); color: #C05046; }
+.badge.is-muted { background: var(--surface); color: var(--slate); border: 1px solid var(--border); }
+
+/* Tabelat e panelit admin */
+.table-wrap { overflow-x: auto; }
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data th, table.data td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+table.data th { color: var(--slate); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .3px; }
+table.data tr:hover td { background: var(--surface); }
+table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.form-grid { display: grid; gap: var(--space-2); }
+.form-grid label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.form-grid input[type="text"], .form-grid input[type="email"], .form-grid select, .form-grid textarea {
+  width: 100%;
+}
+.form-grid textarea { min-height: 120px; resize: vertical; }

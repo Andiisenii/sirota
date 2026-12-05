@@ -35,11 +35,15 @@ def _register_blueprints(app: Flask) -> None:
     from routes.auth import bp as auth_bp
     from routes.app_user import bp as learner_bp
     from routes.admin import bp as admin_bp
+    from routes.exam import bp as exam_bp
+    from routes.org import bp as org_bp
 
     app.register_blueprint(public_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(learner_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(exam_bp)
+    app.register_blueprint(org_bp)
 
     from services import content  # noqa: F401  (për testimet)
 

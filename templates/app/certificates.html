@@ -22,16 +22,40 @@
             <div class="icon-tile gold">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
             </div>
-            <h3>{{ row.certificate.course_title }}</h3>
-            <p class="course-summary">{{ t('quiz_score') }}: {{ row.certificate.score }}% · {{ t('course_level') }}: {{ t('level_basics') }}</p>
-            <div class="course-meta">
-              <span class="pill pill-gold">{{ row.certificate.code }}</span>
-              <span class="pill">{{ row.certificate.issued_at }}</span>
-            </div>
-            <div class="actions">
-              <a class="btn btn-sm" href="{{ url_for('learner.certificate_pdf', slug=row.course.slug) }}">PDF ↓</a>
-              <a class="btn btn-sm btn-ghost" href="{{ url_for('public.verify_code', code=row.certificate.verify_slug) }}">{{ t('nav_verify') }}</a>
-            </div>
+            <h3>{{ row.course.title }}</h3>
+
+            {% if row.certificate %}
+              <p class="course-summary">{{ t('quiz_score') }}: {{ row.certificate.score }}% · {{ t('course_level') }}: {{ t('level_basics') }}</p>
+              <div class="course-meta">
+                <span class="pill pill-gold">{{ row.certificate.code }}</span>
+                <span class="pill">{{ row.certificate.issued_at }}</span>
+              </div>
+              <div class="actions">
+                <a class="btn btn-sm" href="{{ url_for('learner.certificate_pdf', slug=row.course.slug) }}">PDF ↓</a>
+                <a class="btn btn-sm btn-ghost" href="{{ url_for('public.verify_code', code=row.certificate.verify_slug) }}">{{ t('nav_verify') }}</a>
+              </div>
+            {% elif row.attempt and row.attempt.get('status') == 'passed' %}
+              <p class="course-summary">{{ t('exam_certificate_pending') }}</p>
+              <div class="course-meta"><span class="badge is-warn">{{ row.attempt.get('score') }}%</span></div>
+              <div class="actions">
+                <a class="btn btn-sm btn-ghost" href="{{ url_for('exam.result', slug=row.course.slug, attempt_id=row.attempt.get('id')) }}">{{ t('exam_result_title') }}</a>
+              </div>
+            {% elif row.attempt and row.attempt.get('status') == 'invalidated' %}
+              <p class="course-summary">{{ t('exam_result_invalid') }}</p>
+              <div class="actions">
+                <a class="btn btn-sm" href="{{ url_for('exam.intro', slug=row.course.slug) }}">{{ t('exam_start') }}</a>
+              </div>
+            {% elif row.attempt and row.attempt.get('status') == 'failed' %}
+              <p class="course-summary">{{ t('exam_result_failed') }}</p>
+              <div class="actions">
+                <a class="btn btn-sm" href="{{ url_for('exam.intro', slug=row.course.slug) }}">{{ t('exam_start') }}</a>
+              </div>
+            {% else %}
+              <p class="course-summary">{{ t('exam_lead') }}</p>
+              <div class="actions">
+                <a class="btn btn-sm" href="{{ url_for('exam.intro', slug=row.course.slug) }}">{{ t('exam_start') }}</a>
+              </div>
+            {% endif %}
           </article>
         {% endfor %}
       </div>
