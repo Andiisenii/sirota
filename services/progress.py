@@ -10,7 +10,7 @@ from typing import Any, Optional
 
 from flask import session
 
-from services.supabase_client import get_user_client, is_configured
+from services.supabase_client import as_list, get_service_client, get_user_client, is_configured
 
 
 def demo_mode() -> bool:
@@ -47,7 +47,7 @@ def mark_lesson_complete(lesson_id: str, lesson_slug: str) -> None:
         data[lesson_slug] = entry
         _save_progress(data)
         return
-    client = get_user_client()
+    client = get_service_client()
     if not client:
         return
     from services.auth import current_user
@@ -81,7 +81,7 @@ def record_quiz_attempt(lesson_id: str, lesson_slug: str, score: int, passed: bo
         data[lesson_slug] = entry
         _save_progress(data)
         return
-    client = get_user_client()
+    client = get_service_client()
     if not client:
         return
     from services.auth import current_user
@@ -138,7 +138,7 @@ def get_progress_map() -> dict:
         return {}
     result = {}
     for row in rows:
-        lessons = row.get("lessons") or []
+        lessons = as_list(row.get("lessons"))
         slug = lessons[0].get("slug") if lessons else row.get("lesson_id")
         result[slug] = {
             "completed": bool(row.get("completed_at")),
@@ -163,6 +163,53 @@ def _session_certificates() -> dict:
         data = {}
         session["certificates"] = data
     return data
+
+
+def _db_certificate(course_slug: str, user_id: str, lang: str = "sq") -> dict:
+    """Certifikata e përdoruesit për një kurs (nga DB).
+
+    NB: 'courses' nuk ka kolonën 'title' (titulli është te course_translations),
+    prandaj bëhet embed vetëm me slug-un dhe titulli merret nga content.
+    """
+    client = get_service_client()
+    if not client:
+        return {}
+    try:
+        response = (
+            client.table("certificates")
+            .select("code, verify_slug, score, issued_at, expires_at, status, courses!inner(slug)")
+            .eq("user_id", user_id)
+            .eq("courses.slug", course_slug)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return {}
+    if not rows:
+        return {}
+    row = rows[0]
+    title = ""
+    try:
+        from services import content
+
+        for item in content.list_courses(lang, published_only=False):
+            if item.get("slug") == course_slug:
+                title = item.get("title") or ""
+                break
+    except Exception:
+        title = ""
+    return {
+        "course_slug": course_slug,
+        "course_title": title,
+        "code": row.get("code"),
+        "verify_slug": row.get("verify_slug"),
+        "score": row.get("score") or 0,
+        "issued_at": str(row.get("issued_at") or "")[:10],
+        "expires_at": str(row.get("expires_at") or "")[:10],
+        "status": row.get("status") or "valid",
+        "lang": lang,
+    }
 
 
 def issue_certificate(course_slug: str, course_title: str, score: int, lang: str = "sq") -> dict:
@@ -200,7 +247,7 @@ def issue_certificate(course_slug: str, course_title: str, score: int, lang: str
         session["certificates"] = store
         return certificate
 
-    client = get_user_client()
+    client = get_service_client()
     if not client:
         return {}
     from services.auth import current_user
@@ -208,35 +255,78 @@ def issue_certificate(course_slug: str, course_title: str, score: int, lang: str
     user = current_user()
     if not user:
         return {}
+
+    existing = _db_certificate(course_slug, user["id"])
+    if existing:
+        return existing
+
+    # Kursi (për course_id) nga DB - me id reale, që FK-ja të mos thyehet.
+    from services import content
+
+    course = None
+    for item in content.list_courses(lang, published_only=False):
+        if item.get("slug") == course_slug:
+            course = item
+            break
+    if not course or not course.get("id"):
+        return {}
+
+    from datetime import datetime, timedelta, timezone
+
+    from services.certificates import make_code, make_verify_slug
+
+    issued = datetime.now(timezone.utc)
+    months = int(course.get("cert_valid_months") or 12)
+    expires = issued + timedelta(days=31 * months)
+    code = make_code()
+    # Slug-u i verifikimit duhet të jetë UNIQUE për çdo certifikatë → përmban edhe kodin.
+    verify_slug = make_verify_slug(
+        {
+            "c": course_slug,
+            "code": code,
+            "d": issued.strftime("%d.%m.%Y"),
+            "l": lang,
+            "s": score,
+            "t": course_title,
+        }
+    )
     try:
-        response = (
-            client.table("certificates")
-            .select("code, verify_slug, score, issued_at, courses!inner(slug,title)")
-            .eq("user_id", user["id"])
-            .eq("courses.slug", course_slug)
-            .limit(1)
-            .execute()
-        )
-        rows = getattr(response, "data", None) or []
-        if rows:
-            row = rows[0]
-            return {
-                "course_slug": course_slug,
-                "course_title": course_title,
-                "code": row.get("code"),
-                "verify_slug": row.get("verify_slug"),
-                "score": row.get("score") or 0,
-                "issued_at": str(row.get("issued_at") or "")[:10],
-                "lang": lang,
+        client.table("certificates").insert(
+            {
+                "code": code,
+                "verify_slug": verify_slug,
+                "user_id": user["id"],
+                "course_id": course["id"],
+                "issued_at": issued.isoformat(),
+                "expires_at": expires.isoformat(),
+                "status": "valid",
+                "score": score,
             }
+        ).execute()
     except Exception:
         return {}
-    return {}
+
+    return {
+        "course_slug": course_slug,
+        "course_title": course_title,
+        "code": code,
+        "verify_slug": verify_slug,
+        "score": score,
+        "issued_at": issued.strftime("%d.%m.%Y"),
+        "expires_at": expires.strftime("%d.%m.%Y"),
+        "status": "valid",
+        "lang": lang,
+    }
 
 
-def get_certificate(course_slug: str) -> Optional[dict]:
+def get_certificate(course_slug: str, lang: str = "sq") -> Optional[dict]:
     """Certifikata e një kursi (në sesion në modalit demo)."""
     if demo_mode():
         return _session_certificates().get(course_slug)
-    return None
+    from services.auth import current_user
+
+    user = current_user()
+    if not user:
+        return None
+    return _db_certificate(course_slug, user["id"], lang) or None
 

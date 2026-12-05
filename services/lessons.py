@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 import i18n
-from services.supabase_client import get_service_client, is_configured
+from services.supabase_client import as_list, get_service_client, is_configured
 
 
 def _demo_lessons() -> list[dict]:
@@ -39,6 +39,69 @@ def _demo_course_lessons(course_slug: str, lang: str) -> list[dict]:
     )
 
 
+def _pick_lang(items: list, lang: str) -> dict:
+    """Zgjedh translation-in e gjuhës së kërkuar (fallback: sq, pastaj i pari)."""
+    for item in items or []:
+        if item.get("lang") == lang:
+            return item
+    for item in items or []:
+        if item.get("lang") == "sq":
+            return item
+    return (items or [{}])[0]
+
+
+def _objectives(md: str) -> list:
+    """Markdown-i i objektivave ('- ...') → listë."""
+    out = []
+    for line in (md or "").splitlines():
+        line = line.strip()
+        if line.startswith("- "):
+            out.append(line[2:].strip())
+    return out
+
+
+def _db_quiz(client, lesson_id: str, lang: str) -> list:
+    """Kuizi i leksionit nga DB (is_correct lexohet vetem nga serveri me service key)."""
+    try:
+        response = (
+            client.table("quiz_questions")
+            .select("id, type, points, sort_order, case_image_url,"
+                    " quiz_question_translations(lang, prompt, scenario_md, explanation),"
+                    " quiz_options(id, is_correct, sort_order, quiz_option_translations(lang, label))")
+            .eq("lesson_id", lesson_id)
+            .order("sort_order", desc=False)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return []
+
+    quiz = []
+    for question in rows:
+        text = _pick_lang(question.get("quiz_question_translations") or [], lang)
+        options = []
+        for option in sorted(as_list(question.get("quiz_options")),
+                             key=lambda o: o.get("sort_order") or 0):
+            label = _pick_lang(option.get("quiz_option_translations") or [], lang)
+            options.append(
+                {
+                    "label": label.get("label") or "",
+                    "correct": bool(option.get("is_correct")),
+                }
+            )
+        quiz.append(
+            {
+                "type": question.get("type") or "single",
+                "points": question.get("points") or 10,
+                "prompt": text.get("prompt") or "",
+                "scenario_md": text.get("scenario_md") or "",
+                "options": options,
+                "explanation": text.get("explanation") or "",
+            }
+        )
+    return quiz
+
+
 def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
     client = get_service_client()
     if not client:
@@ -47,6 +110,7 @@ def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
         response = (
             client.table("lessons")
             .select("id, slug, module_id, sort_order, duration_min, passing_score, is_kids,"
+                    " lesson_translations(lang, title, body_md, objectives_md),"
                     " modules!inner(id, sort_order, course_id, courses!inner(slug),"
                     " module_translations(title, lang))")
             .eq("modules.courses.slug", course_slug)
@@ -60,38 +124,87 @@ def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
 
     result = []
     for row in rows:
-        modules = row.get("modules") or []
+        modules = as_list(row.get("modules"))
         module = modules[0] if modules else {}
-        translations = module.get("module_translations") or []
-        title = ""
-        for item in translations:
-            if item.get("lang") == lang:
-                title = item.get("title") or ""
-                break
-        courses = module.get("courses") or []
-        course_slug = courses[0].get("slug") if courses else ""
+        translation = _pick_lang(module.get("module_translations") or [], lang)
+        courses = as_list(module.get("courses"))
+        lesson_text = _pick_lang(row.get("lesson_translations") or [], lang)
         result.append(
             {
                 "id": row.get("id"),
                 "slug": row.get("slug"),
                 "module_id": row.get("module_id"),
-                "course_slug": course_slug,
-                "module_title": title,
+                "course_slug": courses[0].get("slug") if courses else "",
+                "module_title": translation.get("title") or "",
                 "module_index": module.get("sort_order", 0),
                 "lesson_index": row.get("sort_order", 0),
                 "duration_min": row.get("duration_min", 5),
+                "passing_score": row.get("passing_score", 80),
                 "is_kids": row.get("is_kids", False),
-                "title": row.get("slug"),
-                "objectives": [],
-                "body_md": "",
-                "quiz": [],
+                "title": lesson_text.get("title") or row.get("slug"),
+                "objectives": _objectives(lesson_text.get("objectives_md") or ""),
+                "body_md": lesson_text.get("body_md") or "",
+                "quiz": _db_quiz(client, row.get("id"), lang),
             }
         )
     return result
 
 
+def _db_lesson(slug: str, lang: str) -> Optional[dict]:
+    """Një leksion i vetëm nga DB (me id reale - progresi duhet të shkruajë UUID)."""
+    client = get_service_client()
+    if not client:
+        return None
+    try:
+        response = (
+            client.table("lessons")
+            .select("id, slug, module_id, sort_order, duration_min, passing_score, is_kids,"
+                    " lesson_translations(lang, title, body_md, objectives_md),"
+                    " modules!inner(id, sort_order, course_id, courses!inner(slug),"
+                    " module_translations(title, lang))")
+            .eq("slug", slug)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return None
+    if not rows:
+        return None
+    row = rows[0]
+    modules = as_list(row.get("modules"))
+    module = modules[0] if modules else {}
+    translation = _pick_lang(module.get("module_translations") or [], lang)
+    courses = as_list(module.get("courses"))
+    lesson_text = _pick_lang(row.get("lesson_translations") or [], lang)
+    return {
+        "id": row.get("id"),
+        "slug": row.get("slug"),
+        "module_id": row.get("module_id"),
+        "course_slug": courses[0].get("slug") if courses else "",
+        "module_title": translation.get("title") or "",
+        "module_index": module.get("sort_order", 0),
+        "lesson_index": row.get("sort_order", 0),
+        "duration_min": row.get("duration_min", 5),
+        "passing_score": row.get("passing_score", 80),
+        "is_kids": row.get("is_kids", False),
+        "title": lesson_text.get("title") or row.get("slug"),
+        "objectives": _objectives(lesson_text.get("objectives_md") or ""),
+        "body_md": lesson_text.get("body_md") or "",
+        "quiz": _db_quiz(client, row.get("id"), lang),
+    }
+
+
 def get_lesson(slug: str, lang: str = "sq") -> Optional[dict]:
-    """Një leksion me kuizin e tij."""
+    """Një leksion me kuizin e tij.
+
+    Kur DB-ja është e konfiguruar, leksioni vjen nga DB (id reale për progresin);
+    ndryshe përdoret përmbajtja demo.
+    """
+    if is_configured():
+        item = _db_lesson(slug, lang)
+        if item:
+            return item
     for item in _demo_lessons():
         if item.get("slug") == slug:
             return _localize_lesson(item, lang)

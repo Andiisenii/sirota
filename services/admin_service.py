@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
-from services.supabase_client import get_service_client
+from services.supabase_client import as_list, get_service_client
 from services.supabase_client import is_configured as _supabase_is_configured
 
 # ------------------------------------------------------------------ konstantet
@@ -461,9 +461,9 @@ def list_lessons(course_id: Optional[str] = None) -> list[dict]:
     for row in rows:
         translations = row.get("lesson_translations") or []
         titles = {t.get("lang"): (t.get("title") or "") for t in translations if t.get("lang")}
-        modules = row.get("modules") or []
+        modules = as_list(row.get("modules"))
         module = modules[0] if modules else {}
-        courses = module.get("courses") or []
+        courses = as_list(module.get("courses"))
         course = courses[0] if courses else {}
         module_titles = {t.get("lang"): (t.get("title") or "") for t in (module.get("module_translations") or []) if t.get("lang")}
         result.append(

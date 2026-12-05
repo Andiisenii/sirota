@@ -5,6 +5,7 @@ from flask import Blueprint, redirect, render_template, request, url_for
 
 import i18n
 from services import content
+from services.supabase_client import as_list
 
 bp = Blueprint("public", __name__)
 
@@ -86,7 +87,7 @@ def _lookup_certificate(code: str) -> dict:
         response = (
             client.table("certificates")
             .select("code, verify_slug, status, issued_at, expires_at, score, revoked_reason,"
-                    " courses(title), profiles(full_name), organizations(name)")
+                    " courses!inner(id, slug), profiles(full_name), organizations(name)")
             .eq("verify_slug", code.strip().lower())
             .limit(1)
             .execute()
@@ -97,6 +98,13 @@ def _lookup_certificate(code: str) -> dict:
     if not rows:
         return _lookup_signed(code)
     row = rows[0]
+    courses = as_list(row.get("courses"))
+    course = courses[0] if courses else {}
+    row["courses"] = {"title": _course_title(client, course.get("id")) or course.get("slug") or ""}
+    profiles = as_list(row.get("profiles"))
+    row["profiles"] = profiles[0] if profiles else {}
+    organizations = as_list(row.get("organizations"))
+    row["organizations"] = organizations[0] if organizations else {}
     status = row.get("status") or "valid"
     if status == "valid" and row.get("expires_at"):
         try:
@@ -108,6 +116,32 @@ def _lookup_certificate(code: str) -> dict:
         except Exception:
             pass
     return {"status": status, "certificate": row}
+
+
+def _course_title(client, course_id) -> str:
+    """Titulli i kursit në gjuhën aktuale (courses nuk ka kolonën 'title')."""
+    if not course_id:
+        return ""
+    import i18n
+
+    lang = i18n.current_lang()
+    try:
+        response = (
+            client.table("course_translations")
+            .select("lang, title")
+            .eq("course_id", course_id)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return ""
+    for item in rows:
+        if item.get("lang") == lang:
+            return item.get("title") or ""
+    for item in rows:
+        if item.get("lang") == "sq":
+            return item.get("title") or ""
+    return rows[0].get("title") if rows else ""
 
 
 def _lookup_signed(code: str) -> dict:

@@ -164,7 +164,7 @@ def certificates():
         percent = progress.course_percent(items, progress_map)
         if percent < 100:
             continue
-        certificate = progress.get_certificate(course["slug"]) or progress.issue_certificate(
+        certificate = progress.get_certificate(course["slug"], lang) or progress.issue_certificate(
             course["slug"], course["title"], percent, lang
         )
         rows.append({"course": course, "certificate": certificate})
@@ -182,7 +182,7 @@ def certificate_pdf(slug: str):
     from services.certificates import build_certificate_pdf
 
     lang = i18n.current_lang()
-    certificate = progress.get_certificate(slug)
+    certificate = progress.get_certificate(slug, lang)
     if not certificate:
         abort(404)
     base_url = current_base_url()

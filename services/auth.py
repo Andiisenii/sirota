@@ -25,6 +25,23 @@ def is_configured() -> bool:
     return is_configured()
 
 
+def _auth_parts(response) -> tuple:
+    """(user, access_token, refresh_token) nga përgjigja e Supabase Auth.
+
+    supabase-py ka dy forma: e vjetër `response.access_token` dhe e re
+    `response.session.access_token` (v2.34+). Pa këtë, hyrja dështonhej heshturërisht.
+    """
+    session = getattr(response, "session", None)
+    user = getattr(response, "user", None) or (getattr(session, "user", None) if session else None)
+    access = getattr(response, "access_token", None) or (
+        getattr(session, "access_token", None) if session else None
+    )
+    refresh = getattr(response, "refresh_token", None) or (
+        getattr(session, "refresh_token", None) if session else None
+    )
+    return user, access, refresh
+
+
 def sign_in(email: str, password: str) -> tuple[bool, str]:
     """Kthen (ok, mesazh_gabimi)."""
     client = _client()
@@ -34,9 +51,7 @@ def sign_in(email: str, password: str) -> tuple[bool, str]:
         response = client.auth.sign_in_with_password({"email": email, "password": password})
     except Exception:
         return False, "auth_invalid"
-    user = getattr(response, "user", None)
-    access = getattr(response, "access_token", None)
-    refresh = getattr(response, "refresh_token", None)
+    user, access, refresh = _auth_parts(response)
     if not user or not access:
         return False, "auth_invalid"
     _store(user, access, refresh)
@@ -57,9 +72,7 @@ def sign_up(email: str, password: str, full_name: str, organization: Optional[st
         )
     except Exception:
         return False, "auth_error"
-    user = getattr(response, "user", None)
-    access = getattr(response, "access_token", None)
-    refresh = getattr(response, "refresh_token", None)
+    user, access, refresh = _auth_parts(response)
     if not user:
         return False, "auth_error"
     _create_profile(user, full_name, organization)

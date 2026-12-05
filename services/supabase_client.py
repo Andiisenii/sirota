@@ -77,6 +77,17 @@ def is_configured() -> bool:
     )
 
 
+def as_list(value) -> list:
+    """PostgREST kthen dict për embed many-to-one (p.sh. 'modules') dhe list për one-to-many."""
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        return [value]
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return [value]
+
+
 def reset_clients() -> None:
     """Për testet — pastron cache-në e klientëve."""
     global _client, _service_client, _user_client, _user_client_token
