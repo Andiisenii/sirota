@@ -61,9 +61,10 @@ def _register_hooks(app: Flask) -> None:
     @app.context_processor
     def _context():
         from services import content
-        from services.auth import current_user
+        from services.auth import current_role, current_user
 
         user = current_user()
+        role = current_role() if user else ""
         nav_items = [
             {"key": "nav_courses", "href": url_for("public.catalog"), "endpoint": "public.catalog"},
             {"key": "nav_how", "href": url_for("public.how_it_works"), "endpoint": "public.how_it_works"},
@@ -82,6 +83,7 @@ def _register_hooks(app: Flask) -> None:
             "footer_courses": footer_courses,
             "contact_email": app.config.get("CONTACT_EMAIL", ""),
             "user": user,
+            "user_role": role,
             "lang": i18n.current_lang(),
             "langs": app.config["SUPPORTED_LANGS"],
             "version": __version__,

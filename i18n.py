@@ -111,8 +111,10 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "auth_have_account": ("Ke llogari?", "Have an account?", "Имаш сметка?"),
     "auth_error_login": ("Email ose fjalëkalimi është i pasaktë.", "Wrong email or password.", "Неточен е-пошта или лозинка."),
     "auth_error_register": ("Regjistrimi dështoi. Kontrollo të dhënat.", "Sign-up failed. Check your details.", "Регистрацијата не успеа. Провери ги податоците."),
-    "auth_demo_note": ("Llogaritë e provës krijohen nga administratori i platformës.", "Demo accounts are created by the platform administrator.", "Демо сметките ги создава администраторот на платформата."),
     "auth_registered": ("Llogaria u krijua. Mirë se vini në Sirotë!", "Account created. Welcome to Sirota!", "Сметката е создадена. Добредојте во Сирота!"),
+    "auth_confirm_email": ("Kontrollo email-in për të konfirmuar llogarinë.", "Check your email to confirm the account.", "Проверете го вашиот е-пошта за потврда на сметката."),
+    "auth_email_exists": ("Ky email është i regjistruar tashmë — hyr ose kërko rikuperimin e fjalëkalimit.", "This email is already registered — log in or reset the password.", "Овој е-пошта веќе е регистрирана — најте се или ресетирајте ја лозинката."),
+    "auth_service_unavailable": ("Shërbimi i hyrjes nuk është në disponueshëm. Provo përsëri.", "The login service is unavailable. Please try again.", "Услугата за најава не е достапна. Обидете се повторно."),
 
     # ---------------------------------------------------------------- paneli i përdoruesit
     "app_title": ("Trajnimet e mia", "My learning", "Моето учење"),
@@ -504,6 +506,15 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "org_no_org_text": ("Llogaria jote nuk është e lidhur me një organizatë. Kontakto administratorin.", "Your account is not linked to an organisation. Contact the administrator.", "Вашата сметка не е поврзана со организација. Контактирајте го администраторот."),
     "org_valid_certs": ("Certifikata aktive", "Active certificates", "Активни сертификати"),
     "org_no_certs": ("Pa certifikatë", "No certificate", "Без сертификат"),
+    "org_join_codes": ("Kodet e bashkësisë", "Join codes", "Кодови за придружување"),
+    "org_join_codes_lead": ("Ndaj këto kode me anëtarët e tuaj — ata bashkohen me një klikim.", "Share these codes with your members — they join with one click.", "Споделете ги овие кодови со вашите членови — се придружувајн со еден клик."),
+    "org_code_new": ("Krijo kod", "Create code", "Создај код"),
+    "org_code_quantity": ("Sa përdorues", "How many users", "Колку корисничи"),
+    "org_code_used": ("Të përdorura", "Used", "Искористени"),
+    "org_code_expires": ("Skadon", "Expires", "Истекува"),
+    "org_cert_target": ("Objektivi: {target} certifikatat", "Target: {target} certificates", "Ціль: {target} сертификати"),
+    "org_no_codes": ("Nuk ka ende kode — krijo një për t’u ndër atë.", "No codes yet — create one for your members.", "Нема уште кодови — создајте един за вашите членовите."),
+
     "org_progress": ("Progresi", "Progress", "Напредок"),
 
     # ---------------------------------------------------------------- bashkimi me organizaten
@@ -539,6 +550,27 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "contact_cat_bug": ("Gabim në faqe", "Bug on the site", "Грешка на сајтот"),
     "contact_cat_other": ("Tjetër", "Other", "Друго"),
     "contact_required": ("Plotëso fushat e detyrueshme.", "Please fill in the required fields.", "Ве молиме пополнете ги задолжителните полиња."),
+
+    # ---------------------------------------------------------------- shifrat e platformes
+    "admin_platform_title": ("Platforma", "Platform", "Платформа"),
+    "admin_platform_lead": ("Klientë, kurse të përfunduara, certifikatat dhe kodet e bashkësisë.", "Customers, completed courses, certificates and join codes.", "Клиенти, завршени курсеви, сертификати и кодови за придружување."),
+    "admin_stat_customers": ("Klientë të regjistruar", "Registered customers", "Регистрирани клиенти"),
+    "admin_stat_active_learners": ("Trajnues aktivë", "Active learners", "Активни ученици"),
+    "admin_stat_lessons_completed": ("Leksione të përfunduara", "Lessons completed", "Завршени часови"),
+    "admin_stat_certs_issued": ("Certifikatat e dhëna", "Certificates issued", "Издадени сертификати"),
+    "admin_stat_certs_valid": ("Certifikatat aktive", "Active certificates", "Важечки сертификати"),
+    "admin_stat_certs_revoked": ("Certifikatat e tërhequra", "Revoked certificates", "Повлечени сертификати"),
+    "admin_stat_exams_passed": ("Provime të kalura", "Exams passed", "Положени испити"),
+    "admin_stat_orgs": ("Organizata", "Organisations", "Организации"),
+    "admin_stat_join_codes": ("Kodet e bashkësisë", "Join codes", "Кодови за придружување"),
+    "admin_stat_codes_used": ("Kode të përdorura", "Codes used", "Искористени кодови"),
+    "admin_org_account_new": ("Llogari e re për organizatën", "New account for the organisation", "Нова сметка за организацијата"),
+    "admin_org_account_email": ("Email", "Email", "Е-пошта"),
+    "admin_org_account_name": ("Emri i plotë", "Full name", "Име и презиме"),
+    "admin_org_account_password": ("Fjalëkalimi (bosh = gjenerohet)", "Password (empty = generated)", "Лозинка (празно = се генерира)"),
+    "admin_org_account_role": ("Roli", "Role", "Улога"),
+    "admin_org_account_create": ("Krijo llogarinë", "Create the account", "Создај сметка"),
+    "admin_org_account_created": ("Llogaria u krijua — email: {email} · fjalëkalimi: {password}.", "Account created — email: {email} · password: {password}.", "Сметката е создадена — е-пошта: {email} · лозинка: {password}."),
 
     # ---------------------------------------------------------------- siguria
     "csrf_error": (

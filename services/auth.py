@@ -42,6 +42,23 @@ def _auth_parts(response) -> tuple:
     return user, access, refresh
 
 
+def _error_code(exc: Exception) -> str:
+    """Kodi i gabimit nga Supabase (p.sh. 'email_not_confirmed').
+
+    Mësim: pa konfirmim email-i, hyrja jep "Invalid login credentials" — i njëjtë
+    si fjalëkalim i gabuar → përdoruesi mendon se llogaria nuk ekziston.
+    """
+    text = str(exc).lower()
+    for attr in ("code", "name", "message"):
+        value = str(getattr(exc, attr, "") or "").lower()
+        text += " " + value
+    if "email_not_confirmed" in text or "not confirmed" in text or "email not confirmed" in text:
+        return "auth_confirm_email"
+    if "already registered" in text or "already been registered" in text or "already exists" in text:
+        return "auth_email_exists"
+    return ""
+
+
 def sign_in(email: str, password: str) -> tuple[bool, str]:
     """Kthen (ok, mesazh_gabimi)."""
     client = _client()
@@ -49,8 +66,8 @@ def sign_in(email: str, password: str) -> tuple[bool, str]:
         return False, "auth_unavailable"
     try:
         response = client.auth.sign_in_with_password({"email": email, "password": password})
-    except Exception:
-        return False, "auth_invalid"
+    except Exception as exc:  # noqa: BLE001
+        return False, _error_code(exc) or "auth_invalid"
     user, access, refresh = _auth_parts(response)
     if not user or not access:
         return False, "auth_invalid"
@@ -70,15 +87,25 @@ def sign_up(email: str, password: str, full_name: str, organization: Optional[st
         response = client.auth.sign_up(
             {"email": email, "password": password, "options": {"data": meta}}
         )
-    except Exception:
-        return False, "auth_error"
+    except Exception as exc:  # noqa: BLE001
+        return False, _error_code(exc) or "auth_error"
     user, access, refresh = _auth_parts(response)
     if not user:
-        return False, "auth_error"
+        # Llogaria u krijua, por kërkohet konfirmim i email-it (pa SMTP të konfiguruar).
+        return False, "auth_confirm_email"
     _create_profile(user, full_name, organization)
     if access:
         _store(user, access, refresh)
     return True, ""
+
+
+def dashboard_route(role: str) -> str:
+    """Ku e çel përdoruesi pas hyrjes (sipër rolit)."""
+    if role == "platform_admin":
+        return "admin.dashboard"
+    if role == "org_admin":
+        return "org.dashboard"
+    return "learner.dashboard"
 
 
 def _create_profile(user: Any, full_name: str, organization: Optional[str]) -> None:

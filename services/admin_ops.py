@@ -433,6 +433,135 @@ def _issue_certificate(user_id: str, course_id: str, course_title: str, score: i
     )
 
 
+# ------------------------------------------------------------------ platforma
+def platform_stats() -> dict:
+    """Numrat e platformës: klientë, mësim, certifikatat, kodet e bashkësisë."""
+    client = _client()
+    result = {
+        "customers": 0,
+        "active_learners": 0,
+        "lessons_completed": 0,
+        "certificates": 0,
+        "certificates_valid": 0,
+        "certificates_revoked": 0,
+        "exams_passed": 0,
+        "organizations": 0,
+        "join_codes": 0,
+        "join_codes_used": 0,
+    }
+    if not client:
+        return result
+
+    def count(table: str, **filters):
+        try:
+            query = client.table(table).select("id", count="exact")
+            for key, value in filters.items():
+                query = query.eq(key, value)
+            response = query.execute()
+            return getattr(response, "count", 0) or 0
+        except Exception:
+            return 0
+
+    result["customers"] = count("profiles", role="learner")
+    result["certificates"] = count("certificates")
+    result["certificates_valid"] = count("certificates", status="valid")
+    result["certificates_revoked"] = count("certificates", status="revoked")
+    result["organizations"] = count("organizations")
+    result["join_codes"] = count("vouchers")
+    try:
+        response = (
+            client.table("exam_attempts")
+            .select("id", count="exact")
+            .in_("status", ["passed", "approved"])
+            .execute()
+        )
+        result["exams_passed"] = getattr(response, "count", 0) or 0
+    except Exception:
+        pass
+    try:
+        response = (
+            client.table("lesson_progress")
+            .select("user_id")
+            .not_.is_("completed_at", "null")
+            .limit(5000)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+        result["lessons_completed"] = len(rows)
+        result["active_learners"] = len({row.get("user_id") for row in rows if row.get("user_id")})
+    except Exception:
+        pass
+    try:
+        response = client.table("vouchers").select("used_count").execute()
+        rows = getattr(response, "data", None) or []
+        result["join_codes_used"] = sum(int(row.get("used_count") or 0) for row in rows)
+    except Exception:
+        pass
+    return result
+
+
+def create_user_account(
+    email: str,
+    password: str,
+    full_name: str,
+    org_id: str = "",
+    role: str = "org_admin",
+) -> tuple[bool, str]:
+    """Krijon një llogari (p.sh. për një organizatë) dhe e lidh me organizatën.
+
+    Kthen (ok, mesazh). Përdor Admin API të Supabase (email i konfirmuar) + rresht në profiles.
+    """
+    client = _client()
+    if not client:
+        return False, "db_missing"
+    email = (email or "").strip().lower()
+    if not email or "@" not in email:
+        return False, "email_required"
+    if not password or len(password) < 8:
+        return False, "password_required"
+    try:
+        response = client.auth.admin.create_user(
+            {
+                "email": email,
+                "password": password,
+                "email_confirm": True,
+                "user_metadata": {"full_name": full_name or "", "locale": "sq"},
+            }
+        )
+        user = getattr(response, "user", None) or response
+        user_id = getattr(user, "id", None) or (user or {}).get("id")
+    except Exception:
+        return False, "create_failed"
+    if not user_id:
+        return False, "create_failed"
+    profile = {
+        "id": user_id,
+        "email": email,
+        "full_name": full_name or "",
+        "role": role if role in ROLES else "learner",
+        "locale": "sq",
+    }
+    if org_id:
+        profile["organization_id"] = org_id
+    try:
+        client.table("profiles").upsert(profile, on_conflict="id").execute()
+    except Exception:
+        try:
+            client.table("profiles").insert(profile).execute()
+        except Exception:
+            return False, "profile_failed"
+    return True, user_id
+
+
+def make_password(length: int = 12) -> str:
+    """Fjalëkalim i lexueshëm për llogaritë e organizatave."""
+    import secrets
+    import string
+
+    alphabet = string.ascii_letters + string.digits
+    return "".join(secrets.choice(alphabet) for _ in range(length))
+
+
 # ------------------------------------------------------------------ organizatat
 def _slugify(value: str) -> str:
     import re

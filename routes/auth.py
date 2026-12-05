@@ -10,8 +10,10 @@ bp = Blueprint("auth", __name__)
 
 ERROR_KEYS = {
     "auth_invalid": "auth_error_login",
-    "auth_unavailable": "auth_demo_note",
+    "auth_unavailable": "auth_service_unavailable",
     "auth_error": "auth_error_register",
+    "auth_confirm_email": "auth_confirm_email",
+    "auth_email_exists": "auth_email_exists",
 }
 
 
@@ -38,7 +40,12 @@ def login_post():
     if not ok:
         flash(i18n.t(ERROR_KEYS.get(error, "auth_error_login")), "error")
         return redirect(url_for("auth.login", next=request.form.get("next", "")))
-    return redirect(_safe_next(request.form.get("next")))
+    target = (request.form.get("next") or "").strip()
+    if not target:
+        # Ku e çel sipër rolit: admini i platformës → paneli, org_admin → paneli
+        # i organizatës, trajnuesi → zona e mësimit.
+        target = url_for(auth.dashboard_route(auth.current_role()))
+    return redirect(_safe_next(target))
 
 
 @bp.get("/register")
@@ -71,7 +78,7 @@ def register_post():
         if user:
             org_service.join_with_code(join_code, user["id"])
     flash(i18n.t("auth_registered"), "ok")
-    return redirect(url_for("public.index"))
+    return redirect(url_for("learner.dashboard"))
 
 
 @bp.post("/logout")

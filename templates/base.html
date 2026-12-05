@@ -28,6 +28,11 @@
         <a href="{{ item.href }}" {% if request.endpoint == item.endpoint %}aria-current="page"{% endif %}>{{ t(item.key) }}</a>
       {% endfor %}
       {% if user %}
+        {% if user_role == 'org_admin' %}
+          <a href="{{ url_for('org.dashboard') }}" {% if request.endpoint == 'org.dashboard' %}aria-current="page"{% endif %}>{{ t('org_title') }}</a>
+        {% elif user_role == 'platform_admin' %}
+          <a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint and request.endpoint.startswith('admin.') %}aria-current="page"{% endif %}>{{ t('nav_admin') }}</a>
+        {% endif %}
         <a href="{{ url_for('learner.dashboard') }}" {% if request.endpoint == 'learner.dashboard' %}aria-current="page"{% endif %}>{{ t('nav_my_learning') }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="nav-logout">
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

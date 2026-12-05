@@ -111,6 +111,49 @@ def _course_titles(course_ids: list) -> dict:
     return titles
 
 
+def join_codes(org_id: str) -> list[dict]:
+    """Kodet e bashkësisë (vouchers) e organizatës."""
+    from services.admin_ops import list_join_codes
+
+    return list_join_codes(org_id)
+
+
+def create_join_code(org_id: str, quantity: int = 25) -> tuple[bool, str]:
+    """Krijon kod bashkësie për organizatën. Kthen (ok, kodi ose gabim)."""
+    from services.admin_ops import create_join_code as _create
+
+    return _create(org_id, quantity)
+
+
+def _org_id_for_user(client, user: dict) -> Optional[str]:
+    """ID-ja e organizatës nga profili në DB.
+
+    Mësim: sesioni e mban vetëm id/email/full_name — jo organization_id.
+    Prandaj duhet lexuar nga profili, ndryshe paneli i organizatës del bosh
+    për org_admin-in (shfaqet "organizata nuk është e lidhur").
+    """
+    org_id = user.get("organization_id")
+    if org_id:
+        return org_id
+    user_id = user.get("id")
+    if not user_id:
+        return None
+    try:
+        response = (
+            client.table("profiles")
+            .select("organization_id")
+            .eq("id", user_id)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+        if rows:
+            return rows[0].get("organization_id")
+    except Exception:
+        return None
+    return None
+
+
 def current_org(user: dict) -> Optional[dict]:
     """Organizata e përdoruesit (platform_admin e sheh të parën)."""
     client = _client()
@@ -118,7 +161,7 @@ def current_org(user: dict) -> Optional[dict]:
         return None
     from services.auth import current_role
 
-    org_id = user.get("organization_id")
+    org_id = _org_id_for_user(client, user)
     try:
         if current_role() == "platform_admin" and not org_id:
             response = client.table("organizations").select(

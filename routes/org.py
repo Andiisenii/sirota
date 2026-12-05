@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import io
 
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 import i18n
 from services import org_service
@@ -42,8 +42,28 @@ def dashboard():
         members=len(rows),
         total_certs=total_certs,
         valid_certs=valid_certs,
+        codes=org_service.join_codes(org.get("id")),
+        target=int(org.get("seats_total") or 0),
         demo=False,
     )
+
+
+@bp.post("/codes")
+def create_code():
+    """Krijon një kod bashkësie për organizatën."""
+    user, org, guard = _guard()
+    if guard:
+        return guard
+    try:
+        quantity = int(request.form.get("quantity") or 25)
+    except (TypeError, ValueError):
+        quantity = 25
+    ok, code = org_service.create_join_code(org.get("id"), quantity)
+    if ok:
+        flash(i18n.t("admin_org_code_created", code=code), "ok")
+    else:
+        flash(i18n.t("admin_org_error_insert_failed"), "error")
+    return redirect(url_for("org.dashboard"))
 
 
 @bp.get("/team")

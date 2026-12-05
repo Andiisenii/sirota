@@ -165,7 +165,13 @@ def dashboard_slash():
 
 def _render_dashboard():
     data = admin_service.overview()
-    return render_template("admin/dashboard.html", overview=data, **_shell())
+    return render_template(
+        "admin/dashboard.html",
+        overview=data,
+        stats=admin_ops.stats(),
+        platform=admin_ops.platform_stats(),
+        **_shell(),
+    )
 
 
 @bp.get("/admin/courses")
@@ -313,6 +319,7 @@ def organizations():
         rows=rows,
         codes=codes,
         stats=admin_ops.stats(),
+        platform=admin_ops.platform_stats(),
         **_shell(),
     )
 
@@ -376,6 +383,26 @@ def organization_member(org_id: str):
         return redirect(url_for("admin.organizations"))
     admin_ops.assign_user_org(user.get("id"), org_id)
     flash(i18n.t("admin_org_member_added", name=user.get("full_name") or email), "ok")
+    return redirect(url_for("admin.organizations"))
+
+
+@bp.post("/admin/organizations/<org_id>/account")
+@require_platform_admin
+def organization_account(org_id: str):
+    """Krijon një llogari për organizatën (p.sh. për menaxherin e saj)."""
+    email = (request.form.get("email") or "").strip()
+    full_name = (request.form.get("full_name") or "").strip()
+    password = (request.form.get("password") or "").strip()
+    role = (request.form.get("role") or "org_admin").strip()
+    if not password:
+        password = admin_ops.make_password(12)
+    ok, result = admin_ops.create_user_account(
+        email, password, full_name, org_id=org_id, role=role
+    )
+    if ok:
+        flash(i18n.t("admin_org_account_created", email=email, password=password), "ok")
+    else:
+        flash(i18n.t(f"admin_org_error_{result}"), "error")
     return redirect(url_for("admin.organizations"))
 
 

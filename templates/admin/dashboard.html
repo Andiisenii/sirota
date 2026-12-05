@@ -18,9 +18,52 @@
   <div class="actions actions-spaced">
     <a class="btn btn-sm" href="{{ url_for('admin.courses') }}">{{ t('admin_courses') }}</a>
     <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.translations') }}">{{ t('admin_translations') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">{{ t('admin_users') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.certificates') }}">{{ t('admin_certificates') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.organizations') }}">{{ t('admin_orgs_title') }}</a>
   </div>
 
-  <div class="grid grid-4 mt-4">
+  <h2 class="mt-4">{{ t('admin_platform_title') }}</h2>
+  <p class="lead">{{ t('admin_platform_lead') }}</p>
+  <div class="grid grid-4 mt-2">
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_customers') }}</div>
+      <h3>{{ platform.customers }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_active_learners') }}</div>
+      <h3>{{ platform.active_learners }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_lessons_completed') }}</div>
+      <h3>{{ platform.lessons_completed }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_certs_issued') }}</div>
+      <h3>{{ platform.certificates }}</h3>
+      <p class="small muted">{{ t('admin_stat_certs_valid') }}: {{ platform.certificates_valid }}</p>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_certs_revoked') }}</div>
+      <h3>{{ platform.certificates_revoked }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_exams_passed') }}</div>
+      <h3>{{ platform.exams_passed }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_orgs') }}</div>
+      <h3>{{ platform.organizations }}</h3>
+    </div>
+    <div class="status-card">
+      <div class="label">{{ t('admin_stat_join_codes') }}</div>
+      <h3>{{ platform.join_codes }}</h3>
+      <p class="small muted">{{ t('admin_stat_codes_used') }}: {{ platform.join_codes_used }}</p>
+    </div>
+  </div>
+
+  <h2 class="mt-4">{{ t('admin_courses') }}</h2>
+  <div class="grid grid-4 mt-2">
     <div class="status-card">
       <div class="label">{{ t('admin_courses') }}</div>
       <h3>{{ overview.courses }}</h3>

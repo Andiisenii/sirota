@@ -147,6 +147,34 @@
             <button class="btn btn-sm" type="submit">{{ t('admin_org_add_member') }}</button>
           </div>
         </form>
+
+        <h3 class="mt-4">{{ t('admin_org_account_new') }}</h3>
+        <p class="small muted">{{ t('org_join_codes_lead') }}</p>
+        <form method="post" action="{{ url_for('admin.organization_account', org_id=row.get('id')) }}" class="form-grid">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="field">
+            <label for="acc_name_{{ row.get('id') }}">{{ t('admin_org_account_name') }}</label>
+            <input type="text" id="acc_name_{{ row.get('id') }}" name="full_name" placeholder="{{ t('admin_org_account_name') }}">
+          </div>
+          <div class="field">
+            <label for="acc_email_{{ row.get('id') }}">{{ t('admin_org_account_email') }}</label>
+            <input type="email" id="acc_email_{{ row.get('id') }}" name="email" required placeholder="email@example.com">
+          </div>
+          <div class="field">
+            <label for="acc_pass_{{ row.get('id') }}">{{ t('admin_org_account_password') }}</label>
+            <input type="text" id="acc_pass_{{ row.get('id') }}" name="password" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="acc_role_{{ row.get('id') }}">{{ t('admin_org_account_role') }}</label>
+            <select id="acc_role_{{ row.get('id') }}" name="role">
+              <option value="org_admin">org_admin</option>
+              <option value="learner">learner</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm" type="submit">{{ t('admin_org_account_create') }}</button>
+          </div>
+        </form>
       </div>
     </div>
   {% endfor %}
