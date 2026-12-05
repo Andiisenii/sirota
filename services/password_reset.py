@@ -4,13 +4,14 @@ Rryma:
   1. Përdoruesi POSTon email-in te /forgot-password → kërkesë te tabela
      `password_resets` (status='pending').
   2. Admini e sheh te /admin/password-resets (me shenjë nëse email-i është
-     i regjistruar) → dërgon linkun (me email ose manualisht).
+     i regjistruar) → dërgon linkun (email-i vjen nga Supabase).
   3. Përdoruesi hap /reset-password?token=... → vendos fjalëkalimin e ri →
    serveri e ndryshon me Admin API (service key).
 
-Mësim: fjalëkalimi ndryshohet ME admin API (jo me reset_password_for_email),
-ndaj SMTP-i ynë (nëse konfigurohet) e dërgon linkun nga email-i ynë dhe
-përdoruesi nuk ka nevojë të klikojë një email të Supabase-it.
+Mesim: email-i i rivendosjes dergohet nga SUPABASE (reset_password_for_email) -
+nuk perdoret email-i i administratorit. Tokeni i rikuperimit vjen ne fragmentin
+e URL-se (#access_token=...) dhe perdoret si Bearer per PATCH /auth/v1/user.
+Nese Supabase deshton, kthehet nje token i yne qe admini e kopion manualisht.
 """
 from __future__ import annotations
 
@@ -122,9 +123,15 @@ def get_request(request_id: str) -> Optional[dict]:
 
 
 def send_link(request_id: str, admin_id: str = "", base_url: str = "") -> tuple[bool, str]:
-    """Gjen tokenin, e dërgon email-in (nëse SMTP është konfiguruar) dhe kthen linkun.
+    """Dergon email-in e rivendosjes nga SUPABASE (jo nga email-i i administratorit).
 
-    Kthen (ok, linku ose mesazhi i gabimit).
+    Kthen (ok, rezultati):
+      "supabase|<link>"  → email-i u dërgua nga Supabase; linku është fallback-i
+      "<link>"            → Supabase dështoi; admini e dërgon manualisht
+
+    Mësim: tokeni i rikuperimit nga Supabase vjen në fragmentin e URL-së
+    (#access_token=...), prandaj krijojmë gjithmonë edhe një token të
+    vetin (fallback) që admini ta dërgojë manualisht nëse email-i nuk arrin.
     """
     client = _client()
     if not client:
@@ -137,15 +144,16 @@ def send_link(request_id: str, admin_id: str = "", base_url: str = "") -> tuple[
     if not user:
         return False, "not_registered"
 
+    # 1) token fallback (gjithmonë) — linku që admini mund ta dërgojë manualisht
     token = secrets.token_urlsafe(32)
-    expires = _now() + timedelta(hours=TOKEN_TTL_HOURS)
+    expires = (_now() + timedelta(hours=TOKEN_TTL_HOURS)).isoformat()
     try:
         client.table("password_resets").update(
             {
                 "token": token,
                 "status": "sent",
                 "sent_at": _now().isoformat(),
-                "expires_at": expires.isoformat(),
+                "expires_at": expires,
                 "sent_by": admin_id or None,
             }
         ).eq("id", request_id).execute()
@@ -153,14 +161,57 @@ def send_link(request_id: str, admin_id: str = "", base_url: str = "") -> tuple[
         current_app.logger.warning("password_reset: update failed (%s)", exc)
         return False, "update_failed"
 
-    link = f"{base_url.rstrip('/')}/reset-password?token={token}"
-    from services import mailer
+    # 2) email-i nga Supabase (redirect_to duhet të jetë në allow-list)
+    redirect_to = f"{base_url.rstrip('/')}/reset-password"
+    sent = False
+    try:
+        client.auth.reset_password_for_email(email, {"redirect_to": redirect_to})
+        sent = True
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("password_reset: email-i i Supabase deshtoi (%s)", exc)
 
-    sent = mailer.send_password_reset(email, link, user.get("full_name") or "")
-    if not sent:
-        # Pa SMTP: admini e kopjon dhe e dërgon manualisht.
-        return True, link
-    return True, link
+    link = f"{base_url.rstrip('/')}/reset-password?token={token}"
+    return True, ("supabase|" + link) if sent else link
+
+
+def set_password_with_recovery_token(token: str, password: str) -> bool:
+    """Ndryshon fjalekalimin me token-in e rikuperimit nga Supabase (PATCH /auth/v1/user).
+
+    Mesim: tokeni i rikuperimit vjen ne URL-fragment (#access_token=...) dhe
+    mund te perdoret direkt si Bearer - nuk nevojitet SDK-ja e JS.
+    """
+    import json
+    import urllib.error
+    import urllib.request
+
+    from flask import current_app
+
+    url = (current_app.config.get("SUPABASE_URL") or "").rstrip("/")
+    anon = current_app.config.get("SUPABASE_ANON_KEY") or ""
+    if not url or not anon or not token:
+        return False
+    if len(password or "") < MIN_PASSWORD_LENGTH:
+        return False
+    data = json.dumps({"password": password}).encode()
+    req = urllib.request.Request(
+        f"{url}/auth/v1/user",
+        method="PATCH",
+        data=data,
+        headers={
+            "apikey": anon,
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            return response.status in (200, 204)
+    except urllib.error.HTTPError as exc:  # noqa: BLE001
+        current_app.logger.warning("password_reset: recovery token u refuzua (%s)", exc.code)
+        return False
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("password_reset: recovery deshtoi (%s)", exc)
+        return False
 
 
 def get_by_token(token: str) -> Optional[dict]:

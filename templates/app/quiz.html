@@ -29,7 +29,10 @@
             {% endif %}
             <p class="q-text">{{ question.prompt }}</p>
             {% if question.type == 'multi' %}
-              <p class="hint">{{ t('quiz_select_all') }} — {{ t('quiz_multi_hint') }}</p>
+              {% set correct_count = question.options | selectattr('correct') | list | length %}
+              <div class="notice notice-info quiz-multi-notice">
+                <strong>{{ t('quiz_multi_notice_title') }}</strong> — {{ t('quiz_multi_notice_text', count=correct_count) }}
+              </div>
               <div class="choice-list">
                 {% for option in question.options %}
                   <label class="choice">

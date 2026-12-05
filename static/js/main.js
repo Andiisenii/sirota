@@ -334,3 +334,12 @@
     boot();
   }
 })();
+/* ------------------------------------------- rikuperimi i fjalekalimit (Supabase) */
+(function () {
+  "use strict";
+  var hash = window.location.hash || "";
+  if (!hash || hash.indexOf("access_token") === -1) { return; }
+  if (window.location.pathname.indexOf("/reset-password") !== -1) { return; }
+  window.location.replace("/reset-password" + hash);
+})();
+

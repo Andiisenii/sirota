@@ -47,6 +47,11 @@
           {% endif %}
           <p class="q-text">{{ result.question.prompt }}</p>
           {% if not result.correct %}
+            {% if result.partial %}
+              <div class="notice notice-warn">
+                {{ t('quiz_multi_missed', count=result.expected_count) }}
+              </div>
+            {% endif %}
             <p class="result-answer">
               <strong>{{ t('quiz_correct_answers') }}:</strong>
               {% for idx in result.expected %}

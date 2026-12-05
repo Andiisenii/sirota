@@ -107,39 +107,56 @@ def forgot_password_post():
 
 @bp.get("/reset-password")
 def reset_password():
-    token = (request.args.get("token") or "").strip()
+    raw = (request.args.get("token") or "").strip()
     from services import password_reset
 
-    row = password_reset.get_by_token(token) if token else None
+    row = password_reset.get_by_token(raw) if raw else None
+    # Pa 'token' ne query -> mund te jete link Supabase (tokeni vjen ne
+    # fragmentin #) -> forma mbetet e dukshme dhe JS e ploteson.
     return render_template(
         "reset_password.html",
-        token=token,
-        invalid=not row,
+        token=raw,
+        invalid=bool(raw) and not row,
         email=(row or {}).get("email") or "",
     )
 
 
 @bp.post("/reset-password")
 def reset_password_post():
-    token = (request.form.get("token") or "").strip()
+    raw = (request.form.get("token") or "").strip()
+    recovery = (request.form.get("supabase_token") or "").strip()
     password = request.form.get("password") or ""
     repeat = request.form.get("password_repeat") or ""
     from services import password_reset
 
-    row = password_reset.get_by_token(token)
+    if recovery:
+        # Link nga email-i i Supabase-it: tokeni i rikuperimit si Bearer.
+        if password != repeat:
+            flash(i18n.t("reset_password_mismatch"), "error")
+            return redirect(url_for("auth.reset_password"))
+        if len(password) < 8:
+            flash(i18n.t("field_password_hint"), "error")
+            return redirect(url_for("auth.reset_password"))
+        if not password_reset.set_password_with_recovery_token(recovery, password):
+            flash(i18n.t("reset_failed"), "error")
+            return redirect(url_for("auth.forgot_password"))
+        flash(i18n.t("reset_done"), "ok")
+        return redirect(url_for("auth.login"))
+
+    row = password_reset.get_by_token(raw)
     if not row:
         flash(i18n.t("reset_link_invalid"), "error")
         return redirect(url_for("auth.forgot_password"))
     if password != repeat:
         flash(i18n.t("reset_password_mismatch"), "error")
-        return redirect(url_for("auth.reset_password", token=token))
+        return redirect(url_for("auth.reset_password", token=raw))
     if len(password) < 8:
         flash(i18n.t("field_password_hint"), "error")
-        return redirect(url_for("auth.reset_password", token=token))
+        return redirect(url_for("auth.reset_password", token=raw))
     if not password_reset.set_password(row.get("user_id"), password):
         flash(i18n.t("reset_failed"), "error")
-        return redirect(url_for("auth.reset_password", token=token))
-    password_reset.complete(token, row.get("user_id"))
+        return redirect(url_for("auth.reset_password", token=raw))
+    password_reset.complete(raw, row.get("user_id"))
     flash(i18n.t("reset_done"), "ok")
     return redirect(url_for("auth.login"))
 

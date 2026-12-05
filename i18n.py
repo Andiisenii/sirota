@@ -626,6 +626,12 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "admin_reset_error_update_failed": ("Nuk u ruajt kërkesa.", "The request was not saved.", "Бараката не у зачува."),
     "quiz_points_line": ("Pikët: {earned} nga {total}", "Points: {earned} of {total}", "Поени: {earned} од {total}"),
 
+    "quiz_multi_notice_title": ("Kujdes: më shumë se një përgjigje e saktë", "Careful: more than one correct answer", "Внимание: повеёе од еден точен одговор"),
+    "quiz_multi_notice_text": ("Kjo pyetje ka {count} përgjigje të sakta. Shënoni TË GJITHA — njëra e munguar e bën pyetjen të paplotë.", "This question has {count} correct answers. Tick ALL of them — one missing makes the question incomplete.", "Ова прашање има {count} точни одговори. Означете ги СИТЕ — еден недостак го пагужик."),
+    "quiz_multi_missed": ("Kjo pyetje kishte {count} përgjigje të sakta — shënoni të gjitha për të qenit përgjigje e plotë.", "This question had {count} correct answers — tick them all for a complete answer.", "Ово прашање ките {count} точни одговори — означете ги СИТЕ за премхте пагуе."),
+    "admin_resets_supabase_note": ("Email-i i rivendosjes dërgohet nga SUPABASE (jo nga email-i juaj). Supabase dërgon vetëm te anëtarët e projektit dhe me limite të rrepta — nëse email-i nuk arrin, konfiguroni SMTP-në te Supabase (Authentication → SMTP).", "The reset email is sent by SUPABASE (not from your email). Supabase sends only to project members and with strict rate limits — if the email does not arrive, configure SMTP in Supabase (Authentication → SMTP).", "Емайли за ривендосце дëрготе апо SUPABASE (не апо е-поштан тене). Супабасе дërgon ветём te анётарё е проекти со строги лимите — ако емаили наррин, нетро SMTP те Supabase (Authentication → SMTP)."),
+    "admin_reset_email_sent": ("Email-i u dërgua nga Supabase. Nëse nuk arrin te klienti, dërgoji manualisht këtë link: {link}", "The email was sent by Supabase. If it does not reach the customer, send this link manually: {link}", "Емајлот е испратен од Supabase. Ако не го достигне клиентот, испратете го рачно овој линк: {link}"),
+
     # ---------------------------------------------------------------- siguria
     "csrf_error": (
         "Sesioni nuk u njoh — mund të ketë skaduar. Provo përsëri.",

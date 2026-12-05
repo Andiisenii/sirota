@@ -418,7 +418,6 @@ def password_resets():
         "admin/password_resets.html",
         rows=rows,
         status=status,
-        smtp_ok=_smtp_ready(),
         stats=admin_ops.stats(),
         platform=admin_ops.platform_stats(),
         **_shell(),
@@ -437,7 +436,10 @@ def password_reset_send(request_id: str):
     ok, result = reset_service.send_link(
         request_id, user.get("id", ""), current_public_url()
     )
-    if ok:
+    if ok and result.startswith("supabase|"):
+        link = result.split("|", 1)[1]
+        flash(i18n.t("admin_reset_email_sent", link=link), "ok")
+    elif ok:
         flash(i18n.t("admin_reset_link_ready", link=result), "ok")
     else:
         flash(i18n.t(f"admin_reset_error_{result}"), "error")
@@ -452,15 +454,6 @@ def password_reset_cancel(request_id: str):
     reset_service.cancel(request_id)
     flash(i18n.t("admin_reset_cancelled"), "ok")
     return redirect(url_for("admin.password_resets"))
-
-
-def _smtp_ready() -> bool:
-    from services import mailer
-
-    try:
-        return mailer.is_configured()
-    except Exception:
-        return False
 
 
 @bp.get("/admin/certificates")
