@@ -29,7 +29,7 @@
             {% endif %}
             <p class="q-text">{{ question.prompt }}</p>
             {% if question.type == 'multi' %}
-              <p class="hint">{{ t('quiz_select_all') }}</p>
+              <p class="hint">{{ t('quiz_select_all') }} — {{ t('quiz_multi_hint') }}</p>
               <div class="choice-list">
                 {% for option in question.options %}
                   <label class="choice">

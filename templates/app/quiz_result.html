@@ -44,6 +44,30 @@
                 {{ result.question.options[idx | int].label }}{% if not loop.last %}, {% endif %}
               {% endfor %}
             </p>
+            <ul class="check-list result-options mt-2">
+              {% for option in result.question.options %}
+                {% set was_chosen = (loop.index0 | string) in result.chosen %}
+                <li>
+                  {% if option.get('correct') and was_chosen %}
+                    <span class="badge is-ok">&#10003;</span>
+                    {{ option.get('label') }}
+                    <span class="small muted">— {{ t('quiz_option_right_chosen') }}</span>
+                  {% elif option.get('correct') %}
+                    <span class="badge is-ok">&#10003;</span>
+                    {{ option.get('label') }}
+                    <span class="small muted">— {{ t('quiz_option_right_missed') }}</span>
+                  {% elif was_chosen %}
+                    <span class="badge is-danger">&#10007;</span>
+                    {{ option.get('label') }}
+                    <span class="small muted">— {{ t('quiz_option_wrong_chosen') }}</span>
+                  {% else %}
+                    <span class="badge is-muted">—</span>
+                    {{ option.get('label') }}
+                    <span class="small muted">— {{ t('quiz_option_not_chosen') }}</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
             {% if result.chosen %}
               <p class="result-answer">
                 <strong>{{ t('quiz_your_answers') }}:</strong>

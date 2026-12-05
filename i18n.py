@@ -177,6 +177,11 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "quiz_select_all": ("Zgjidhni të gjitha opsionet që vlejnë", "Select all the options that apply", "Изберете ги сите точни одговори"),
     "quiz_scenario": ("Skenar", "Scenario", "Сценарио"),
     "quiz_true_false": ("E vërtetë / e gabuar", "True / False", "Точно / Неточно"),
+    "quiz_option_right_chosen": ("E saktë — e zgjedhur", "Correct — you selected it", "Точно — го избравте"),
+    "quiz_option_right_missed": ("E saktë — nuk e zgjodhe", "Correct — you did not select it", "Точно — не го избравте"),
+    "quiz_option_wrong_chosen": ("E gabuar — e zgjodhe", "Wrong — you selected it", "Неточно — го избравте"),
+    "quiz_option_not_chosen": ("Nuk u zgjodh", "Not selected", "Не е избрано"),
+    "quiz_multi_hint": ("Kjo është pyetje me më shumë përgjigje — shënoji TË GJITHA përgjigjet e sakta.", "This question has several correct answers — tick ALL of them.", "Ова прашање има повеќе точни одговори — означете ги СИТЕ."),
     "quiz_correct_answers": ("Përgjigjet e sakta", "Correct answers", "Точни одговори"),
     "verify_course": ("Kursi", "Course", "Курс"),
     "verify_holder": ("Mbajtësi", "Holder", "Носител"),
@@ -593,7 +598,15 @@ _PARAM_RE = re.compile(r"\{(\w+)\}")
 
 
 def detect_language() -> str:
-    """Gjuha nga cookie -> Accept-Language -> default."""
+    """Gjuha: ?lang=xx -> cookie -> Accept-Language -> default.
+
+    Mësim: parametri ?lang= vjen PARA cookie-së → një link i ndarë (p.sh. nga
+    një motor kërkimi) e ruan gjuhën edhe pa cookie. Linket e brendshme e marrin
+    gjuhën aktuale (app.py e shton te url_for).
+    """
+    query = (request.args.get("lang") or "").strip().lower()[:2]
+    if query in _BY_LANG:
+        return query
     cookie = request.cookies.get("sirota_lang")
     if cookie in _BY_LANG:
         return cookie

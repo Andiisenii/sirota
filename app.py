@@ -25,6 +25,7 @@ def create_app(config: type | None = None) -> Flask:
     _register_hooks(app)
     _register_errors(app)
     _register_filters(app)
+    _register_lang_links(app)
 
     @app.get("/health")
     def health():
@@ -58,6 +59,27 @@ def _register_hooks(app: Flask) -> None:
     def _before():
         g.lang = i18n.detect_language()
 
+    @app.after_request
+    def _lang_cookie(response):
+        """Nëse linku ka ?lang=xx, ruaj gjuhën në cookie (që të vazhdojë)."""
+        code = (request.args.get("lang") or "").strip().lower()[:2]
+        if code not in i18n._BY_LANG:
+            return response
+        already = any(
+            "sirota_lang=" in value for value in response.headers.getlist("Set-Cookie")
+        )
+        if already:
+            return response  # /lang/<code> e ka vendosur vetë
+        response.set_cookie(
+            "sirota_lang",
+            code,
+            max_age=31536000,
+            samesite="Lax",
+            secure=request.is_secure,
+            httponly=True,
+        )
+        return response
+
     @app.context_processor
     def _context():
         from services import content
@@ -89,6 +111,26 @@ def _register_hooks(app: Flask) -> None:
             "version": __version__,
             "year": __import__("datetime").datetime.now().year,
         }
+
+
+def _register_lang_links(app: Flask) -> None:
+    """Linket e brendshme e mbajnë gjuhën aktuale (?lang=xx).
+
+    Pa këtë: faqja në anglisht + link në shqip (ose anasjelltas) → pasi preket
+    cookieja, faqja kthehet në gjuhën e parë.
+    """
+    origin = app.jinja_env.globals.get("url_for")
+
+    def _url_for(endpoint, **values):
+        try:
+            if endpoint != "static" and not str(endpoint).startswith("public.set_language"):
+                if "lang" not in values:
+                    values["lang"] = i18n.current_lang()
+        except Exception:  # noqa: BLE001
+            pass
+        return origin(endpoint, **values)
+
+    app.jinja_env.globals["url_for"] = _url_for
 
 
 # ------------------------------------------------------------------ gabime

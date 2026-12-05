@@ -6,7 +6,33 @@ from typing import Any, Optional
 from flask import current_app
 
 import i18n
+from services import quiz_extra
 from services.supabase_client import as_list, get_service_client, is_configured
+
+
+def _merge_extras(lesson: dict, lang: str) -> dict:
+    """Shton pyetjet shtesë (në fund) te kuizi i leksionit.
+
+    Mësim: indeksat e pyetjeve të mëparshme nuk ndryshohen (shtohen në fund),
+    prandaj përpjekjet e vjetra të kuizit mbeten të vlefshme.
+    Mësim 2: nuk mutohet dict-i burimor (DEMO_LESSONS) — përndryshe pyetjet
+    shtesë do të shtoheshin dy herë (8 në vend të 5).
+    """
+    slug = lesson.get("slug")
+    if not slug:
+        return lesson
+    extras = quiz_extra.localized_extras(slug, lang)
+    if not extras:
+        return lesson
+    quiz = list(lesson.get("quiz") or [])
+    known = {item.get("prompt") for item in quiz if isinstance(item.get("prompt"), str)}
+    for item in extras:
+        if item.get("prompt") and item.get("prompt") in known:
+            continue
+        quiz.append(item)
+    out = dict(lesson)
+    out["quiz"] = quiz
+    return out
 
 
 def _demo_lessons() -> list[dict]:
@@ -29,8 +55,9 @@ def get_course_lessons(course_slug: str, lang: str = "sq") -> list[dict]:
     if is_configured():
         rows = _db_lessons(course_slug, lang)
         if rows is not None:
-            return rows
-    return _demo_course_lessons(course_slug, lang)
+            return [_merge_extras(item, lang) for item in rows]
+    items = _demo_course_lessons(course_slug, lang)
+    return [_merge_extras(_localize_lesson(item, lang), lang) for item in items]
 
 
 def _demo_course_lessons(course_slug: str, lang: str) -> list[dict]:
@@ -209,15 +236,15 @@ def get_lesson(slug: str, lang: str = "sq") -> Optional[dict]:
     if is_configured():
         item = _db_lesson(slug, lang)
         if item:
-            return item
+            return _merge_extras(item, lang)
     for item in _demo_lessons():
         if item.get("slug") == slug:
-            return _localize_lesson(item, lang)
+            return _merge_extras(_localize_lesson(item, lang), lang)
     if is_configured():
         rows = _db_lessons("", lang)
         for item in rows or []:
             if item.get("slug") == slug:
-                return _localize_lesson(item, lang)
+                return _merge_extras(_localize_lesson(item, lang), lang)
     return None
 
 
