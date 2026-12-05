@@ -23,18 +23,19 @@
         <p class="placeholder-note">
           {{ t('quiz_summary', correct=correct, partial=partial or 0, total=total) }}
         </p>
+        <p class="placeholder-note">{{ t('quiz_points_line', earned=points_earned, total=points_max) }}</p>
       </div>
     </div>
 
     {% for result in results %}
-      <div class="panel reveal result-item {% if result.correct %}is-right{% elif result.partial %}is-partial{% else %}is-wrong{% endif %}">
+      <div class="panel reveal result-item {% if result.correct %}is-right{% else %}is-wrong{% endif %}">
         <div class="panel-head">
           <h2>{{ t('quiz_question_n', n=loop.index) }}</h2>
-          <span class="pill {% if result.correct %}pill-mint{% elif result.partial %}pill-gold{% else %}pill-gold{% endif %}">
-            {% if result.correct %}
+          <span class="pill {% if result.correct %}pill-mint{% else %}pill-gold{% endif %}">
+            {% if result.correct and result.full %}
               {{ t('quiz_right') }}
-            {% elif result.partial %}
-              {{ t('quiz_partial') }} — {{ t('quiz_partial_count', hits=result.hits, total=result.expected_count) }}
+            {% elif result.correct %}
+              {{ t('quiz_right') }} — {{ t('quiz_partial_count', hits=result.hits, total=result.expected_count) }}
             {% else %}
               {{ t('quiz_wrong') }}
             {% endif %}

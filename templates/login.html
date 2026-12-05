@@ -30,6 +30,8 @@
     <p class="legal-foot">
       {{ t('auth_no_account') }}
       <a class="link-underline" href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a>
+      &nbsp;·&nbsp;
+      <a class="link-underline" href="{{ url_for('auth.forgot_password') }}">{{ t('auth_forgot_link') }}</a>
     </p>
   </div>
 </section>

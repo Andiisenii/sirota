@@ -406,6 +406,63 @@ def organization_account(org_id: str):
     return redirect(url_for("admin.organizations"))
 
 
+@bp.get("/admin/password-resets")
+@require_platform_admin
+def password_resets():
+    """Kërkesat për rivendosje të fjalëkalimit (nga /forgot-password)."""
+    from services import password_reset as reset_service
+
+    status = (request.args.get("status") or "").strip()
+    rows = reset_service.list_requests(status)
+    return render_template(
+        "admin/password_resets.html",
+        rows=rows,
+        status=status,
+        smtp_ok=_smtp_ready(),
+        stats=admin_ops.stats(),
+        platform=admin_ops.platform_stats(),
+        **_shell(),
+    )
+
+
+@bp.post("/admin/password-resets/<request_id>/send")
+@require_platform_admin
+def password_reset_send(request_id: str):
+    """Gjen linkun dhe e dërgon (me email ose manualisht)."""
+    from services import password_reset as reset_service
+    from services.auth import current_user
+    from services.http_security import current_public_url
+
+    user = current_user() or {}
+    ok, result = reset_service.send_link(
+        request_id, user.get("id", ""), current_public_url()
+    )
+    if ok:
+        flash(i18n.t("admin_reset_link_ready", link=result), "ok")
+    else:
+        flash(i18n.t(f"admin_reset_error_{result}"), "error")
+    return redirect(url_for("admin.password_resets"))
+
+
+@bp.post("/admin/password-resets/<request_id>/cancel")
+@require_platform_admin
+def password_reset_cancel(request_id: str):
+    from services import password_reset as reset_service
+
+    reset_service.cancel(request_id)
+    flash(i18n.t("admin_reset_cancelled"), "ok")
+    return redirect(url_for("admin.password_resets"))
+
+
+def _smtp_ready() -> bool:
+    from services import mailer
+
+    try:
+        return mailer.is_configured()
+    except Exception:
+        return False
+
+
 @bp.get("/admin/certificates")
 @require_platform_admin
 def certificates():

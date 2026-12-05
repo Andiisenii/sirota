@@ -17,8 +17,13 @@
         <span class="pill pill-gold">{{ t('course_level') }}: {{ t('level_' ~ course.level) }}</span>
       </div>
       <div class="actions actions-spaced">
-        <a class="btn" href="{{ url_for('auth.register') }}">{{ t('hero_cta_primary') }}</a>
-        <a class="btn btn-ghost" href="{{ url_for('public.catalog') }}">{{ t('catalog_title') }}</a>
+        {% if user %}
+          <a class="btn" href="{{ url_for('learner.course', slug=course.slug) }}">{{ t('course_start') }}</a>
+          <a class="btn btn-ghost" href="{{ url_for('learner.dashboard') }}">{{ t('app_title') }}</a>
+        {% else %}
+          <a class="btn" href="{{ url_for('auth.register') }}">{{ t('hero_cta_primary') }}</a>
+          <a class="btn btn-ghost" href="{{ url_for('public.catalog') }}">{{ t('catalog_title') }}</a>
+        {% endif %}
       </div>
     </div>
 

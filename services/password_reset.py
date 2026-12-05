@@ -1,0 +1,235 @@
+"""Sirota — rivendosja e fjalëkalimit (forgot password).
+
+Rryma:
+  1. Përdoruesi POSTon email-in te /forgot-password → kërkesë te tabela
+     `password_resets` (status='pending').
+  2. Admini e sheh te /admin/password-resets (me shenjë nëse email-i është
+     i regjistruar) → dërgon linkun (me email ose manualisht).
+  3. Përdoruesi hap /reset-password?token=... → vendos fjalëkalimin e ri →
+   serveri e ndryshon me Admin API (service key).
+
+Mësim: fjalëkalimi ndryshohet ME admin API (jo me reset_password_for_email),
+ndaj SMTP-i ynë (nëse konfigurohet) e dërgon linkun nga email-i ynë dhe
+përdoruesi nuk ka nevojë të klikojë një email të Supabase-it.
+"""
+from __future__ import annotations
+
+import secrets
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+
+from flask import current_app
+
+from services.supabase_client import get_service_client
+
+TOKEN_TTL_HOURS = 48
+MIN_PASSWORD_LENGTH = 8
+
+
+def _client():
+    return get_service_client()
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def find_user_by_email(email: str) -> Optional[dict]:
+    """Profili i përdoruesit me këtë email (jo 'jo i regjistruar')."""
+    client = _client()
+    email = (email or "").strip().lower()
+    if not client or not email:
+        return None
+    try:
+        response = (
+            client.table("profiles")
+            .select("id, email, full_name, role, organization_id, is_suspended")
+            .eq("email", email)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return None
+    return rows[0] if rows else None
+
+
+def request_reset(email: str, note: str = "") -> tuple[bool, Optional[dict]]:
+    """Krijon kërkesën. Kthen (u_regjistrua, rreshti)."""
+    client = _client()
+    if not client:
+        return False, None
+    email = (email or "").strip().lower()
+    if not email or "@" not in email:
+        return False, None
+    user = find_user_by_email(email)
+    row = {
+        "email": email,
+        "user_id": (user or {}).get("id"),
+        "status": "pending",
+        "note": note or None,
+    }
+    try:
+        response = client.table("password_resets").insert(row).execute()
+        rows = getattr(response, "data", None) or []
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("password_reset: request failed (%s)", exc)
+        return False, None
+    created = rows[0] if rows else {"email": email}
+    created["registered"] = bool(user)
+    created["user"] = user
+    return True, created
+
+
+def list_requests(status: str = "", limit: int = 100) -> list[dict]:
+    """Të gjitha kërkesat (për panelin admin) + nëse email-i është i regjistruar."""
+    client = _client()
+    if not client:
+        return []
+    try:
+        query = client.table("password_resets").select(
+            "id, email, user_id, status, requested_at, sent_at, completed_at, expires_at, note"
+        )
+        if status:
+            query = query.eq("status", status)
+        response = query.order("requested_at", desc=True).limit(limit).execute()
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return []
+    for row in rows:
+        user = find_user_by_email(row.get("email") or "")
+        row["registered"] = bool(user)
+        row["user"] = user or {}
+    return rows
+
+
+def get_request(request_id: str) -> Optional[dict]:
+    client = _client()
+    if not client or not request_id:
+        return None
+    try:
+        response = (
+            client.table("password_resets")
+            .select("id, email, user_id, status, requested_at, sent_at, expires_at, note")
+            .eq("id", request_id)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return None
+    return rows[0] if rows else None
+
+
+def send_link(request_id: str, admin_id: str = "", base_url: str = "") -> tuple[bool, str]:
+    """Gjen tokenin, e dërgon email-in (nëse SMTP është konfiguruar) dhe kthen linkun.
+
+    Kthen (ok, linku ose mesazhi i gabimit).
+    """
+    client = _client()
+    if not client:
+        return False, "db_missing"
+    row = get_request(request_id)
+    if not row:
+        return False, "not_found"
+    email = (row.get("email") or "").strip().lower()
+    user = find_user_by_email(email)
+    if not user:
+        return False, "not_registered"
+
+    token = secrets.token_urlsafe(32)
+    expires = _now() + timedelta(hours=TOKEN_TTL_HOURS)
+    try:
+        client.table("password_resets").update(
+            {
+                "token": token,
+                "status": "sent",
+                "sent_at": _now().isoformat(),
+                "expires_at": expires.isoformat(),
+                "sent_by": admin_id or None,
+            }
+        ).eq("id", request_id).execute()
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("password_reset: update failed (%s)", exc)
+        return False, "update_failed"
+
+    link = f"{base_url.rstrip('/')}/reset-password?token={token}"
+    from services import mailer
+
+    sent = mailer.send_password_reset(email, link, user.get("full_name") or "")
+    if not sent:
+        # Pa SMTP: admini e kopjon dhe e dërgon manualisht.
+        return True, link
+    return True, link
+
+
+def get_by_token(token: str) -> Optional[dict]:
+    client = _client()
+    if not client or not token:
+        return None
+    try:
+        response = (
+            client.table("password_resets")
+            .select("id, email, user_id, status, expires_at")
+            .eq("token", token)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return None
+    if not rows:
+        return None
+    row = rows[0]
+    if row.get("status") not in ("sent",):
+        return None
+    expires = row.get("expires_at")
+    if expires:
+        try:
+            deadline = datetime.fromisoformat(str(expires).replace("Z", "+00:00"))
+            if deadline.tzinfo is None:
+                deadline = deadline.replace(tzinfo=timezone.utc)
+            if deadline < _now():
+                return None
+        except ValueError:
+            pass
+    return row
+
+
+def set_password(user_id: str, password: str) -> bool:
+    """Ndryshon fjalëkalimin me Supabase Admin API (asgjë tjetër nuk preket)."""
+    client = _client()
+    if not client or not user_id:
+        return False
+    if len(password or "") < MIN_PASSWORD_LENGTH:
+        return False
+    try:
+        client.auth.admin.update_user_by_id(user_id, {"password": password})
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("password_reset: update_user failed (%s)", exc)
+        return False
+    return True
+
+
+def complete(token: str, user_id: str) -> bool:
+    client = _client()
+    if not client:
+        return False
+    try:
+        client.table("password_resets").update(
+            {"status": "done", "completed_at": _now().isoformat(), "token": None}
+        ).eq("token", token).execute()
+    except Exception:
+        return False
+    return True
+
+
+def cancel(request_id: str) -> bool:
+    client = _client()
+    if not client:
+        return False
+    try:
+        client.table("password_resets").update({"status": "cancelled"}).eq("id", request_id).execute()
+    except Exception:
+        return False
+    return True

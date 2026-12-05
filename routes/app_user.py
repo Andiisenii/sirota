@@ -171,14 +171,17 @@ def quiz_submit(slug: str):
         max_points += points
         if expected_set and not false_positives and hits == len(expected_set):
             is_right = True
+            full = True
             fraction = 1.0
         elif expected_set and not false_positives and hits > 0:
-            # Pjesërisht saktë: zgjodhi vetëm një pjesë të përgjigjeve të sakta.
-            is_right = False
+            # E di pjesërisht pyetjen → pranohet si "Saktë" me pikë parciale.
+            is_right = True
+            full = False
             fraction = hits / len(expected_set)
             partial += 1
         else:
             is_right = False
+            full = False
             fraction = 0.0
         if is_right:
             correct += 1
@@ -190,7 +193,8 @@ def quiz_submit(slug: str):
                 "chosen": chosen,
                 "expected": expected,
                 "correct": is_right,
-                "partial": fraction > 0 and not is_right,
+                "full": full,
+                "partial": fraction > 0 and not full,
                 "hits": hits,
                 "expected_count": len(expected_set),
                 "false_positives": false_positives,
@@ -208,6 +212,8 @@ def quiz_submit(slug: str):
         total=len(questions),
         correct=correct,
         partial=partial,
+        points_earned=int(round(earned_points)),
+        points_max=int(round(max_points)),
         demo=progress.demo_mode(),
     )
 

@@ -28,7 +28,8 @@ def _safe_next(candidate: str | None) -> str:
 @bp.get("/login")
 def login():
     if auth.current_user():
-        return redirect(url_for("public.index"))
+        # Të hynë tashmë → drejtohu te paneli i tij (jo në homepage).
+        return redirect(url_for(auth.dashboard_route(auth.current_role())))
     return render_template("login.html", next=request.args.get("next", ""))
 
 
@@ -51,7 +52,8 @@ def login_post():
 @bp.get("/register")
 def register():
     if auth.current_user():
-        return redirect(url_for("public.index"))
+        # I regjistruar tashmë → mos e kthe në homepage, shko te paneli.
+        return redirect(url_for(auth.dashboard_route(auth.current_role())))
     return render_template("register.html")
 
 
@@ -79,6 +81,67 @@ def register_post():
             org_service.join_with_code(join_code, user["id"])
     flash(i18n.t("auth_registered"), "ok")
     return redirect(url_for("learner.dashboard"))
+
+
+@bp.get("/forgot-password")
+def forgot_password():
+    if auth.current_user():
+        return redirect(url_for(auth.dashboard_route(auth.current_role())))
+    return render_template("forgot_password.html", email="")
+
+
+@bp.post("/forgot-password")
+def forgot_password_post():
+    """Kërkesë për rivendosje fjalëkalimi — shfaqet te admini."""
+    email = (request.form.get("email") or "").strip().lower()
+    if not email or "@" not in email:
+        flash(i18n.t("forgot_email_invalid"), "error")
+        return redirect(url_for("auth.forgot_password"))
+    from services import password_reset
+
+    password_reset.request_reset(email)
+    # Mesazh i njëjtë gjithmonë (nuk zbulosh nëse email-i ekziston).
+    flash(i18n.t("forgot_request_sent"), "ok")
+    return redirect(url_for("auth.login"))
+
+
+@bp.get("/reset-password")
+def reset_password():
+    token = (request.args.get("token") or "").strip()
+    from services import password_reset
+
+    row = password_reset.get_by_token(token) if token else None
+    return render_template(
+        "reset_password.html",
+        token=token,
+        invalid=not row,
+        email=(row or {}).get("email") or "",
+    )
+
+
+@bp.post("/reset-password")
+def reset_password_post():
+    token = (request.form.get("token") or "").strip()
+    password = request.form.get("password") or ""
+    repeat = request.form.get("password_repeat") or ""
+    from services import password_reset
+
+    row = password_reset.get_by_token(token)
+    if not row:
+        flash(i18n.t("reset_link_invalid"), "error")
+        return redirect(url_for("auth.forgot_password"))
+    if password != repeat:
+        flash(i18n.t("reset_password_mismatch"), "error")
+        return redirect(url_for("auth.reset_password", token=token))
+    if len(password) < 8:
+        flash(i18n.t("field_password_hint"), "error")
+        return redirect(url_for("auth.reset_password", token=token))
+    if not password_reset.set_password(row.get("user_id"), password):
+        flash(i18n.t("reset_failed"), "error")
+        return redirect(url_for("auth.reset_password", token=token))
+    password_reset.complete(token, row.get("user_id"))
+    flash(i18n.t("reset_done"), "ok")
+    return redirect(url_for("auth.login"))
 
 
 @bp.post("/logout")

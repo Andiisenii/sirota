@@ -580,6 +580,52 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "admin_org_account_create": ("Krijo llogarinë", "Create the account", "Создај сметка"),
     "admin_org_account_created": ("Llogaria u krijua — email: {email} · fjalëkalimi: {password}.", "Account created — email: {email} · password: {password}.", "Сметката е создадена — е-пошта: {email} · лозинка: {password}."),
 
+    # ---------------------------------------------------------------- harruat fjalekalimin
+    "auth_forgot_link": ("Harruat fjalëkalimin?", "Forgot your password?", "Ја заборавите лозинката?"),
+    "forgot_title": ("Harruat fjalëkalimin", "Forgot your password", "Заборавете лозинката"),
+    "forgot_lead": ("Shkruani email-in tuaj dhe administratori do t’ju dërgojë një link për të vendosur fjalëkalimin e ri.", "Enter your email and the administrator will send you a link to set a new password.", "Внесете го вашето е-поштата и администраторот ви ѓе послати линк за нова лозинка."),
+    "forgot_hint": ("Do t’ju ndihmojmë të kthehesh në llogarinë tuaj — asgjë nuk humbet (progresi, certifikatat, roli).", "We will help you get back into your account — nothing is lost (progress, certificates, role).", "Нѐе ви помогиме да се вратисте на самота сметката — ништо не губит ништо (навоета, сертификата, улога)."),
+    "forgot_send": ("Dërgo kërkesën", "Send the request", "Испрати баране"),
+    "forgot_foot": ("Nëse fjalëkalimi juaj nuk ndryshohet — asgjë nuk preket.", "Your password does not change — nothing is touched.", "Лозинката не се меня — ништо не се донте."),
+    "forgot_email_invalid": ("Shkruani një email të vlefshëm.", "Please enter a valid email.", "Внесете валиден е-пошта."),
+    "forgot_request_sent": ("Kërkesa u regjistrua. Administratori do t’ju dërgojë linkun me email.", "The request is registered. The administrator will send you the link by email.", "Бараката е зарегистрирана. Администраторот ёе ви ѓе поште линкот по е-пошта."),
+
+    # ---------------------------------------------------------------- vendos fjalekalimin e ri
+    "reset_title": ("Fjalëkalim i ri", "New password", "Нова лозинка"),
+    "reset_lead": ("Vendosni fjalëkalimin e ri për llogarinë tuaj.", "Set a new password for your account.", "Поставете нова лозинка за сметката."),
+    "reset_for_email": ("Llogaria: {email}", "Account: {email}", "Сметка: {email}"),
+    "reset_new_password": ("Fjalëkalimi i ri", "New password", "Нова лозинка"),
+    "reset_repeat_password": ("Përsëriteni fjalëkalimin", "Repeat the password", "Повторете лозинката"),
+    "reset_save": ("Ruaj fjalëkalimin", "Save the password", "Зачвай лозинката"),
+    "reset_link_invalid": ("Linku është i vjetër ose i pavlefshëm. Kërkoni një link të ri.", "The link is expired or invalid. Please request a new one.", "Линкот е истекнат или невалиден. Прасите нов линк."),
+    "reset_password_mismatch": ("Fjalëkalimet nuk përputhen.", "The passwords do not match.", "Лозинките не се совпадат."),
+    "reset_failed": ("Nuk u arrit të ndryshohet fjalëkalimi. Kontaktoni administratorin.", "The password could not be changed. Contact the administrator.", "Лозинката не може да се пазримеши. Контактонте администраторон."),
+    "reset_done": ("Fjalëkalimi u ndryshua. Tani mund t’hyni me email-in tuaj.", "The password was changed. You can now log in with your email.", "Лозинката е повета. Сега можете да се наевесте со е-поштата."),
+    "reset_keep_note": ("Asgjë nuk humbet — progresi, certifikatat dhe roli mbeten.", "Nothing is lost — progress, certificates and role stay.", "Ништо не губит — нивоета, сертификати и улога мбен ме врате."),
+
+    # ---------------------------------------------------------------- rivendosjet (admin)
+    "admin_resets_title": ("Rivendosjet e fjalëkalimit", "Password resets", "Риведонсовенња лозинки"),
+    "admin_resets_lead": ("Kërkesat nga faqja “Harruat fjalëkalimin” — dërgoni linkun kur doni.", "Requests from the “Forgot password” page — send the link when you want.", "Баракати од страницата «Заборавите лозинката» — испралтине враку."),
+    "admin_resets_no_smtp": ("SMTP nuk është konfiguruar — linku do t’shfaqet këtu që ta kopjoni dhe ta dërgoni manualisht.", "SMTP is not configured — the link will be shown so you can copy and send it manually.", "СМТП не е конфигуриран — враката ёе се покаате за копиране и да ѓе дђргоните руне."),
+    "admin_resets_all": ("Të gjitha", "All", "Сите"),
+    "admin_resets_empty": ("Nuk ka ende kërkesa.", "No requests yet.", "Нема уште бараки."),
+    "admin_reset_status_pending": ("Në pritje", "Pending", "На чекање"),
+    "admin_reset_status_sent": ("Dërgur", "Sent", "Изсласно"),
+    "admin_reset_status_done": ("Përfunduar", "Completed", "Завршено"),
+    "admin_reset_status_cancelled": ("Anulluar", "Cancelled", "Отказано"),
+    "admin_reset_registered": ("I regjistruar", "Registered", "Регистриран"),
+    "admin_reset_not_registered": ("Nuk është i regjistruar", "Not registered", "Не е регистриран"),
+    "admin_reset_send_link": ("Dërgo linkun", "Send the link", "Испрати линк"),
+    "admin_reset_cancel": ("Anullo", "Cancel", "Откази"),
+    "admin_reset_sent_at": ("Dërgur më", "Sent at", "Излено во"),
+    "admin_reset_link_ready": ("Linku gati — kopjo dhe dërgoje email-in: {link}", "Link ready — copy it and send the email: {link}", "Линкот е готов — копираіте и послтите е-поштан: {link}"),
+    "admin_reset_cancelled": ("Kërkesa u anullua.", "The request was cancelled.", "Бараката е ануллова."),
+    "admin_reset_error_not_found": ("Kërkesa nuk u gjet.", "Request not found.", "Бараката не гет е не гет."),
+    "admin_reset_error_not_registered": ("Ky email nuk është i regjistruar.", "That email is not registered.", "Тођ е-пошта не е регистриран."),
+    "admin_reset_error_db_missing": ("Baza e të dhënave nuk është e konfiguruar.", "The database is not configured.", "Базата на податоци не е конфигурирана."),
+    "admin_reset_error_update_failed": ("Nuk u ruajt kërkesa.", "The request was not saved.", "Бараката не у зачува."),
+    "quiz_points_line": ("Pikët: {earned} nga {total}", "Points: {earned} of {total}", "Поени: {earned} од {total}"),
+
     # ---------------------------------------------------------------- siguria
     "csrf_error": (
         "Sesioni nuk u njoh — mund të ketë skaduar. Provo përsëri.",

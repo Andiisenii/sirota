@@ -78,6 +78,13 @@ def install(app) -> None:
         return response
 
 
+def current_public_url() -> str:
+    """URL-ja publike e appit (https në prod) — për linkun e rivendosjes."""
+    from flask import current_app
+
+    return public_base_url(current_app.config.get("PUBLIC_BASE_URL", ""))
+
+
 def public_base_url(configured: str = "") -> str:
     """URL-ja publike e appit — gjithmonë https në prod.
 
