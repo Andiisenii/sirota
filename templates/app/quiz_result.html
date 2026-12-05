@@ -20,16 +20,24 @@
         </div>
         <div class="result-score">{{ score }}%</div>
         <p class="result-note">{{ t('quiz_passed') if passed else t('quiz_failed') }}</p>
-        <p class="placeholder-note">{{ t('quiz_correct_count', n=correct, total=total) }}</p>
+        <p class="placeholder-note">
+          {{ t('quiz_summary', correct=correct, partial=partial or 0, total=total) }}
+        </p>
       </div>
     </div>
 
     {% for result in results %}
-      <div class="panel reveal result-item {% if result.correct %}is-right{% else %}is-wrong{% endif %}">
+      <div class="panel reveal result-item {% if result.correct %}is-right{% elif result.partial %}is-partial{% else %}is-wrong{% endif %}">
         <div class="panel-head">
           <h2>{{ t('quiz_question_n', n=loop.index) }}</h2>
-          <span class="pill {% if result.correct %}pill-mint{% else %}pill-gold{% endif %}">
-            {{ t('quiz_right') if result.correct else t('quiz_wrong') }}
+          <span class="pill {% if result.correct %}pill-mint{% elif result.partial %}pill-gold{% else %}pill-gold{% endif %}">
+            {% if result.correct %}
+              {{ t('quiz_right') }}
+            {% elif result.partial %}
+              {{ t('quiz_partial') }} — {{ t('quiz_partial_count', hits=result.hits, total=result.expected_count) }}
+            {% else %}
+              {{ t('quiz_wrong') }}
+            {% endif %}
           </span>
         </div>
         <div class="panel-body">
@@ -43,8 +51,7 @@
               {% for idx in result.expected %}
                 {{ result.question.options[idx | int].label }}{% if not loop.last %}, {% endif %}
               {% endfor %}
-            </p>
-            <ul class="check-list result-options mt-2">
+            </p>            <ul class="check-list result-options mt-2">
               {% for option in result.question.options %}
                 {% set was_chosen = (loop.index0 | string) in result.chosen %}
                 <li>

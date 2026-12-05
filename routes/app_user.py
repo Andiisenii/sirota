@@ -153,16 +153,36 @@ def quiz_submit(slug: str):
     questions = item.get("quiz") or []
     total = sum(len(q.get("options") or []) for q in questions) or 1
     correct = 0
+    partial = 0
     results = []
     answers = {}
+    earned_points = 0.0
+    max_points = 0.0
     for index, question in enumerate(questions):
         chosen = request.form.getlist("q%d" % index)
         expected = [
             str(i) for i, option in enumerate(question.get("options") or []) if option.get("correct")
         ]
-        is_right = sorted(chosen) == sorted(expected)
+        expected_set = set(expected)
+        chosen_set = set(chosen)
+        hits = len(chosen_set & expected_set)
+        false_positives = len(chosen_set - expected_set)
+        points = float(question.get("points") or 10)
+        max_points += points
+        if expected_set and not false_positives and hits == len(expected_set):
+            is_right = True
+            fraction = 1.0
+        elif expected_set and not false_positives and hits > 0:
+            # Pjesërisht saktë: zgjodhi vetëm një pjesë të përgjigjeve të sakta.
+            is_right = False
+            fraction = hits / len(expected_set)
+            partial += 1
+        else:
+            is_right = False
+            fraction = 0.0
         if is_right:
             correct += 1
+        earned_points += points * fraction
         answers[str(index)] = chosen
         results.append(
             {
@@ -170,9 +190,13 @@ def quiz_submit(slug: str):
                 "chosen": chosen,
                 "expected": expected,
                 "correct": is_right,
+                "partial": fraction > 0 and not is_right,
+                "hits": hits,
+                "expected_count": len(expected_set),
+                "false_positives": false_positives,
             }
         )
-    score = int(round(correct * 100 / len(questions))) if questions else 0
+    score = int(round(earned_points * 100 / max_points)) if max_points else 0
     passed = score >= int(item.get("passing_score", 80) or 80)
     progress.record_quiz_attempt(item.get("id") or slug, slug, score, passed, answers)
     return render_template(
@@ -183,6 +207,7 @@ def quiz_submit(slug: str):
         passed=passed,
         total=len(questions),
         correct=correct,
+        partial=partial,
         demo=progress.demo_mode(),
     )
 

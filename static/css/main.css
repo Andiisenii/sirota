@@ -1129,4 +1129,5 @@ pre, .mono { overflow-x: auto; max-width: 100%; }
 .result-note { font-weight: 500; margin-top: 6px; }
 .result-item.is-wrong { border-left: 3px solid var(--warn); }
 .result-item.is-right { border-left: 3px solid var(--accent); }
+.result-item.is-partial { border-left: 3px solid var(--gold); }
 .result-answer { background: var(--accent-soft); padding: 10px 12px; border-radius: var(--radius-sm); }
