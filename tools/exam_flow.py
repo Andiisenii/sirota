@@ -11,6 +11,7 @@ from __future__ import annotations
 import http.cookiejar
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -97,8 +98,30 @@ def get(base: str, opener, path: str) -> str:
         return r.read().decode("utf-8", "replace")
 
 
+_CSRF: dict = {}
+
+
+def csrf_token(base: str, opener) -> str:
+    """Tokeni CSRF nga <meta name="csrf-token"> (base.html e ka ne çdo faqe).
+
+   缓存 per SESION (per opener), jo per base URL — çdo browser/sesion ka
+    tokenin e vet (psh përdoruesi i provimit dhe admini).
+    """
+    key = id(opener)
+    if key not in _CSRF:
+        try:
+            html = get(base, opener, "/")
+        except Exception:  # noqa: BLE001
+            html = ""
+        match = re.search(r'name="csrf-token" content="([^"]+)"', html)
+        _CSRF[key] = match.group(1) if match else ""
+    return _CSRF[key]
+
+
 def post(base: str, opener, path: str, data: dict) -> str:
-    payload = urllib.parse.urlencode(data, doseq=True).encode()
+    payload_data = dict(data)
+    payload_data.setdefault("_csrf", csrf_token(base, opener))
+    payload = urllib.parse.urlencode(payload_data, doseq=True).encode()
     req = urllib.request.Request(base + path, data=payload,
                                  headers={"User-Agent": "e2e-exam/1.0"})
     try:
@@ -122,7 +145,12 @@ def course_id_by_slug(slug: str) -> str:
 def run_exam_and_approve(base: str, slug: str, email: str, password: str,
                           user_id: str, opener=None, admin_email: str | None = None,
                           verbose: bool = True) -> dict:
-    """Kryen provimin, e aprovojë si admin dhe kthen rezultatin.
+    """Kryen provimin dhe kthen rezultatin.
+
+    Vendim produkti (05.12.2026): certifikata lëshohet VETËM pas provimit —
+    pa miratim të administratorit. Pra pas submit-et kontrollohet që
+    certifikata të jetë krijuar automatikisht; hapi i adminit bëhet vetëm
+    si verifikim shtesë (i idëntik).
 
     Kthen: {"attempt_id", "status", "score", "certificate", "problems"}
     """
@@ -178,7 +206,18 @@ def run_exam_and_approve(base: str, slug: str, email: str, password: str,
     if not state or state[0].get("status") != "passed":
         result["problems"].append(f"provimi nuk u kalua: {state}")
 
-    # 3) admini e aprovojë
+    # 2b) Certifikata lëshohet AUTOMATIKISHT pas provimit (pa miratim admini)
+    auto_certs = management(
+        f"select code, verify_slug, status, score from public.certificates where user_id='{user_id}'"
+    )
+    if auto_certs:
+        result["certificate"] = auto_certs[0]
+        if verbose:
+            print(f"   certifikata (automatike): {auto_certs[0]['code']}")
+    else:
+        result["problems"].append("certifikata nuk u lëshua automatikisht pas provimit")
+
+    # 3) admini e konfirmon (opsional — verifikon që paneli funksionon)
     stamp = int(time.time())
     admin_email = admin_email or f"admin-{stamp}@sirota.test"
     admin_id = create_user(admin_email, password, "Admin Test")

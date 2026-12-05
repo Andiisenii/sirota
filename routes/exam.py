@@ -199,11 +199,17 @@ def result(slug: str, attempt_id: str):
         return guard
     attempt = _attempt_or_404(attempt_id)
     course = _course_or_404(slug)
+    certificate = None
+    if attempt.get("passed") or attempt.get("certificate_id"):
+        from services import progress
+
+        certificate = progress.get_certificate(course["slug"], i18n.current_lang())
     return render_template(
         "app/exam_result.html",
         course=course,
         attempt=attempt,
         violations=attempt.get("violations") or [],
+        certificate=certificate,
         demo=False,
     )
 

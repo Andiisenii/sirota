@@ -3,9 +3,10 @@
 **Platformë LMS për trajnime të sigurisë kibernetike** — shqip, maqedonisht, anglisht.
 Kurse të shkurtra (tekst + kuiz me skenarë realë) dhe certifikatë të verifikueshme me QR.
 
-> Statusi: **javë 1 e MVP-së** (4 dhjetor 2026). Faqja publike, katalogu, zona e
-> mësimit (kurs → leksion → kuiz → progres), paneli i përmbajtjes, certifikatat PDF me QR
-> dhe skema e databazës janë gati. Përpara: lidhja me Supabase dhe paneli i organizatës.
+> Statusi: **5 dhjetor 2026**. Faqja publike, katalogu, zona e mësimit (kurs → leksion →
+> kuiz → progres), provimi i certifikimit, paneli i adminit (përmbajtje, përdorues,
+> certifikatat, provimet, mesazhet, **organizatat**), paneli i organizatës, certifikatat
+> PDF me QR dhe skema e databazës janë gati dhe të verifikuara live.
 
 ---
 
@@ -37,6 +38,11 @@ Sirota/
 │   ├── lessons.py          # leksionet + kuizet (DB ose demo)
 │   ├── progress.py         # progresi (DB ose sesion në modalit demo)
 │   ├── markdown_render.py  # Markdown → HTML i pastër (bleach)
+│   ├── csrf.py             # mbrojtje CSRF (token në sesion, kontroll i formëve)
+│   ├── http_security.py    # ProxyFix + header-at e sigurisë + cookie-t
+│   ├── exam.py             # provimi i certifikimit (koha, shkeljet, vlerësimi)
+│   ├── certificates.py     # certifikatat (kodi, slug-u i verifikimit, PDF)
+│   ├── org_service.py      # paneli i organizatës + bashkimi me kod
 │   ├── supabase_client.py  # klienti Supabase (vetëm nga serveri)
 │   └── demo_content.py     # përmbajtja demo (15 leksione × 3 gjuhë)
 ├── templates/              # base + faqet publike + app/
@@ -51,8 +57,10 @@ Sirota/
 │   ├── 002_rls.sql         # RLS i detyruar në 20 tabela + 52 politika
 │   ├── 003_seed.sql        # organizata + kursi (përkthimet e kursit)
 │   └── 004_content_seed.sql# përmbajtja REALE (15 leksione, 5 module, 35 pyetje)
-├── tests/                  # pytest (75 teste)
+├── tests/                  # pytest (84 teste)
 └── tools/
+    ├── create_admin.py     # krijon llogari platform_admin + shkruan kredencialet
+    ├── e2e_exam.py         # E2E i provimit (mësim → provim → certifikatë)
     ├── visual_check.py     # screenshot-e + overflow + gabime konsolë (Playwright)
     ├── fetch_fonts.py      # shkarkim i fonteve + verifikim i URL-ve
     ├── fix_encoding.py     # kontroll/rregullim mojibake (double-encoding CP1252)
@@ -91,13 +99,30 @@ platform_admin t'i shqyrtojë e t'i publikojë.
 ## Testet dhe kontrollet
 
 ```bash
-python -m pytest tests -q                      # 75 teste
+python -m pytest tests -q                      # 84 teste
 python tools/check_sql.py                      # SQL: sintaksa + kolona + RLS
 python tools/visual_check.py http://127.0.0.1:5099   # screenshot-e + overflow
 ```
 
 `visual_check.py` kontrollon 3 gjuhë × 7 faqe + telefon: overflow horizontal, gabime
 konsolë, kërkesa 404 dhe i merr screenshot-et te `.tmp/shots/`.
+
+## Siguria
+
+| Shtresa | Çfarë bën |
+|---|---|
+| **CSRF** | Tokeni në sesion (`services/csrf.py`); çdo formë POST e kërkon (`_csrf`), JSON mbrojtet nga CORS preflight |
+| **CSP** | `default-src 'self'`, `frame-ancestors 'none'`, pa `unsafe-inline` për scriptet |
+| **Header-at** | nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (mbi HTTPS) |
+| **Cookie-t** | `Secure; HttpOnly; SameSite=Lax` — cookieja e sesionit e detekton skemën dinamikisht |
+| **ProxyFix** | pas Vercel Flask-i e sheh `https` → URL-të e jashtme dhe `request.is_secure` janë të sakta |
+| **Dalja** | POST me CSRF-token (jo `<a href>`), me `/app/` në vend të `/logout` |
+
+Mësim: `SESSION_COOKIE_SECURE` vetëm nga config e prish zhvillimin lokal dhe e lejon
+"Not secure" në browser → e bëjmë dinamike (`DynamicSecureSessionInterface`).
+
+> "Not secure" në Chrome = faqe e shërbyer pa HTTPS (p.sh. `http://<IP-e-LAN>:5000`).
+> Përdor URL-në e deployuar (https://sirota.vercel.app) ose tunel me certifikatë reale.
 
 ## Vendime dizajni (për t'u respektuar)
 
@@ -114,19 +139,21 @@ konsolë, kërkesa 404 dhe i merr screenshot-et te `.tmp/shots/`.
 6. **Të gjitha tekstet ekzistojnë në 3 gjuhë** — testi `test_i18n_has_all_three_languages`
    e verifikon; një çelës i vetëm në një gjuhë e prish testin.
 
-## Gjendja (4 dhjetor 2026)
+## Gjendja (5 dhjetor 2026)
 
 - ✅ Landing, katalog, faqja e kursit, si funksionon, për organizatat, verifikim, login/regjistrim, 404/500
 - ✅ Zona e mësimit: dashboard → kurs → leksion (Markdown) → kuiz → rezultat me shpjegime → progres
-- ✅ Tema light/dark/system, 3 gjuhë, mobile-first, animacione
-- ✅ 20 tabela + 52 politika RLS + seed (RLS aktiv në çdo tabelë, audit log append-only)
-- ✅ Përmbajtja reale: 15 leksione × 5 module × 3 gjuhë, 35 pyetje kuizi
-  (single / multi / scenario / true_false) + seed i gjeneruar nga `tools/gen_content_seed.py`
-- ✅ Paneli i adminit për përmbajtjen (CRUD kurse/leksione/kuize + statusi i përkthimeve)
+- ✅ Provimi i certifikimit: koha mbahet nga serveri, shkeljet (copy/tab) → i pavlefshëm,
+  vlerësimi nga serveri, **certifikata lëshohet automatikisht pas provimit** (pa miratim admini)
+- ✅ 4 kurse të publikuara (51 leksione, 215 kuize, 95 pyetje exami) në sq/en/mk
+- ✅ Paneli i adminit: përmbajtje, përdorues, certifikatat, provimet, mesazhet + **organizatat**
+  (krijim, kode bashkësie, anëtarë me email)
+- ✅ Bashkimi i trajnuesit me organizatën me kod (`/app/join` ose në regjistrim)
+- ✅ Siguria: CSRF, CSP, header-at, cookie-t `Secure; HttpOnly; SameSite=Lax`, ProxyFix
 - ✅ Certifikatat PDF me QR + faqja publike e verifikimit
-- ⬜ Lidhja me Supabase (projekti + çelësat) dhe kalimi i përmbajtjes në DB
-- ⬜ Paneli i organizatës (ekipi, progresi, evidence pack CSV/PDF)
-- ⬜ Përmbajtja e plotë e 3 kurseve të tjera në 3 gjuhë
+- ✅ 84 teste + E2E lokale dhe live (mësim → kuiz → provim → certifikatë → verifikim)
+- ⬜ Domain (sirota.mk) dhe email-i i vërtetë (`CONTACT_EMAIL` është placeholder)
+- ⬜ 3 kurse të tjera / më shumë përmbajtje
 
 ## Planifikimi
 

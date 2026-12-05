@@ -16,6 +16,7 @@
   {% endif %}
 
   <form method="post" action="{{ url_for('admin.lesson_edit', lesson_id=lesson.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
     <div class="panel">
       <div class="panel-head">
         <h2>{{ t('admin_lesson_fields') }}</h2>

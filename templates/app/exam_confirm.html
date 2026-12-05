@@ -22,6 +22,7 @@
 
     <div class="actions actions-spaced">
       <form method="post" action="{{ url_for('exam.submit', slug=course.slug, attempt_id=attempt.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <button class="btn" type="submit">{{ t('exam_confirm_yes') }}</button>
       </form>
       <a class="btn btn-ghost" href="{{ url_for('exam.question', slug=course.slug, attempt_id=attempt.id, index=total if total else 1) }}">{{ t('exam_back') }}</a>

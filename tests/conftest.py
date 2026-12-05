@@ -19,3 +19,5 @@ if os.environ.get("SIROTA_TEST_WITH_DB") != "1":
     # ketu mbeten (kyet nuk mbushen me .env).
     for _key in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_KEY"):
         os.environ[_key] = ""
+    # Testet POSTojne pa token CSRF (testet e sigurise e coverojne vetë).
+    os.environ.setdefault("CSRF_ENABLED", "0")

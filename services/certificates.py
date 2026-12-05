@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from flask import current_app
@@ -108,6 +109,81 @@ def make_code() -> str:
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     part = lambda: "".join(secrets.choice(alphabet) for _ in range(4))  # noqa: E731
     return f"SIROTA-{part()}-{part()}"
+
+
+def create_certificate(
+    user_id: str,
+    course_id: str,
+    course_title: str,
+    course_slug: str = "",
+    score: int = 0,
+    lang: str = "sq",
+    months: int = 12,
+) -> Optional[dict]:
+    """Lëshon certifikatën në DB (service key). Kthen rreshtin ose None.
+
+    Përdoret nga:
+      * services/exam.py      → lëshim AUTOMATIK pas provimit
+      * services/progress.py  → lëshim pas përfundimit të kursit (pa provim)
+      * services/admin_ops.py → lëshim manual nga paneli i adminit
+
+    Mësim: insert-i bëhet me service key (RLS e ndalon shkrimin nga klienti),
+    prandaj kërkesa duhet të jetë e lidhur me një përdorues + kurs realë.
+    """
+    from services.supabase_client import get_service_client
+
+    client = get_service_client()
+    if not client or not user_id or not course_id:
+        return None
+    try:
+        response = (
+            client.table("certificates")
+            .select("id, code, verify_slug, status, issued_at, expires_at, score")
+            .eq("user_id", user_id)
+            .eq("course_id", course_id)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        rows = []
+    if rows:
+        return rows[0]  # ekziston tashmë → mos krijo dublikatë
+
+    issued = datetime.now(timezone.utc)
+    expires = issued + timedelta(days=31 * (months or 12))
+    code = make_code()
+    verify_slug = make_verify_slug(
+        {
+            "c": course_slug or course_title,
+            "code": code,
+            "d": issued.strftime("%d.%m.%Y"),
+            "l": lang,
+            "s": score,
+            "t": course_title,
+        }
+    )
+    try:
+        response = (
+            client.table("certificates")
+            .insert(
+                {
+                    "code": code,
+                    "verify_slug": verify_slug,
+                    "user_id": user_id,
+                    "course_id": course_id,
+                    "issued_at": issued.isoformat(),
+                    "expires_at": expires.isoformat(),
+                    "status": "valid",
+                    "score": score,
+                }
+            )
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return None
+    return rows[0] if rows else None
 
 
 def make_verify_slug(payload: Optional[dict] = None) -> str:

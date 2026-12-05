@@ -57,6 +57,35 @@
     {% else %}
       <p class="empty">{{ t('app_no_courses') }}</p>
     {% endif %}
+
+    {% if user and not org %}
+      <div class="panel mt-4">
+        <div class="panel-head"><h2>{{ t('org_join_title') }}</h2></div>
+        <div class="panel-body">
+          <p class="small muted">{{ t('org_join_lead') }}</p>
+          <form method="post" action="{{ url_for('learner.join_org') }}" class="form-grid">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <div class="field">
+              <label for="join_code">{{ t('org_join_code') }}</label>
+              <input type="text" id="join_code" name="code" placeholder="SIROTA-XXXXXX" required>
+            </div>
+            <div class="actions">
+              <button class="btn btn-sm" type="submit">{{ t('org_join_button') }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    {% elif org %}
+      <div class="panel mt-4">
+        <div class="panel-head"><h2>{{ t('org_title') }}</h2></div>
+        <div class="panel-body">
+          <p class="course-summary">{{ org.get('name') }}</p>
+          <div class="actions">
+            <a class="btn btn-sm btn-ghost" href="{{ url_for('org.dashboard') }}">{{ t('org_dashboard') }}</a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

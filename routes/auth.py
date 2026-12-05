@@ -54,6 +54,7 @@ def register_post():
     password = request.form.get("password") or ""
     full_name = (request.form.get("full_name") or "").strip()
     organization = (request.form.get("organization") or "").strip()
+    join_code = (request.form.get("join_code") or "").strip()
     if len(password) < 8:
         flash(i18n.t("field_password_hint"), "error")
         return redirect(url_for("auth.register"))
@@ -61,6 +62,14 @@ def register_post():
     if not ok:
         flash(i18n.t(ERROR_KEYS.get(error, "auth_error_register")), "error")
         return redirect(url_for("auth.register"))
+    if join_code:
+        # Bashkohet me organizatën (nëse kodi është i vlefshëm).
+        from services import org_service
+        from services.auth import current_user
+
+        user = current_user()
+        if user:
+            org_service.join_with_code(join_code, user["id"])
     flash(i18n.t("auth_registered"), "ok")
     return redirect(url_for("public.index"))
 

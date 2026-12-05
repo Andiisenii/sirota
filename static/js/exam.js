@@ -17,6 +17,10 @@
   var remaining = parseInt(shell.getAttribute("data-remaining") || "0", 10);
   var reported = {};
 
+  /* ------------------------------------------------------------------ CSRF */
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  var csrfToken = csrfMeta ? (csrfMeta.getAttribute("content") || "") : "";
+
   /* ------------------------------------------------------- raporti i shkeljes */
   function report(kind) {
     if (!url) { return; }
@@ -31,7 +35,10 @@
         method: "POST",
         body: body,
         credentials: "same-origin",
-        headers: { "X-Requested-With": "fetch" }
+        headers: {
+          "X-Requested-With": "fetch",
+          "X-CSRF-Token": csrfToken
+        }
       }).catch(function () { });
     } catch (err) {
       /* injoro */

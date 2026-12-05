@@ -295,5 +295,13 @@ def set_language(code: str):
     if code not in i18n.LANG_SHORT:
         return redirect(url_for("public.index"))
     response = redirect(_safe_next(request.args.get("next")))
-    response.set_cookie("sirota_lang", code, max_age=31536000, samesite="Lax")
+    # secure/httponly kur kërkesa vjen mbi HTTPS (cookieja e gjuhës nuk duhet JS)
+    response.set_cookie(
+        "sirota_lang",
+        code,
+        max_age=31536000,
+        samesite="Lax",
+        secure=request.is_secure,
+        httponly=True,
+    )
     return response

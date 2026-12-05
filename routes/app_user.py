@@ -3,7 +3,17 @@ from __future__ import annotations
 
 import io
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 import i18n
 from services import content, lessons as lesson_service, progress
@@ -17,6 +27,12 @@ def dashboard():
     lang = i18n.current_lang()
     courses = content.list_courses(lang)
     progress_map = progress.get_progress_map()
+    user = current_user()
+    org = None
+    if user:
+        from services import org_service
+
+        org = org_service.current_org(user)
     rows = []
     for course in courses:
         items = lesson_service.get_course_lessons(course["slug"], lang)
@@ -36,8 +52,26 @@ def dashboard():
         rows=rows,
         progress_map=progress_map,
         demo=progress.demo_mode(),
-        user=current_user(),
+        user=user,
+        org=org,
     )
+
+
+@bp.post("/join")
+def join_org():
+    """Bashkohet me nj\u00eb organizat\u00ebn me kodin e bashk\u00ebsis\u00eb."""
+    user = current_user()
+    if not user:
+        return redirect(url_for("auth.login", next=request.path))
+    from services import org_service
+
+    code = (request.form.get("code") or "").strip()
+    ok, result = org_service.join_with_code(code, user["id"])
+    if ok:
+        flash(i18n.t("org_join_ok", name=result), "ok")
+    else:
+        flash(i18n.t(f"org_join_error_{result}"), "error")
+    return redirect(url_for("learner.dashboard"))
 
 
 @bp.get("/course/<slug>")
@@ -183,6 +217,11 @@ def certificates():
             )
         if user and course.get("id") and not certificate and has_exam:
             attempt = exam_service.latest_attempt(user["id"], course["id"])
+            if attempt and attempt.get("status") in ("passed", "approved"):
+                # Certifikata lëshohet VETËM pas provimit — pa miratim të adminit.
+                certificate = progress.issue_certificate(
+                    course["slug"], course["title"], int(attempt.get("score") or percent), lang
+                )
         rows.append(
             {
                 "course": course,
@@ -237,14 +276,11 @@ def _demo_name() -> str:
 
 
 def current_base_url() -> str:
-    from flask import request
-
-    from config import Config
+    """URL-ja publike e appit (gjithmonë https në prod → linku i verifikimit është i sigurt)."""
+    from services.http_security import public_base_url
 
     configured = current_app_config().get("PUBLIC_BASE_URL")
-    if configured and configured.startswith("http"):
-        return configured.rstrip("/")
-    return request.host_url.rstrip("/")
+    return public_base_url(configured)
 
 
 def current_app_config() -> dict:

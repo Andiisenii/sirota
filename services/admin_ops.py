@@ -99,7 +99,13 @@ def stats() -> dict:
     except Exception:
         pass
     try:
-        response = client.table("exam_attempts").select("id", count="exact").eq("status", "passed").execute()
+        response = (
+            client.table("exam_attempts")
+            .select("id", count="exact")
+            .eq("status", "passed")
+            .is_("certificate_id", "null")
+            .execute()
+        )
         result["exams_pending"] = getattr(response, "count", 0) or 0
     except Exception:
         pass
@@ -361,6 +367,19 @@ def review_exam(attempt_id: str, approve: bool, note: str = "") -> dict:
             ).eq("id", attempt_id).execute()
         except Exception:
             return result
+        # Certifikata lëshohet automatikisht pas provimit → nëse rënehet,
+        # tërhiqet edhe certifikata (përndryshe mbetesh e vlefshme).
+        certificate_id = attempt.get("certificate_id")
+        if certificate_id:
+            try:
+                client.table("certificates").update(
+                    {
+                        "status": "revoked",
+                        "revoked_reason": note or "Rëne nga administratori",
+                    }
+                ).eq("id", certificate_id).execute()
+            except Exception:
+                pass
         result["ok"] = True
         return result
 
@@ -390,55 +409,228 @@ def review_exam(attempt_id: str, approve: bool, note: str = "") -> dict:
 
 
 def _issue_certificate(user_id: str, course_id: str, course_title: str, score: int) -> Optional[dict]:
-    from services.certificates import make_code, make_verify_slug
-
-    client = _client()
-    if not client or not user_id or not course_id:
-        return None
-    try:
-        response = (
-            client.table("certificates")
-            .select("id, code, verify_slug")
-            .eq("user_id", user_id)
-            .eq("course_id", course_id)
-            .limit(1)
-            .execute()
-        )
-        existing = getattr(response, "data", None) or []
-    except Exception:
-        existing = []
-    if existing:
-        return existing[0]
+    """Lëshon certifikatën (service key) — logjika e përbashkët te services/certificates.py."""
+    from services.certificates import create_certificate
 
     months = 12
     try:
-        response = client.table("courses").select("cert_valid_months").eq("id", course_id).limit(1).execute()
-        rows = getattr(response, "data", None) or []
-        if rows:
-            months = int(rows[0].get("cert_valid_months") or 12)
+        client = _client()
+        if client:
+            response = (
+                client.table("courses")
+                .select("cert_valid_months")
+                .eq("id", course_id)
+                .limit(1)
+                .execute()
+            )
+            rows = getattr(response, "data", None) or []
+            if rows:
+                months = int(rows[0].get("cert_valid_months") or 12)
     except Exception:
         pass
-    issued = datetime.now(timezone.utc)
-    expires = issued + timedelta(days=31 * months)
-    code = make_code()
-    verify_slug = make_verify_slug(
-        {"c": course_title, "code": code, "d": issued.strftime("%d.%m.%Y"), "s": score}
+    return create_certificate(
+        user_id, course_id, course_title, score=score, months=months
     )
+
+
+# ------------------------------------------------------------------ organizatat
+def _slugify(value: str) -> str:
+    import re
+    import unicodedata
+
+    text = unicodedata.normalize("NFKD", value or "")
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    text = re.sub(r"[^a-zA-Z0-9]+", "-", text.lower())
+    return text.strip("-")
+
+
+def list_orgs() -> list[dict]:
+    """Organizatat + numri i anëtarëve (pa embed: profiles nuk ka FK te organizations me emër)."""
+    client = _client()
+    if not client:
+        return []
     try:
         response = (
-            client.table("certificates")
-            .insert(
-                {
-                    "code": code,
-                    "verify_slug": verify_slug,
-                    "user_id": user_id,
-                    "course_id": course_id,
-                    "issued_at": issued.isoformat(),
-                    "expires_at": expires.isoformat(),
-                    "status": "valid",
-                    "score": score,
-                }
+            client.table("organizations")
+            .select("id, name, slug, country, plan, seats_total, seats_used, invoice_email,"
+                    " is_sponsor, created_at")
+            .order("name", desc=False)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return []
+    counts: dict = {}
+    try:
+        members = (
+            client.table("profiles")
+            .select("id, organization_id")
+            .not_.is_("organization_id", "null")
+            .execute()
+        )
+        for member in getattr(members, "data", None) or []:
+            key = member.get("organization_id")
+            counts[key] = counts.get(key, 0) + 1
+    except Exception:
+        counts = {}
+    for row in rows:
+        row["members_count"] = counts.get(row.get("id"), 0)
+    return rows
+
+
+def create_org(payload: dict) -> tuple[bool, str]:
+    """Krijon një organizatë. Kthen (ok, id ose mesazh gabimi)."""
+    client = _client()
+    if not client:
+        return False, "db_missing"
+    name = (payload.get("name") or "").strip()
+    if not name:
+        return False, "name_required"
+    slug = _slugify((payload.get("slug") or "").strip() or name)
+    if not slug:
+        return False, "slug_required"
+    try:
+        existing = (
+            client.table("organizations").select("id").eq("slug", slug).limit(1).execute()
+        )
+        if getattr(existing, "data", None):
+            return False, "slug_taken"
+    except Exception:
+        pass
+    try:
+        seats = int(payload.get("seats_total") or 0)
+    except (TypeError, ValueError):
+        seats = 0
+    row = {
+        "name": name,
+        "slug": slug,
+        "country": (payload.get("country") or "").strip() or None,
+        "plan": (payload.get("plan") or "free").strip() or "free",
+        "seats_total": max(0, seats),
+        "invoice_email": (payload.get("invoice_email") or "").strip() or None,
+        "is_sponsor": bool(payload.get("is_sponsor")),
+    }
+    try:
+        response = client.table("organizations").insert(row).execute()
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return False, "insert_failed"
+    if not rows:
+        return False, "insert_failed"
+    return True, rows[0].get("id") or ""
+
+
+def update_org(org_id: str, payload: dict) -> bool:
+    client = _client()
+    if not client or not org_id:
+        return False
+    row: dict = {}
+    if payload.get("name"):
+        row["name"] = payload.get("name").strip()
+    if payload.get("country") is not None:
+        row["country"] = payload.get("country").strip() or None
+    if payload.get("invoice_email") is not None:
+        row["invoice_email"] = payload.get("invoice_email").strip() or None
+    if payload.get("seats_total") is not None:
+        try:
+            row["seats_total"] = max(0, int(payload.get("seats_total") or 0))
+        except (TypeError, ValueError):
+            pass
+    if payload.get("is_sponsor") is not None:
+        row["is_sponsor"] = bool(payload.get("is_sponsor"))
+    if not row:
+        return False
+    try:
+        client.table("organizations").update(row).eq("id", org_id).execute()
+    except Exception:
+        return False
+    return True
+
+
+def list_join_codes(org_id: str) -> list[dict]:
+    """Kodet e bashkësisë (vouchers) e organizatës."""
+    client = _client()
+    if not client or not org_id:
+        return []
+    try:
+        response = (
+            client.table("vouchers")
+            .select("id, code, quantity, used_count, expires_at, created_at")
+            .eq("organization_id", org_id)
+            .order("created_at", desc=True)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return []
+    return rows
+
+
+def create_join_code(org_id: str, quantity: int = 25, days: int = 60) -> tuple[bool, str]:
+    """Krijon një kod bashkësie për organizatën. Kthen (ok, kodi ose gabim)."""
+    client = _client()
+    if not client or not org_id:
+        return False, "db_missing"
+    import secrets
+    import string
+
+    alphabet = string.ascii_uppercase + string.digits
+    for _ in range(6):
+        code = "SIROTA-" + "".join(secrets.choice(alphabet) for _ in range(6))
+        try:
+            existing = client.table("vouchers").select("id").eq("code", code).limit(1).execute()
+        except Exception:
+            existing = []
+        if getattr(existing, "data", None):
+            continue
+        expires = datetime.now(timezone.utc) + timedelta(days=max(1, int(days or 60)))
+        try:
+            response = (
+                client.table("vouchers")
+                .insert(
+                    {
+                        "code": code,
+                        "organization_id": org_id,
+                        "quantity": max(1, int(quantity or 25)),
+                        "used_count": 0,
+                        "expires_at": expires.isoformat(),
+                    }
+                )
+                .execute()
             )
+            rows = getattr(response, "data", None) or []
+        except Exception:
+            return False, "insert_failed"
+        if not rows:
+            return False, "insert_failed"
+        return True, code
+    return False, "insert_failed"
+
+
+def assign_user_org(user_id: str, org_id: str) -> bool:
+    """Lidh (ose shpërthen) një përdorues me një organizatë."""
+    client = _client()
+    if not client or not user_id:
+        return False
+    try:
+        client.table("profiles").update(
+            {"organization_id": org_id or None}
+        ).eq("id", user_id).execute()
+    except Exception:
+        return False
+    return True
+
+
+def find_user_by_email(email: str) -> Optional[dict]:
+    client = _client()
+    if not client or not email:
+        return None
+    try:
+        response = (
+            client.table("profiles")
+            .select("id, full_name, email, role, organization_id")
+            .eq("email", (email or "").strip().lower())
+            .limit(1)
             .execute()
         )
         rows = getattr(response, "data", None) or []

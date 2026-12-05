@@ -29,6 +29,7 @@
         <div class="notice notice-ok">{{ message.get('admin_reply') }}</div>
       {% endif %}
       <form method="post" action="{{ url_for('admin.message_reply', message_id=message.get('id')) }}" class="form-grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <textarea name="reply" placeholder="{{ t('admin_reply_placeholder') }}">{{ message.get('admin_reply') or '' }}</textarea>
         <div class="actions">
           <button class="btn" type="submit" name="action" value="reply">{{ t('admin_send_reply') }}</button>

@@ -12,6 +12,7 @@
     <div class="panel">
       <div class="panel-body">
         <form method="post" action="{{ url_for('auth.register_post') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <div class="field">
             <label for="full_name">{{ t('field_name') }}</label>
             <input type="text" id="full_name" name="full_name" required autocomplete="name" autofocus>
@@ -28,6 +29,11 @@
           <div class="field">
             <label for="organization">{{ t('field_organization') }}</label>
             <input type="text" id="organization" name="organization" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="join_code">{{ t('org_join_code') }}</label>
+            <input type="text" id="join_code" name="join_code" placeholder="SIROTA-XXXXXX">
+            <p class="hint">{{ t('org_join_lead') }}</p>
           </div>
           <button class="btn" type="submit">{{ t('btn_register') }}</button>
         </form>

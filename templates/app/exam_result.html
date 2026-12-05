@@ -43,6 +43,19 @@
       </div>
     {% endif %}
 
+    {% if certificate %}
+      <div class="panel mt-4">
+        <div class="panel-head"><h2>{{ t('exam_certificate_issued') }}</h2></div>
+        <div class="panel-body">
+          <p class="course-summary">{{ t('quiz_score') }}: {{ certificate.get('score') }}% · {{ certificate.get('code') }}</p>
+          <div class="actions actions-spaced">
+            <a class="btn btn-sm" href="{{ url_for('learner.certificate_pdf', slug=course.slug) }}">PDF ↓</a>
+            <a class="btn btn-sm btn-ghost" href="{{ url_for('public.verify_code', code=certificate.get('verify_slug')) }}">{{ t('nav_verify') }}</a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
     <div class="actions actions-spaced">
       <a class="btn" href="{{ url_for('learner.certificates') }}">{{ t('nav_my_learning') }}</a>
       <a class="btn btn-ghost" href="{{ url_for('exam.intro', slug=course.slug) }}">{{ t('exam_start') }}</a>

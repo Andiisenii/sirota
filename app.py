@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import os
 
-from flask import Flask, g, redirect, render_template, request, url_for
+from flask import Flask, flash, g, redirect, render_template, request, url_for
 
 import i18n
 from config import get_config
+from services import csrf as csrf_service
+from services import http_security
 
 __version__ = "0.1.0"
 
@@ -17,6 +19,8 @@ def create_app(config: type | None = None) -> Flask:
     app.config["TEMPLATES_AUTO_RELOAD"] = True
 
     i18n.register_jinja(app)
+    http_security.install(app)
+    csrf_service.init_app(app)
     _register_blueprints(app)
     _register_hooks(app)
     _register_errors(app)
@@ -91,9 +95,30 @@ def _register_errors(app: Flask) -> None:
     def _not_found(error):
         return render_template("404.html"), 404
 
+    @app.errorhandler(400)
+    def _bad_request(error):
+        """Kërkesë e pavlefshme — zakonisht CSRF i pavlefshëm ose sesion i skaduar."""
+        if request.method == "POST":
+            flash(i18n.t("csrf_error"), "error")
+            target = _safe_back()
+            if target:
+                return redirect(target)
+        return render_template("404.html"), 400
+
     @app.errorhandler(500)
     def _server_error(error):
         return render_template("500.html"), 500
+
+
+def _safe_back() -> str:
+    """Vetëm URL brenda site-it (asnjë redirect i hapur)."""
+    referrer = request.referrer or ""
+    host = request.host
+    if referrer.startswith("/"):
+        return referrer
+    if host and referrer.startswith(f"http://{host}") or referrer.startswith(f"https://{host}"):
+        return referrer
+    return ""
 
 
 # ------------------------------------------------------------------ filtra

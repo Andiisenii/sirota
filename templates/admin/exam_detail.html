@@ -81,6 +81,7 @@
     <div class="panel-head"><h2>{{ t('admin_note') }}</h2></div>
     <div class="panel-body">
       <form method="post" action="{{ url_for('admin.exam_review', attempt_id=attempt.get('id')) }}" class="form-grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <input type="text" name="note" value="{{ attempt.get('review_note') or '' }}" placeholder="{{ t('admin_note') }}">
         <div class="actions">
           <button class="btn" type="submit" name="action" value="approve">{{ t('admin_approve') }}</button>

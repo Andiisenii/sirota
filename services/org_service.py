@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import io
+from datetime import datetime, timezone
 from typing import Optional
 
 from flask import current_app
@@ -16,6 +17,75 @@ from services.supabase_client import as_list, get_service_client
 
 def _client():
     return get_service_client()
+
+
+def join_with_code(code: str, user_id: str) -> tuple[bool, str]:
+    """Bashkohet me organizatën me kodin e bashkësisë (voucher).
+
+    Kthen (ok, emri i organizatës) ose (False, kodi i gabimit).
+    Kodet: db_missing | code_required | code_invalid | code_expired |
+           code_used_up | code_already_used | db_error
+    """
+    client = _client()
+    if not client or not user_id:
+        return False, "db_missing"
+    code = (code or "").strip().upper()
+    if not code:
+        return False, "code_required"
+    try:
+        response = (
+            client.table("vouchers")
+            .select("id, code, organization_id, quantity, used_count, expires_at")
+            .eq("code", code)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return False, "db_error"
+    if not rows:
+        return False, "code_invalid"
+    voucher = rows[0]
+    expires = voucher.get("expires_at")
+    if expires:
+        try:
+            deadline = datetime.fromisoformat(str(expires).replace("Z", "+00:00"))
+            if deadline.tzinfo is None:
+                deadline = deadline.replace(tzinfo=timezone.utc)
+            if deadline < datetime.now(timezone.utc):
+                return False, "code_expired"
+        except ValueError:
+            pass
+    used = int(voucher.get("used_count") or 0)
+    quantity = int(voucher.get("quantity") or 0)
+    if quantity and used >= quantity:
+        return False, "code_used_up"
+    # Një përdorues e kthen një kod vetëm një herë (unique constraint).
+    try:
+        client.table("voucher_redemptions").insert(
+            {"voucher_id": voucher.get("id"), "user_id": user_id}
+        ).execute()
+    except Exception:
+        return False, "code_already_used"
+    org_id = voucher.get("organization_id")
+    try:
+        client.table("profiles").update({"organization_id": org_id}).eq("id", user_id).execute()
+    except Exception:
+        return False, "db_error"
+    try:
+        client.table("vouchers").update({"used_count": used + 1}).eq("id", voucher.get("id")).execute()
+    except Exception:
+        pass
+    name = ""
+    try:
+        response = (
+            client.table("organizations").select("name").eq("id", org_id).limit(1).execute()
+        )
+        rows = getattr(response, "data", None) or []
+        name = rows[0].get("name") if rows else ""
+    except Exception:
+        name = ""
+    return True, name or str(org_id)
 
 
 def _course_titles(course_ids: list) -> dict:

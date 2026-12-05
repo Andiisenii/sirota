@@ -6,6 +6,7 @@
   <title>{% block title %}{{ t('hero_title') }} — Sirota{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ t('hero_lead') }}{% endblock %}">
   <meta name="theme-color" content="#2F8C7D">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
@@ -27,7 +28,11 @@
         <a href="{{ item.href }}" {% if request.endpoint == item.endpoint %}aria-current="page"{% endif %}>{{ t(item.key) }}</a>
       {% endfor %}
       {% if user %}
-        <a href="{{ url_for('auth.logout') }}">{{ t('nav_my_learning') }}</a>
+        <a href="{{ url_for('learner.dashboard') }}" {% if request.endpoint == 'learner.dashboard' %}aria-current="page"{% endif %}>{{ t('nav_my_learning') }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="nav-logout">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button type="submit" class="linklike">{{ t('nav_logout') }}</button>
+        </form>
       {% endif %}
     </nav>
 

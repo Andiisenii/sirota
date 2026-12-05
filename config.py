@@ -47,6 +47,9 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
 
+    # Siguria
+    CSRF_ENABLED = os.environ.get("CSRF_ENABLED", "1") == "1"
+
     # Gjuha
     DEFAULT_LANG = "sq"
     SUPPORTED_LANGS = ("sq", "en", "mk")

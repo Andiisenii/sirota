@@ -21,6 +21,7 @@
             <div class="notice notice-warn">{{ t('contact_required') }}</div>
           {% endif %}
           <form method="post" action="{{ url_for('public.contact_post') }}" class="form-grid">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
             <div class="grid grid-2">
               <div>
                 <label for="name">{{ t('contact_name') }} *</label>

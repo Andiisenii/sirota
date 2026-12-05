@@ -40,6 +40,7 @@
           <p>{{ t('exam_no_questions') }}</p>
         {% else %}
           <form method="post" action="{{ url_for('exam.start', slug=course.slug) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
             <button class="btn" type="submit">{{ t('exam_start') }}</button>
           </form>
         {% endif %}

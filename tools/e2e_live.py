@@ -69,8 +69,25 @@ def get(path: str) -> str:
         return r.read().decode("utf-8", "replace")
 
 
+_CSRF: dict = {}
+
+
+def csrf_token() -> str:
+    """Tokeni CSRF nga <meta name="csrf-token"> (base.html e ka ne çdo faqe)."""
+    if "token" not in _CSRF:
+        try:
+            html = get("/")
+        except Exception:  # noqa: BLE001
+            html = ""
+        match = re.search(r'name="csrf-token" content="([^"]+)"', html)
+        _CSRF["token"] = match.group(1) if match else ""
+    return _CSRF["token"]
+
+
 def post(path: str, data: dict) -> str:
-    payload = urllib.parse.urlencode(data, doseq=True).encode()
+    payload_data = dict(data)
+    payload_data.setdefault("_csrf", csrf_token())
+    payload = urllib.parse.urlencode(payload_data, doseq=True).encode()
     req = urllib.request.Request(BASE + path, data=payload,
                                  headers={"User-Agent": "e2e/1.0"})
     with opener.open(req, timeout=60) as r:

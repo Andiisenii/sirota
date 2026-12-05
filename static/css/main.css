@@ -224,6 +224,17 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em;
 .nav > a:hover { color: var(--ink); background-size: 100% 1px; }
 .nav > a[aria-current="page"] { color: var(--ink); font-weight: 500; background-size: 100% 1px; }
 
+/* Dalja nga sistemi: form POST brenda nav-it (CSRF-safe) */
+.nav-logout { margin: 0; }
+.nav-logout .linklike {
+  color: var(--slate); font-size: 13.5px; white-space: nowrap; padding: 6px 0;
+  background: none; border: 0; cursor: pointer; font-family: inherit;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat; background-position: 0 100%; background-size: 0 1px;
+  transition: background-size 200ms var(--ease), color 200ms var(--ease);
+}
+.nav-logout .linklike:hover { color: var(--ink); background-size: 100% 1px; }
+
 /* gjuhët — shkronja e shkurtër (MK / SQ) */
 .lang-switch {
   display: inline-flex; gap: 2px; padding-left: 14px;

@@ -304,7 +304,12 @@ def record_violation(attempt: dict, kind: str, index: int | None = None) -> dict
 
 
 def submit_attempt(attempt: dict) -> dict:
-    """Vlerëson përpjekjen: pikët, kalimi dhe statusi final."""
+    """Vlerëson përpjekjen: pikët, kalimi dhe statusi final.
+
+    Vendim produkti (Andi, 05.12.2026): certifikata lëshohet VETËM pas provimit
+    — pa miratim të administratorit. Prandaj, sa herë kalon provimi, lëshohet
+    certifikata automatikisht nga serveri.
+    """
     client = _client()
     if not client:
         return attempt
@@ -355,12 +360,52 @@ def submit_attempt(attempt: dict) -> dict:
         "passed": passed,
         "submitted_at": _iso(_now()),
     }
+    certificate_id = None
+    if passed and status == "passed":
+        certificate = issue_certificate_for(
+            attempt.get("user_id"), course_id, score
+        )
+        if certificate:
+            certificate_id = certificate.get("id")
+            payload["certificate_id"] = certificate_id
     try:
         client.table("exam_attempts").update(payload).eq("id", attempt_id).execute()
     except Exception:
         pass
     attempt.update(payload)
     return attempt
+
+
+def issue_certificate_for(user_id: str, course_id: str, score: int) -> Optional[dict]:
+    """Lëshon certifikatën pas provimit të kaluar (pa ndërhyrje të adminit)."""
+    if not user_id or not course_id:
+        return None
+    import i18n
+    from services import content
+    from services.certificates import create_certificate
+
+    lang = i18n.current_lang()
+    title = ""
+    slug = ""
+    months = 12
+    try:
+        for item in content.list_courses(lang, published_only=False):
+            if item.get("id") == course_id:
+                title = item.get("title") or ""
+                slug = item.get("slug") or ""
+                months = int(item.get("cert_valid_months") or 12)
+                break
+    except Exception:
+        title = ""
+    return create_certificate(
+        user_id,
+        course_id,
+        title,
+        course_slug=slug,
+        score=score,
+        lang=lang,
+        months=months,
+    )
 
 
 def _parse_dt(value: Any) -> Optional[datetime]:

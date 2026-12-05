@@ -301,6 +301,84 @@ def user_role(user_id: str):
     return redirect(url_for("admin.users"))
 
 
+@bp.get("/admin/organizations")
+@require_platform_admin
+def organizations():
+    rows = admin_ops.list_orgs()
+    codes: dict = {}
+    for row in rows:
+        codes[row.get("id")] = admin_ops.list_join_codes(row.get("id"))
+    return render_template(
+        "admin/organizations.html",
+        rows=rows,
+        codes=codes,
+        stats=admin_ops.stats(),
+        **_shell(),
+    )
+
+
+@bp.post("/admin/organizations")
+@require_platform_admin
+def organization_create():
+    payload = {
+        "name": request.form.get("name") or "",
+        "slug": request.form.get("slug") or "",
+        "country": request.form.get("country") or "",
+        "seats_total": request.form.get("seats_total") or 0,
+        "invoice_email": request.form.get("invoice_email") or "",
+        "is_sponsor": bool(request.form.get("is_sponsor")),
+    }
+    ok, result = admin_ops.create_org(payload)
+    if ok:
+        flash(i18n.t("admin_org_created"), "ok")
+    else:
+        flash(i18n.t(f"admin_org_error_{result}"), "error")
+    return redirect(url_for("admin.organizations"))
+
+
+@bp.post("/admin/organizations/<org_id>/update")
+@require_platform_admin
+def organization_update(org_id: str):
+    payload = {
+        "name": request.form.get("name") or "",
+        "country": request.form.get("country") or "",
+        "seats_total": request.form.get("seats_total") or 0,
+        "invoice_email": request.form.get("invoice_email") or "",
+        "is_sponsor": bool(request.form.get("is_sponsor")),
+    }
+    admin_ops.update_org(org_id, payload)
+    flash(i18n.t("admin_saved"), "ok")
+    return redirect(url_for("admin.organizations"))
+
+
+@bp.post("/admin/organizations/<org_id>/code")
+@require_platform_admin
+def organization_code(org_id: str):
+    try:
+        quantity = int(request.form.get("quantity") or 25)
+    except (TypeError, ValueError):
+        quantity = 25
+    ok, code = admin_ops.create_join_code(org_id, quantity)
+    if ok:
+        flash(i18n.t("admin_org_code_created", code=code), "ok")
+    else:
+        flash(i18n.t("admin_org_error_insert_failed"), "error")
+    return redirect(url_for("admin.organizations"))
+
+
+@bp.post("/admin/organizations/<org_id>/member")
+@require_platform_admin
+def organization_member(org_id: str):
+    email = (request.form.get("email") or "").strip().lower()
+    user = admin_ops.find_user_by_email(email)
+    if not user:
+        flash(i18n.t("admin_org_user_not_found"), "error")
+        return redirect(url_for("admin.organizations"))
+    admin_ops.assign_user_org(user.get("id"), org_id)
+    flash(i18n.t("admin_org_member_added", name=user.get("full_name") or email), "ok")
+    return redirect(url_for("admin.organizations"))
+
+
 @bp.get("/admin/certificates")
 @require_platform_admin
 def certificates():
