@@ -47,11 +47,11 @@ Sirota/
 │   └── js/main.js          # reveal, akordeon, tema, progres
 ├── templates/admin/         # paneli i përmbajtjes (6 shabllone)
 ├── db/
-│   ├── 001_schema.sql      # 21 tabela + indekse + triggerë
-│   ├── 002_rls.sql         # RLS i detyruar në 21 tabela + 52 politika
+│   ├── 001_schema.sql      # 20 tabela + indekse + triggerë
+│   ├── 002_rls.sql         # RLS i detyruar në 20 tabela + 52 politika
 │   ├── 003_seed.sql        # organizata + kursi (përkthimet e kursit)
 │   └── 004_content_seed.sql# përmbajtja REALE (15 leksione, 5 module, 35 pyetje)
-├── tests/                  # pytest (73 teste)
+├── tests/                  # pytest (75 teste)
 └── tools/
     ├── visual_check.py     # screenshot-e + overflow + gabime konsolë (Playwright)
     ├── fetch_fonts.py      # shkarkim i fonteve + verifikim i URL-ve
@@ -91,7 +91,7 @@ platform_admin t'i shqyrtojë e t'i publikojë.
 ## Testet dhe kontrollet
 
 ```bash
-python -m pytest tests -q                      # 73 teste
+python -m pytest tests -q                      # 75 teste
 python tools/check_sql.py                      # SQL: sintaksa + kolona + RLS
 python tools/visual_check.py http://127.0.0.1:5099   # screenshot-e + overflow
 ```
@@ -119,7 +119,7 @@ konsolë, kërkesa 404 dhe i merr screenshot-et te `.tmp/shots/`.
 - ✅ Landing, katalog, faqja e kursit, si funksionon, për organizatat, verifikim, login/regjistrim, 404/500
 - ✅ Zona e mësimit: dashboard → kurs → leksion (Markdown) → kuiz → rezultat me shpjegime → progres
 - ✅ Tema light/dark/system, 3 gjuhë, mobile-first, animacione
-- ✅ 21 tabela + 52 politika RLS + seed (RLS aktiv në çdo tabelë, audit log append-only)
+- ✅ 20 tabela + 52 politika RLS + seed (RLS aktiv në çdo tabelë, audit log append-only)
 - ✅ Përmbajtja reale: 15 leksione × 5 module × 3 gjuhë, 35 pyetje kuizi
   (single / multi / scenario / true_false) + seed i gjeneruar nga `tools/gen_content_seed.py`
 - ✅ Paneli i adminit për përmbajtjen (CRUD kurse/leksione/kuize + statusi i përkthimeve)
