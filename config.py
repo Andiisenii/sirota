@@ -32,6 +32,9 @@ class Config:
 
     PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:5000")
 
+    # Kontakti i publikuar ne faqen "Kontakt" (nderrohet me env var ne prod)
+    CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "kontakt@sirota.mk")
+
     REPORT_FONT_PATH = os.environ.get(
         "REPORT_FONT_PATH", str(BASE_DIR / "static" / "fonts" / "pdf" / "DejaVuSans.ttf")
     )

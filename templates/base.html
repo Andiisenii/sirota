@@ -97,8 +97,9 @@
       <div class="footer-col">
         <h4>{{ t('footer_courses') }}</h4>
         <ul>
-          {% for item in nav_items[:3] %}
-            <li><a href="{{ item.href }}">{{ t(item.key) }}</a></li>
+          <li><a href="{{ url_for('public.catalog') }}">{{ t('nav_courses') }}</a></li>
+          {% for course in footer_courses %}
+            <li><a href="{{ url_for('public.course', slug=course.slug) }}">{{ course.title }}</a></li>
           {% endfor %}
         </ul>
       </div>
@@ -106,18 +107,18 @@
       <div class="footer-col">
         <h4>{{ t('footer_about') }}</h4>
         <ul>
-          <li><a href="{{ url_for('public.verify') }}">{{ t('nav_verify') }}</a></li>
-          <li><a href="{{ url_for('public.for_organizations') }}">{{ t('nav_for_org') }}</a></li>
           <li><a href="{{ url_for('public.how_it_works') }}">{{ t('nav_how') }}</a></li>
+          <li><a href="{{ url_for('public.for_organizations') }}">{{ t('nav_for_org') }}</a></li>
+          <li><a href="{{ url_for('public.verify') }}">{{ t('nav_verify') }}</a></li>
+          <li><a href="{{ url_for('public.contact') }}">{{ t('footer_contact') }}</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>{{ t('footer_legal') }}</h4>
+        <h4><a href="{{ url_for('public.legal') }}">{{ t('footer_legal') }}</a></h4>
         <ul>
-          <li><a href="{{ url_for('public.for_organizations') }}">{{ t('footer_privacy') }}</a></li>
-          <li><a href="{{ url_for('public.for_organizations') }}">{{ t('footer_terms') }}</a></li>
-          <li><a href="{{ url_for('public.for_organizations') }}">{{ t('footer_contact') }}</a></li>
+          <li><a href="{{ url_for('public.privacy') }}">{{ t('footer_privacy') }}</a></li>
+          <li><a href="{{ url_for('public.terms') }}">{{ t('footer_terms') }}</a></li>
         </ul>
       </div>
     </div>

@@ -52,6 +52,7 @@ def _register_hooks(app: Flask) -> None:
 
     @app.context_processor
     def _context():
+        from services import content
         from services.auth import current_user
 
         user = current_user()
@@ -61,8 +62,17 @@ def _register_hooks(app: Flask) -> None:
             {"key": "nav_for_org", "href": url_for("public.for_organizations"), "endpoint": "public.for_organizations"},
             {"key": "nav_verify", "href": url_for("public.verify"), "endpoint": "public.verify"},
         ]
+        # Kurset e publikuara per footer-in (mos shfaq te shpejta/skerp)
+        try:
+            footer_courses = [
+                item for item in content.list_courses(i18n.current_lang()) if item.get("is_published")
+            ][:4]
+        except Exception:
+            footer_courses = []
         return {
             "nav_items": nav_items,
+            "footer_courses": footer_courses,
+            "contact_email": app.config.get("CONTACT_EMAIL", ""),
             "user": user,
             "lang": i18n.current_lang(),
             "langs": app.config["SUPPORTED_LANGS"],

@@ -1,7 +1,7 @@
 """Rrugët publike: faqja kryesore, katalogu, kursi, verifikimi, gjuha."""
 from __future__ import annotations
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, redirect, render_template, request, url_for
 
 import i18n
 from services import content
@@ -58,6 +58,59 @@ def how_it_works():
 @bp.get("/for-organizations")
 def for_organizations():
     return render_template("for_organizations.html")
+
+
+# ------------------------------------------------------------------ faqet ligjore
+@bp.get("/legal")
+def legal():
+    """Hub i faqave ligjore (privatësia, kushtet, kontakti)."""
+    return render_template(
+        "legal_hub.html",
+        title=i18n.t("legal_hub_title"),
+        lead=i18n.t("legal_hub_lead"),
+    )
+
+
+@bp.get("/privacy")
+def privacy():
+    return render_template(
+        "legal_page.html",
+        title=i18n.t("legal_privacy_title"),
+        lead=i18n.t("legal_privacy_lead"),
+        sections=[
+            {"h": i18n.t("legal_privacy_1_title"), "p": i18n.t("legal_privacy_1_text")},
+            {"h": i18n.t("legal_privacy_2_title"), "p": i18n.t("legal_privacy_2_text")},
+            {"h": i18n.t("legal_privacy_3_title"), "p": i18n.t("legal_privacy_3_text")},
+            {"h": i18n.t("legal_privacy_4_title"), "p": i18n.t("legal_privacy_4_text")},
+            {"h": i18n.t("legal_privacy_5_title"), "p": i18n.t("legal_privacy_5_text")},
+        ],
+    )
+
+
+@bp.get("/terms")
+def terms():
+    return render_template(
+        "legal_page.html",
+        title=i18n.t("legal_terms_title"),
+        lead=i18n.t("legal_terms_lead"),
+        sections=[
+            {"h": i18n.t("legal_terms_1_title"), "p": i18n.t("legal_terms_1_text")},
+            {"h": i18n.t("legal_terms_2_title"), "p": i18n.t("legal_terms_2_text")},
+            {"h": i18n.t("legal_terms_3_title"), "p": i18n.t("legal_terms_3_text")},
+            {"h": i18n.t("legal_terms_4_title"), "p": i18n.t("legal_terms_4_text")},
+            {"h": i18n.t("legal_terms_5_title"), "p": i18n.t("legal_terms_5_text")},
+        ],
+    )
+
+
+@bp.get("/contact")
+def contact():
+    return render_template(
+        "contact.html",
+        title=i18n.t("legal_contact_title"),
+        lead=i18n.t("legal_contact_lead"),
+        email=current_app.config.get("CONTACT_EMAIL", ""),
+    )
 
 
 # ------------------------------------------------------------------ verifikimi
