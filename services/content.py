@@ -48,10 +48,11 @@ def _fetch_courses(lang: str, published_only: bool) -> Optional[list[dict]]:
     try:
         query = (
             client.table("courses")
-            .select("id, slug, audience, level, duration_min, is_published, sort_order,"
-                    " course_translations(title, summary, lang),"
-                    " modules(id),"
-                    " lessons(id)")
+            .select(
+                "id, slug, audience, level, duration_min, is_published, sort_order,"
+                " course_translations(title, summary, lang),"
+                " modules(id, lessons(id))"
+            )
             .eq("course_translations.lang", lang)
             .order("sort_order", desc=False)
         )
@@ -67,7 +68,8 @@ def _fetch_courses(lang: str, published_only: bool) -> Optional[list[dict]]:
         translations = row.get("course_translations") or []
         translation = translations[0] if translations else {}
         modules = row.get("modules") or []
-        lessons = row.get("lessons") or []
+        # NB: 'lessons' varet nga 'modules' (nuk ka FK courses->lessons) - numerojmë nëpër module.
+        lesson_count = sum(len(m.get("lessons") or []) for m in modules)
         courses.append(
             {
                 "slug": row.get("slug"),
@@ -75,7 +77,7 @@ def _fetch_courses(lang: str, published_only: bool) -> Optional[list[dict]]:
                 "level": row.get("level"),
                 "duration_min": row.get("duration_min") or 0,
                 "modules": len(modules),
-                "lesson_count": len(lessons),
+                "lesson_count": lesson_count,
                 "title": translation.get("title") or row.get("slug"),
                 "summary": translation.get("summary") or "",
                 "is_published": row.get("is_published"),

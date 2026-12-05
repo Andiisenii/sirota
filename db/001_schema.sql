@@ -317,6 +317,14 @@ create table if not exists public.certificates (
 comment on table public.certificates is
   'Certifikatat e lëshuara. Verifikimi publik bëhet nga serveri (service key).';
 
+-- profiles.id == auth.users.id, kështu PostgREST mund ta bëjë embed 'profiles(...)'
+-- te certificates (pa këtë FK, PostgREST kthen PGRST200 dhe verifikimi bie te demo).
+alter table public.certificates
+  drop constraint if exists certificates_user_id_profiles_fkey;
+alter table public.certificates
+  add constraint certificates_user_id_profiles_fkey
+  foreign key (user_id) references public.profiles(id) on delete cascade;
+
 
 -- =====================================================================
 -- 7. BIZNESI: POROSITË, KUPONAT, KUPOLET E FAMILJES

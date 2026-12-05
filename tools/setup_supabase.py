@@ -97,8 +97,9 @@ def passphrase() -> str:
 
 def list_all(tok: str) -> dict:
     status, orgs = _req("GET", f"{MGMT}/organizations", token=tok)
-    if status not in (200,):
-        sys.exit(f"Nuk u lexuan orgat: {status} {orgs}")
+    if status != 200:
+        print(f"  (organizatat nuk u lexuan: {status} - PAT pa organizations_read; vazhdoj)")
+        orgs = []
     status, projects = _req("GET", f"{MGMT}/projects", token=tok)
     if status not in (200,):
         sys.exit(f"Nuk u lexuan projektet: {status} {projects}")
@@ -160,32 +161,33 @@ def api_keys(tok: str, ref: str) -> dict:
     Fallback: GET .../api-keys?reveal=true (listë emrat e vjetër anon/service_role).
     """
     keys = {}
-    for ktype, label in (("publishable", "anon"), ("secret", "service_role")):
-        status, resp = _req(
-            "POST",
-            f"{MGMT}/projects/{ref}/api-keys",
-            body={"type": ktype, "name": f"sirota_{label}"},
-            token=tok,
-            timeout=30,
-        )
-        if status in (200, 201) and isinstance(resp, dict) and resp.get("api_key"):
-            keys[label] = resp["api_key"]
+    status, resp = _req("GET", f"{MGMT}/projects/{ref}/api-keys?reveal=true", token=tok, timeout=30)
+    if status == 200 and isinstance(resp, list):
+        for k in resp:
+            name = (k.get("name") or "").lower()
+            val = k.get("api_key") or k.get("key")
+            if not val:
+                continue
+            if "anon" in name or "publishable" in name:
+                keys.setdefault("anon", val)
+            elif "service" in name or "secret" in name:
+                keys.setdefault("service_role", val)
     if len(keys) < 2:
-        status, resp = _req("GET", f"{MGMT}/projects/{ref}/api-keys?reveal=true", token=tok, timeout=30)
-        if status == 200 and isinstance(resp, list):
-            for k in resp:
-                name = (k.get("name") or "").lower()
-                val = k.get("api_key") or k.get("key")
-                if not val:
-                    continue
-                if "anon" in name or "publishable" in name:
-                    keys.setdefault("anon", val)
-                elif "service" in name or "secret" in name:
-                    keys.setdefault("service_role", val)
+        for ktype, label in (("publishable", "anon"), ("secret", "service_role")):
+            status, resp = _req(
+                "POST",
+                f"{MGMT}/projects/{ref}/api-keys",
+                body={"type": ktype, "name": f"sirota_{label}"},
+                token=tok,
+                timeout=30,
+            )
+            if status in (200, 201) and isinstance(resp, dict) and resp.get("api_key"):
+                keys[label] = resp["api_key"]
     return keys
 
 
-def run_sql(ref: str, service_key: str, files: list[str]) -> bool:
+def run_sql(ref: str, pat: str, files: list[str]) -> bool:
+    """Kujdes: endpoint-i /database/query pranon PAT-in (management token), jo service_role key."""
     ok = True
     for f in files:
         path = BASE_DIR / f
@@ -198,7 +200,7 @@ def run_sql(ref: str, service_key: str, files: list[str]) -> bool:
             "POST",
             f"{MGMT}/projects/{ref}/database/query",
             body={"query": sql},
-            token=service_key,
+            token=pat,
             timeout=180,
         )
         if status in (200, 201):
@@ -264,15 +266,18 @@ def main() -> int:
         return 0
 
     orgs = list_all(tok)["orgs"]
-    if not orgs:
-        return 1
-    org = next((o for o in orgs if o.get("id") == args.org_id), orgs[0])
-    org_slug = org.get("slug") or org.get("name")
-    print(f"\nOrganizata: {org.get('name')} (slug={org_slug})\n")
+    org_slug = ""
+    if orgs:
+        org = next((o for o in orgs if o.get("id") == args.org_id), orgs[0])
+        org_slug = org.get("slug") or org.get("name")
+    print(f"\nOrganizata: {org_slug or '(PAT pa organizations_read)'}\n")
 
     ref = args.ref
     db_pass = ""
     if not ref:
+        if not org_slug:
+            print("Nuk mund te krijohet projekt pa organization_slug (PAT pa organizations_read).")
+            return 1
         try:
             ref, db_pass = create_project(tok, args.name, args.region, org_slug)
         except SystemExit as e:
@@ -294,7 +299,7 @@ def main() -> int:
     print(f"  anon OK, service_role OK -> {url}")
 
     print("\nPo ekzekutoj skedaret SQL:")
-    run_sql(ref, keys["service_role"], SQL_FILES)
+    run_sql(ref, tok, SQL_FILES)
 
     values = {"url": url, "anon": keys["anon"], "service_role": keys["service_role"]}
     write_env(values, db_pass)
