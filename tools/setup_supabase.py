@@ -84,9 +84,9 @@ def _read_local_token() -> str:
             for line in txt.splitlines():
                 line = line.strip()
                 if line.startswith("SUPABASE_ACCESS_TOKEN="):
-                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+                    return line.split("=", 1)[1].strip().strip('"').strip("'").lstrip("\ufeff")
             if p.name == "access-token":
-                return txt.strip()
+                return txt.strip().lstrip("\ufeff")
     return ""
 
 

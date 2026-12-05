@@ -21,7 +21,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "https://sirota.vercel.app"
-PAT = os.environ.get("SUPABASE_ACCESS_TOKEN", "").strip()
+
+
+def _pat() -> str:
+    """PAT-i: env var ose ~/.supabase/access-token (si e ruan CLI-ja)."""
+    tok = os.environ.get("SUPABASE_ACCESS_TOKEN", "").strip()
+    if tok:
+        return tok
+    path = Path.home() / ".supabase" / "access-token"
+    if path.exists():
+        return path.read_text(encoding="utf-8", errors="replace").strip().lstrip("\ufeff")
+    return ""
+
+
+PAT = _pat()
 PROJECT_REF = os.environ.get("SUPABASE_PROJECT_REF", "ezwpdzhqsfwfdkoonvlo")
 
 env = {}
