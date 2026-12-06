@@ -12,6 +12,8 @@
 
     <form method="post" action="{{ url_for('learner.quiz_submit', slug=lesson.slug) }}">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="q_order" value="{{ q_order }}">
+      <input type="hidden" name="o_order" value="{{ o_order }}">
       {% for question in questions %}
         {% set qidx = loop.index0 %}
         <div class="panel reveal quiz-question">

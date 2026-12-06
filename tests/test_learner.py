@@ -63,6 +63,20 @@ def test_quiz_page_has_questions(client):
     assert b'name="q0"' in response.data
 
 
+def _identity_orders(questions: list) -> dict:
+    """Renditja identike (pa përzierje) për payload-in e testeve.
+
+    Kuizi përzien gjithmonë pyetjet dhe opsionet dhe dërgon renditjen me
+    formën (q_order/o_order). Për testet e vlerësimit përdorim renditjen
+    identike, që payload-i të përputhet me pyetjet e leksionit.
+    """
+    q_order = ",".join(str(i) for i in range(len(questions)))
+    o_order = ";".join(
+        ",".join(str(i) for i in range(len(q.get("options") or []))) for q in questions
+    )
+    return {"q_order": q_order, "o_order": o_order}
+
+
 def test_quiz_with_all_correct_answers_scores_100(client):
     slug = _first_lesson_slug()
     lesson = _lesson(slug)
@@ -71,6 +85,7 @@ def test_quiz_with_all_correct_answers_scores_100(client):
     for index, question in enumerate(questions):
         correct = [str(i) for i, option in enumerate(question["options"]) if option["correct"]]
         payload[f"q{index}"] = correct
+    payload.update(_identity_orders(questions))
     response = client.post(f"/app/lesson/{slug}/quiz", data=payload)
     assert response.status_code == 200
     assert b"100%" in response.data
@@ -86,6 +101,7 @@ def test_quiz_with_wrong_answers_shows_explanation(client):
             str(i) for i, option in enumerate(question["options"]) if not option["correct"]
         ]
         payload[f"q{index}"] = wrong or ["0"]
+    payload.update(_identity_orders(questions))
     response = client.post(f"/app/lesson/{slug}/quiz", data=payload)
     assert response.status_code == 200
     assert b"0%" in response.data
@@ -177,6 +193,7 @@ def test_multi_choice_question_accepts_several_answers(client):
     for index, question in enumerate(lesson["quiz"]):
         correct = [str(i) for i, o in enumerate(question["options"]) if o["correct"]]
         payload[f"q{index}"] = correct
+    payload.update(_identity_orders(lesson["quiz"]))
     response = client.post(f"/app/lesson/{slug}/quiz", data=payload)
     assert response.status_code == 200
     assert b"100%" in response.data
@@ -202,3 +219,41 @@ def test_lesson_links_back_to_its_course(client):
     assert links, "leksioni duhet të ketë lidhje te kursi"
     for link in links:
         assert client.get(link).status_code == 200, f"lidhja {link} është e thyer"
+
+
+def test_quiz_questions_and_options_are_shuffled(client):
+    """Pyetjet dhe opsionet duhet të përzihen çdo herë (jo në të njëjtin vend)."""
+    import re
+
+    slug = _first_lesson_slug()
+    question_orders = set()
+    option_orders = set()
+    for _ in range(5):
+        body = client.get(f"/app/lesson/{slug}/quiz").get_data(as_text=True)
+        q_match = re.search(r'name="q_order" value="([^"]*)"', body)
+        o_match = re.search(r'name="o_order" value="([^"]*)"', body)
+        assert q_match and o_match, "kuizi duhet të dërgojë renditjen e përzier"
+        question_orders.add(q_match.group(1))
+        option_orders.add(o_match.group(1))
+    assert len(question_orders) > 1, "pyetjet nuk u përzien (q_order njëjtë gjithmonë)"
+    assert len(option_orders) > 1, "opsionet nuk u përzien"
+
+
+def test_quiz_result_does_not_reveal_which_answer_is_correct(client):
+    """Rezultati tregon vetëm nëse u gabua — jo cilat janë përgjigjet e sakta."""
+    slug = _first_lesson_slug()
+    lesson = _lesson(slug)
+    questions = lesson["quiz"]
+    payload = {}
+    for index, question in enumerate(questions):
+        wrong = [
+            str(i) for i, option in enumerate(question["options"]) if not option["correct"]
+        ]
+        payload[f"q{index}"] = wrong or ["0"]
+    payload.update(_identity_orders(questions))
+    response = client.post(f"/app/lesson/{slug}/quiz", data=payload)
+    body = response.get_data(as_text=True)
+    assert "Përgjigjet e sakta" not in body, "rezultati tregon cilat janë përgjigjet e sakta"
+    assert "E saktë \u2014 e zgjedhur" not in body
+    assert "E saktë \u2014 nuk e zgjodhe" not in body
+    assert "Jo saktë" in body, "rezultati duhet të tregojë nëse përgjigjja ishte gabuar"

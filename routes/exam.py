@@ -10,6 +10,8 @@ Fluxi:
 """
 from __future__ import annotations
 
+import random
+
 from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 
 import i18n
@@ -41,6 +43,31 @@ def _attempt_or_404(attempt_id: str) -> dict:
     if not attempt:
         abort(404)
     return attempt
+
+
+def _ordered_questions(course_id: str, lang: str, attempt_id: str) -> list[dict]:
+    """Pyetjet e provimit në renditje TË PËRZIER (shuffle).
+
+    Renditja ruhet në session (me attempt_id si çelës) që të gjitha kërkesat
+    e përpjekjes të shohin të njëjtën renditje — ndryshe përgjigjet do t'i
+    shkruajnin te pyetja e gabuar.
+    """
+    questions = exam_service.course_questions(course_id, lang)
+    if not questions:
+        return questions
+    key = f"exam_order_{attempt_id}"
+    order = session.get(key)
+    count = len(questions)
+    valid = (
+        isinstance(order, list)
+        and len(order) == count
+        and sorted(order) == list(range(count))
+    )
+    if not valid:
+        order = list(range(count))
+        random.shuffle(order)
+        session[key] = order
+    return [questions[i] for i in order]
 
 
 @bp.get("/<slug>")
@@ -102,7 +129,7 @@ def question(slug: str, attempt_id: str, index: int):
     if attempt.get("status") in ("passed", "failed", "approved", "declined"):
         return redirect(url_for("exam.result", slug=slug, attempt_id=attempt_id))
     course = _course_or_404(slug)
-    questions = exam_service.course_questions(course.get("id"), lang)
+    questions = _ordered_questions(course.get("id"), lang, attempt_id)
     if not questions:
         abort(404)
     if index < 1 or index > len(questions):
@@ -133,7 +160,7 @@ def answer(slug: str, attempt_id: str, index: int):
         return guard
     attempt = _attempt_or_404(attempt_id)
     course = _course_or_404(slug)
-    questions = exam_service.course_questions(course.get("id"), i18n.current_lang())
+    questions = _ordered_questions(course.get("id"), i18n.current_lang(), attempt_id)
     if not questions or index < 1 or index > len(questions):
         return redirect(url_for("exam.result", slug=slug, attempt_id=attempt_id))
     question = questions[index - 1]
@@ -143,9 +170,17 @@ def answer(slug: str, attempt_id: str, index: int):
     if not exam_service.save_answer(attempt, question.get("id"), chosen):
         exam_service.submit_attempt(attempt)
         return redirect(url_for("exam.result", slug=slug, attempt_id=attempt_id))
-    if index >= len(questions):
+    # Tjetra pyetja = pyetja e parë e PA PËRGJIGJUR më pas (për të lejuar
+    # kthimin mbrapa dhe ndryshimin e përgjigjeve pa humbur rrjedhën).
+    answered = {row.get("question_id") for row in _answer_rows(attempt_id)}
+    next_index = None
+    for pos in range(index, len(questions)):
+        if questions[pos].get("id") not in answered:
+            next_index = pos + 1
+            break
+    if next_index is None:
         return redirect(url_for("exam.confirm", slug=slug, attempt_id=attempt_id))
-    return redirect(url_for("exam.question", slug=slug, attempt_id=attempt_id, index=index + 1))
+    return redirect(url_for("exam.question", slug=slug, attempt_id=attempt_id, index=next_index))
 
 
 @bp.get("/<slug>/a/<attempt_id>/confirm")
@@ -155,7 +190,7 @@ def confirm(slug: str, attempt_id: str):
         return guard
     attempt = _attempt_or_404(attempt_id)
     course = _course_or_404(slug)
-    questions = exam_service.course_questions(course.get("id"), i18n.current_lang())
+    questions = _ordered_questions(course.get("id"), i18n.current_lang(), attempt_id)
     answered = len(_answer_rows(attempt_id))
     return render_template(
         "app/exam_confirm.html",

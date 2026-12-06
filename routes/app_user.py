@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import random
 
 from flask import (
     Blueprint,
@@ -20,6 +21,77 @@ from services import content, lessons as lesson_service, progress
 from services.auth import current_user
 
 bp = Blueprint("learner", __name__, url_prefix="/app")
+
+
+# ------------------------------------------------------------------ kuizi
+def _shuffle_quiz(questions: list, q_order=None, o_order=None):
+    """Përzien pyetjet DHE opsionet në renditje të rastësishme.
+
+    Kthen (pyetjet e përziera, q_order_str, o_order_str). Renditja dërgohet
+    me formën (hidden inputs) që vlerësimi të bëhet mbi të njëjtën renditje
+    që pa përdoruesi — ndryshe përgjigjet do t'i shkruajnin te pyetja e gabuar.
+
+    Mësim (2026-12-06): Andi — pyetjet gjithmonë të përziera, jo në të njëjtin
+    vend, që të mos mund të mbahen mend nga vendi i pyetjes.
+    """
+    if not questions:
+        return [], "", ""
+    count = len(questions)
+    if not (
+        isinstance(q_order, list)
+        and len(q_order) == count
+        and sorted(q_order) == list(range(count))
+    ):
+        q_order = list(range(count))
+        random.shuffle(q_order)
+    ordered = []
+    option_orders = []
+    for position, question_index in enumerate(q_order):
+        question = questions[question_index]
+        options = question.get("options") or []
+        size = len(options)
+        permutation = None
+        if o_order and position < len(o_order):
+            candidate = o_order[position]
+            if (
+                isinstance(candidate, list)
+                and len(candidate) == size
+                and sorted(candidate) == list(range(size))
+            ):
+                permutation = candidate
+        if permutation is None:
+            permutation = list(range(size))
+            random.shuffle(permutation)
+        shuffled = dict(question)
+        shuffled["options"] = [options[i] for i in permutation]
+        ordered.append(shuffled)
+        option_orders.append(permutation)
+    q_order_str = ",".join(str(i) for i in q_order)
+    o_order_str = ";".join(",".join(str(i) for i in perm) for perm in option_orders)
+    return ordered, q_order_str, o_order_str
+
+
+def _parse_orders(form) -> tuple[list, list]:
+    """Lexon renditjen e përzier nga hidden inputs (q_order / o_order)."""
+    q_order = []
+    o_order = []
+    raw_q = (form.get("q_order") or "").strip()
+    raw_o = (form.get("o_order") or "").strip()
+    if raw_q:
+        try:
+            q_order = [int(x) for x in raw_q.split(",") if x.strip()]
+        except ValueError:
+            q_order = []
+    if raw_o:
+        for group in raw_o.split(";"):
+            group = group.strip()
+            if not group:
+                continue
+            try:
+                o_order.append([int(x) for x in group.split(",") if x.strip()])
+            except ValueError:
+                o_order.append([])
+    return q_order, o_order
 
 
 @bp.get("/")
@@ -133,13 +205,15 @@ def quiz(slug: str):
     item = lesson_service.get_lesson(slug, lang)
     if not item:
         abort(404)
-    questions = item.get("quiz") or []
+    questions, q_order, o_order = _shuffle_quiz(item.get("quiz") or [])
     if not questions:
         return redirect(url_for("learner.lesson", slug=slug))
     return render_template(
         "app/quiz.html",
         lesson=item,
         questions=questions,
+        q_order=q_order,
+        o_order=o_order,
         demo=progress.demo_mode(),
     )
 
@@ -150,8 +224,10 @@ def quiz_submit(slug: str):
     item = lesson_service.get_lesson(slug, lang)
     if not item:
         abort(404)
-    questions = item.get("quiz") or []
-    total = sum(len(q.get("options") or []) for q in questions) or 1
+    questions, _, _ = _shuffle_quiz(
+        item.get("quiz") or [], *_parse_orders(request.form)
+    )
+    total = len(questions) or 1
     correct = 0
     partial = 0
     results = []

@@ -3,6 +3,16 @@
    dhe regjistrimi i shkeljeve (ndërrim tabi).
 
    Nuk ka inline script (CSP-safe). Të gjitha të dhënat vijnë nga data-*.
+
+   Mësim (2026-12-06): shkeljet e gabuera e prishnin provin pa arsye.
+     - `visibilitychange` -> "hidden" ndodh edhe kur faqja po shkarkohet
+       (klik "Next" = navigim), prandaj nuk raportohet më vetëm.
+     - Kontrolli bëhet me vonesë 250ms: nëse faqja po shkarkohet, timer-i
+       nuk ekzekutohet kurrë → nuk ka shkelje të rreme.
+     - `window.blur` NUK raportohet më (i binte edhe kur humbte fokusi
+       pa ndërrim tabi).
+     - Nuk ka më dialog "are you sure you want to leave" te butoni Next:
+       përgjigjet ruhen te serveri pas çdo Next, pra s'ka çfarë të humbasë.
    ========================================================================== */
 (function () {
   "use strict";
@@ -16,12 +26,20 @@
   var index = shell.getAttribute("data-index") || "1";
   var remaining = parseInt(shell.getAttribute("data-remaining") || "0", 10);
   var reported = {};
+  var leaving = false;
 
   /* ------------------------------------------------------------------ CSRF */
   var csrfMeta = document.querySelector('meta[name="csrf-token"]');
   var csrfToken = csrfMeta ? (csrfMeta.getAttribute("content") || "") : "";
 
   /* ------------------------------------------------------- raporti i shkeljes */
+  function showWarning() {
+    var box = document.getElementById("exam-violation-warning");
+    if (!box) { return; }
+    box.textContent = box.getAttribute("data-message") || "";
+    box.hidden = false;
+  }
+
   function report(kind) {
     if (!url) { return; }
     var key = kind + ":" + index;
@@ -39,11 +57,22 @@
           "X-Requested-With": "fetch",
           "X-CSRF-Token": csrfToken
         }
-      }).catch(function () { });
+      })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          if (data && (data.violations || 0) > 0) { showWarning(); }
+        })
+        .catch(function () { });
     } catch (err) {
       /* injoro */
     }
   }
+
+  /* ------------------------------------------- dalja nga faqja (pa shkelje) */
+  if (form) {
+    form.addEventListener("submit", function () { leaving = true; });
+  }
+  window.addEventListener("pagehide", function () { leaving = true; });
 
   /* ------------------------------------------------------------- kohëzgjatja */
   function two(value) {
@@ -85,30 +114,22 @@
   document.addEventListener("cut", block, true);
   document.addEventListener("paste", block, true);
   document.addEventListener("contextmenu", function (event) {
+    // Bllokon menunë (që të mos ketë paste), por NUK regjistron shkelje:
+    // klik i djathtas është i zakonshëm dhe nuk është mashtrim.
     event.preventDefault();
-    report("copy");
   });
 
-  /* ------------------------------------------------ ndërrimi i tabit/dritares */
+  /* ------------------------------------------------ ndërrimi i tabit/dritares
+     Raportohet VETËM nëse faqja mbetet e fshehur pas 250ms — pra ndërrim
+     tabi i vërtetë, jo shkarkim faqeje. */
+  function checkHidden() {
+    window.setTimeout(function () {
+      if (leaving) { return; }
+      if (document.visibilityState === "hidden") { report("tab"); }
+    }, 250);
+  }
+
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") {
-      report("tab");
-    }
-  });
-
-  window.addEventListener("blur", function () {
-    if (document.visibilityState === "visible") {
-      report("tab");
-    }
-  });
-
-  /* ------------------------------------------------- paralajmërim para daljes */
-  window.addEventListener("beforeunload", function (event) {
-    if (remaining > 0) {
-      event.preventDefault();
-      event.returnValue = "";
-      return "";
-    }
-    return undefined;
+    if (document.visibilityState === "hidden") { checkHidden(); }
   });
 })();

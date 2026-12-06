@@ -13,6 +13,9 @@
       <span class="pill exam-timer" id="exam-timer" role="timer" aria-live="polite">--:--</span>
     </div>
 
+    <div id="exam-violation-warning" class="notice notice-danger"
+         data-message="{{ t('exam_violation_warning') }}" hidden></div>
+
     <form method="post" action="{{ url_for('exam.answer', slug=course.slug, attempt_id=attempt.id, index=index) }}" id="exam-form">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
       <div class="panel exam-question">
@@ -51,6 +54,9 @@
       </div>
 
       <div class="actions actions-spaced">
+        {% if index > 1 %}
+          <a class="btn btn-ghost" href="{{ url_for('exam.question', slug=course.slug, attempt_id=attempt.id, index=index-1) }}">{{ t('exam_prev') }}</a>
+        {% endif %}
         <button class="btn" type="submit">{{ t('exam_next') if index < total else t('exam_submit') }}</button>
         <a class="btn btn-ghost" href="{{ url_for('learner.dashboard') }}">{{ t('nav_my_learning') }}</a>
       </div>
