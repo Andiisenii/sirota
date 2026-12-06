@@ -356,6 +356,8 @@ def certificate_pdf(slug: str):
         abort(404)
     base_url = current_base_url()
     verify_url = f"{base_url}/verify/{certificate['verify_slug']}"
+    config = current_app_config()
+    signer = (config.get("CERT_SIGNER_NAME") or "").strip() or (certificate.get("sponsor") or "")
     data = build_certificate_pdf(
         full_name=_demo_name(),
         course_title=certificate["course_title"],
@@ -364,6 +366,11 @@ def certificate_pdf(slug: str):
         code=certificate.get("code") or "",
         verify_url=verify_url,
         lang=lang,
+        sponsor=certificate.get("sponsor") or "",
+        signer=signer,
+        contact=(config.get("CERT_CONTACT") or config.get("CONTACT_EMAIL") or ""),
+        months=int(certificate.get("valid_months") or 12),
+        issuer=(config.get("CERT_ISSUER") or "").strip() or None,
     )
     return send_file(
         io.BytesIO(data),

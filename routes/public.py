@@ -181,23 +181,41 @@ def verify_code(code: str):
 
 
 def _lookup_certificate(code: str) -> dict:
-    """Kërkon certifikatën në DB; nëse s'ka DB → provon slug-un e nënshkruar (demo)."""
+    """Kërkon certifikatën në DB; nëse s'ka DB → provon slug-un e nënshkruar (demo).
+
+    Pranon DYE mënyra: slug-un e verifikimit (nga QR/URL) dhe kodin e
+    lexueshëm (SIROTA-XXXX-XXXX) — që njerëzit ta shkruajin me dorë.
+    """
     from services.supabase_client import get_service_client
 
     client = get_service_client()
     if not client:
         return _lookup_signed(code)
+    select = (
+        "code, verify_slug, status, issued_at, expires_at, score, revoked_reason,"
+        " user_id, course_id, organization_id,"
+        " courses!inner(id, slug), profiles(full_name)"
+    )
+    needle = (code or "").strip()
     try:
         response = (
             client.table("certificates")
-            .select("code, verify_slug, status, issued_at, expires_at, score, revoked_reason,"
-                    " user_id, course_id, organization_id,"
-                    " courses!inner(id, slug), profiles(full_name)")
-            .eq("verify_slug", code.strip())
+            .select(select)
+            .eq("verify_slug", needle)
             .limit(1)
             .execute()
         )
         rows = getattr(response, "data", None) or []
+        if not rows:
+            # Kodi i lexueshëm (SIROTA-XXXX-XXXX)
+            response = (
+                client.table("certificates")
+                .select(select)
+                .eq("code", needle.upper())
+                .limit(1)
+                .execute()
+            )
+            rows = getattr(response, "data", None) or []
     except Exception:
         return _lookup_signed(code)
     if not rows:

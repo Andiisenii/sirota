@@ -58,6 +58,15 @@ class Config:
     CONTENT_LANGS = ("sq", "en", "mk")
     CERT_VALID_MONTHS = 12
 
+    # Emituesi i certifikatës (mund të ndryshohet me env var)
+    CERT_ISSUER = os.environ.get(
+        "CERT_ISSUER", "Sirota — trajnime për sigurinë kibernetike"
+    )
+    # Emri i personit/organizatës që nënshkruan certifikatën
+    CERT_SIGNER_NAME = os.environ.get("CERT_SIGNER_NAME", "")
+    # Kontakti i emituesit (shfaqet në PDF)
+    CERT_CONTACT = os.environ.get("CERT_CONTACT", CONTACT_EMAIL)
+
     MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # 8 MB (ngarkime dëshmish)
 
 

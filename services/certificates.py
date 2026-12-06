@@ -40,10 +40,12 @@ CERT_TEXTS = {
     "sponsor": {"sq": "Sponsorizuar nga", "en": "Sponsored by", "mk": "Спонзорирано од"},
     "signature": {"sq": "Drejtori i trajnimeve", "en": "Training Director", "mk": "Директор за обучение"},
     "validity": {
-        "sq": "Ky certifikatë është i vlefshëm për 12 muaj.",
-        "en": "This certificate is valid for 12 months.",
-        "mk": "Овој сертификат важи 12 месеци.",
+        "sq": "Ky certifikatë është i vlefshëm për {months} muaj.",
+        "en": "This certificate is valid for {months} months.",
+        "mk": "Овој сертификат важи {months} месеци.",
     },
+    "code_hint": {"sq": "Kodi", "en": "Code", "mk": "Код"},
+    "contact": {"sq": "Kontakt", "en": "Contact", "mk": "Контакт"},
 }
 
 
@@ -102,6 +104,30 @@ def _font(name: str = "SirotaSans") -> str:
         return name
     except Exception:
         return "Helvetica"
+
+
+
+def organization_name(organization_id: Optional[str]) -> str:
+    """Emri i organizatës sponsorizuese (bosh nëse s'ka ose s'ka gabim)."""
+    if not organization_id:
+        return ""
+    try:
+        from services.supabase_client import get_service_client
+
+        client = get_service_client()
+        if not client:
+            return ""
+        response = (
+            client.table("organizations")
+            .select("name")
+            .eq("id", organization_id)
+            .limit(1)
+            .execute()
+        )
+        rows = getattr(response, "data", None) or []
+    except Exception:
+        return ""
+    return (rows[0].get("name") or "") if rows else ""
 
 
 def make_code() -> str:
@@ -246,6 +272,10 @@ def build_certificate_pdf(
     verify_url: str,
     lang: str = "sq",
     sponsor: Optional[str] = None,
+    signer: Optional[str] = None,
+    contact: Optional[str] = None,
+    months: int = 12,
+    issuer: Optional[str] = None,
 ) -> bytes:
     """Krijon certifikatën PDF (bytes)."""
     from reportlab.lib import colors
@@ -304,7 +334,7 @@ def build_certificate_pdf(
     pdf.drawString(46 * mm, height - 46 * mm, "Sirota")
     pdf.setFillColor(muted)
     pdf.setFont(regular, 10)
-    pdf.drawString(46 * mm, height - 53 * mm, CERT_TEXTS["issuer"][lang])
+    pdf.drawString(46 * mm, height - 53 * mm, issuer or CERT_TEXTS["issuer"][lang])
 
     pdf.setFillColor(accent)
     pdf.setFont(bold, 26)
@@ -347,28 +377,41 @@ def build_certificate_pdf(
         pdf.setFont(bold, 12)
         pdf.drawCentredString(x, box_y + 6 * mm, value)
 
-    # ---- QR
+    # ---- QR + linku i verifikimit (i plotë, pa ndërprerje)
     qr_path = _make_qr(verify_url)
     if qr_path:
         pdf.drawImage(qr_path, 22 * mm, 26 * mm, 30 * mm, 30 * mm, preserveAspectRatio=True)
         pdf.setFillColor(muted)
         pdf.setFont(regular, 7.5)
-        pdf.drawString(56 * mm, 44 * mm, CERT_TEXTS["verify"][lang])
+        pdf.drawString(56 * mm, 46 * mm, CERT_TEXTS["verify"][lang])
         pdf.setFillColor(ink)
+        pdf.setFont(regular, 9)
+        short_link = verify_url.split("/verify/")[0].rstrip("/") + "/verify"
+        pdf.drawString(56 * mm, 40 * mm, short_link)
+        pdf.setFillColor(muted)
         pdf.setFont(regular, 8)
-        pdf.drawString(56 * mm, 38 * mm, verify_url[:56])
+        pdf.drawString(56 * mm, 35 * mm, f"{CERT_TEXTS['code_hint'][lang]}: {code}")
 
-    # ---- sponsor + nënshkrimi
+    # ---- sponsor + kontakt + vlefshmëria
     if sponsor:
         pdf.setFillColor(muted)
         pdf.setFont(regular, 9)
-        pdf.drawString(56 * mm, 30 * mm, f"{CERT_TEXTS['sponsor'][lang]}: {sponsor}")
+        pdf.drawString(56 * mm, 29 * mm, f"{CERT_TEXTS['sponsor'][lang]}: {sponsor}")
+    if contact:
+        pdf.setFillColor(muted)
+        pdf.setFont(regular, 8)
+        pdf.drawString(56 * mm, 24 * mm, f"{CERT_TEXTS['contact'][lang]}: {contact}")
     pdf.setFillColor(muted)
     pdf.setFont(regular, 8.5)
-    pdf.drawString(56 * mm, 24 * mm, CERT_TEXTS["validity"][lang])
+    pdf.drawString(56 * mm, 19 * mm, CERT_TEXTS["validity"][lang].format(months=months))
 
+    # ---- nënshkrimi
     pdf.setStrokeColor(colors.HexColor("#CFE0DA"))
     pdf.line(width - 70 * mm, 28 * mm, width - 28 * mm, 28 * mm)
+    if signer:
+        pdf.setFillColor(ink)
+        pdf.setFont(bold, 11)
+        pdf.drawRightString(width - 28 * mm, 31 * mm, signer)
     pdf.setFillColor(muted)
     pdf.setFont(regular, 8.5)
     pdf.drawRightString(width - 28 * mm, 23 * mm, CERT_TEXTS["signature"][lang])

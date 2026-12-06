@@ -103,3 +103,105 @@ def test_i18n_has_all_three_languages():
     for key in i18n.STRINGS:
         for lang in ("sq", "en", "mk"):
             assert i18n.t(key, lang=lang) != key, f"{key}/{lang} mungon"
+
+
+class _FakeResponse:
+    def __init__(self, data):
+        self.data = data
+
+
+class _FakeQuery:
+    """Stub minimal i Supabase-py për të testuar kërkimin e certifikatës."""
+
+    def __init__(self, row):
+        self.row = row
+        self.filters = {}
+
+    def select(self, *args, **kwargs):
+        return self
+
+    def eq(self, key, value):
+        self.filters[key] = value
+        return self
+
+    def limit(self, count):
+        return self
+
+    def execute(self):
+        if "verify_slug" in self.filters:
+            hit = self.filters["verify_slug"] == self.row["verify_slug"]
+            return _FakeResponse([self.row] if hit else [])
+        if "code" in self.filters:
+            hit = str(self.filters["code"]).upper() == self.row["code"]
+            return _FakeResponse([self.row] if hit else [])
+        return _FakeResponse([])
+
+
+class _FakeClient:
+    def __init__(self, row):
+        self.row = row
+
+    def table(self, name):
+        return _FakeQuery(self.row)
+
+
+def test_certificate_is_verifiable_with_the_human_code(monkeypatch):
+    """Kodi SIROTA-XXXX-XXXX (jo vetëm slug-u) duhet të gjëjë certifikatën."""
+    from services import supabase_client
+
+    row = {
+        "code": "SIROTA-A7K2-P9QX",
+        "verify_slug": "payload.signature",
+        "status": "valid",
+        "issued_at": "2026-12-06T00:00:00+00:00",
+        "expires_at": "2027-12-06T00:00:00+00:00",
+        "score": 97,
+        "revoked_reason": None,
+        "user_id": "user-1",
+        "course_id": "course-1",
+        "organization_id": None,
+        "courses": {"id": "course-1", "slug": "cyber-hygiene"},
+        "profiles": {"full_name": "Test Person"},
+    }
+    monkeypatch.setattr(
+        supabase_client, "get_service_client", lambda: _FakeClient(row)
+    )
+
+    app = create_app(Config)
+    app.config.update(TESTING=True)
+    with app.test_client() as test_client:
+        response = test_client.get("/verify?code=SIROTA-A7K2-P9QX")
+        assert response.status_code == 200
+        body = response.get_data(as_text=True)
+        assert "Test Person" in body, "certifikata nuk u gjet me kodin e lexueshëm"
+        assert "cyber-hygiene" in body or "Higjiena" in body
+
+
+def test_unknown_certificate_code_is_reported(monkeypatch):
+    from services import supabase_client
+
+    row = {
+        "code": "SIROTA-A7K2-P9QX",
+        "verify_slug": "payload.signature",
+        "status": "valid",
+        "issued_at": "2026-12-06T00:00:00+00:00",
+        "expires_at": "2027-12-06T00:00:00+00:00",
+        "score": 97,
+        "revoked_reason": None,
+        "user_id": "user-1",
+        "course_id": "course-1",
+        "organization_id": None,
+        "courses": {"id": "course-1", "slug": "cyber-hygiene"},
+        "profiles": {"full_name": "Test Person"},
+    }
+    monkeypatch.setattr(
+        supabase_client, "get_service_client", lambda: _FakeClient(row)
+    )
+
+    app = create_app(Config)
+    app.config.update(TESTING=True)
+    with app.test_client() as test_client:
+        response = test_client.get("/verify?code=SIROTA-ZZZZ-ZZZZ")
+        assert response.status_code == 200
+        body = response.get_data(as_text=True)
+        assert "Test Person" not in body, "kodi i panjohur nuk duhet të kthejë certifikatë"

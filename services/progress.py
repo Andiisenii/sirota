@@ -177,7 +177,8 @@ def _db_certificate(course_slug: str, user_id: str, lang: str = "sq") -> dict:
     try:
         response = (
             client.table("certificates")
-            .select("code, verify_slug, score, issued_at, expires_at, status, courses!inner(slug)")
+            .select("code, verify_slug, score, issued_at, expires_at, status, organization_id,"
+                   " courses!inner(slug, cert_valid_months)")
             .eq("user_id", user_id)
             .eq("courses.slug", course_slug)
             .limit(1)
@@ -199,9 +200,24 @@ def _db_certificate(course_slug: str, user_id: str, lang: str = "sq") -> dict:
                 break
     except Exception:
         title = ""
+    sponsor = ""
+    try:
+        from services.certificates import organization_name
+
+        sponsor = organization_name(row.get("organization_id"))
+    except Exception:
+        sponsor = ""
+    valid_months = 12
+    courses = row.get("courses") or {}
+    if isinstance(courses, list):
+        courses = courses[0] if courses else {}
+    if isinstance(courses, dict) and courses.get("cert_valid_months"):
+        valid_months = int(courses.get("cert_valid_months") or 12)
     return {
         "course_slug": course_slug,
         "course_title": title,
+        "sponsor": sponsor,
+        "valid_months": valid_months,
         "code": row.get("code"),
         "verify_slug": row.get("verify_slug"),
         "score": row.get("score") or 0,
