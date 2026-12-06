@@ -334,12 +334,33 @@
     boot();
   }
 })();
-/* ------------------------------------------- rikuperimi i fjalekalimit (Supabase) */
+/* ------------------------------------------- rikuperimi i fjalekalimit (Supabase)
+   Supabase e kthen linkun ose gabimin: tokeni vjen ne FRAGMENT (#access_token=...),
+   gabimi (link i skaduar/përdorur) vjen ne query ose fragment
+   (?error=access_denied&error_code=otp_expired). Te dyja rastet shkojnë te
+   /reset-password, që klienti të mos mbetetë në faqen kryesore pa udhëzim. */
 (function () {
   "use strict";
+  var path = window.location.pathname || "";
+  if (path.indexOf("/reset-password") !== -1) { return; }
+
   var hash = window.location.hash || "";
-  if (!hash || hash.indexOf("access_token") === -1) { return; }
-  if (window.location.pathname.indexOf("/reset-password") !== -1) { return; }
-  window.location.replace("/reset-password" + hash);
+  var hashParams = new URLSearchParams(hash.replace(/^#/, ""));
+  var queryParams = new URLSearchParams((window.location.search || "").replace(/^\?/, ""));
+
+  // 1) linku i rikuperimit (tokeni) -> /reset-password#access_token=...
+  if (hashParams.get("access_token")) {
+    window.location.replace("/reset-password" + hash);
+    return;
+  }
+
+  // 2) Supabase ktheu gabim -> /reset-password?expired=1 (mesazh i qartë + buton)
+  var code = hashParams.get("error_code") || hashParams.get("error") || "";
+  if (!code) {
+    code = queryParams.get("error_code") || queryParams.get("error") || "";
+  }
+  if (code.indexOf("otp_expired") !== -1 || code.indexOf("access_denied") !== -1) {
+    window.location.replace("/reset-password?expired=1");
+  }
 })();
 

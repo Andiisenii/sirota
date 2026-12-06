@@ -86,9 +86,14 @@ def current_public_url() -> str:
 
 
 def public_base_url(configured: str = "") -> str:
-    """URL-ja publike e appit — gjithmonë https në prod.
+    """URL-ja publike e appit — https në prod, hosti i kërkesës në zhvillim.
 
     Vër re: `request.host_url` pa ProxyFix jep 'http://' pas proxy-t.
+
+    Mësim (2026-12-06): në zhvillim lokal porti i app-it mund të ndryshojë
+    (3000, 5055...), prandaj përdoret hosti i kërkesës — ndryshe linku i
+    rivendosjes shkon te porti ku s'ka asgjë duke dëgjuar. Por vetëm për
+    localhost/127.0.0.1 (mbronjë ndaj host-header injection).
     """
     configured = (configured or "").strip()
     if configured.startswith("https://"):
@@ -101,6 +106,8 @@ def public_base_url(configured: str = "") -> str:
         url = ""
     if secure:
         return url
-    if configured.startswith("http://"):
-        return configured.rstrip("/")  # zhvillim lokal
-    return url
+    if url:
+        host = request.host.split(":")[0].lower()
+        if host in ("localhost", "127.0.0.1", "0.0.0.0", "[::1]"):
+            return url  # zhvillim lokal: porti i vërtetë i app-it
+    return configured.rstrip("/")

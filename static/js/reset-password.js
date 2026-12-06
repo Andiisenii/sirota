@@ -29,9 +29,34 @@
 
   var hash = window.location.hash || "";
   var token = "";
+  var errorCode = "";
   if (hash.length > 1) {
     var params = new URLSearchParams(hash.replace(/^#/, ""));
     token = params.get("access_token") || "";
+    errorCode = params.get("error_code") || params.get("error") || "";
+  }
+
+  var queryParams = new URLSearchParams((window.location.search || "").replace(/^\?/, ""));
+  var expiredFlag = queryParams.get("expired") === "1";
+  if (!errorCode) {
+    errorCode = queryParams.get("error_code") || queryParams.get("error") || "";
+  }
+  if (errorCode.indexOf("otp_expired") !== -1 || errorCode.indexOf("access_denied") !== -1) {
+    expiredFlag = true;
+  }
+
+  if (!token && (errorCode || expiredFlag)) {
+    // Supabase ktheu gabim (link i skaduar / i përdorur më parë).
+    var errorBox = document.getElementById("reset-error");
+    if (errorBox) {
+      errorBox.textContent = errorBox.getAttribute("data-message") || errorCode;
+      errorBox.hidden = false;
+    }
+    showInvalid();
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    return;
   }
 
   if (token) {

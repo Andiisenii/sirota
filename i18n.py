@@ -588,7 +588,7 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "forgot_send": ("Dërgo kërkesën", "Send the request", "Испрати баране"),
     "forgot_foot": ("Nëse fjalëkalimi juaj nuk ndryshohet — asgjë nuk preket.", "Your password does not change — nothing is touched.", "Лозинката не се меня — ништо не се донте."),
     "forgot_email_invalid": ("Shkruani një email të vlefshëm.", "Please enter a valid email.", "Внесете валиден е-пошта."),
-    "forgot_request_sent": ("Kërkesa u regjistrua. Administratori do t’ju dërgojë linkun me email.", "The request is registered. The administrator will send you the link by email.", "Бараката е зарегистрирана. Администраторот ёе ви ѓе поште линкот по е-пошта."),
+    "forgot_request_sent": ("Nëse email-i është i regjistruar, do të merrni një email nga Supabase me linkun për rivendosjen e fjalëkalimit.", "If the email is registered, you will receive an email from Supabase with a link to reset your password.", "Ако е-поштата е регистрирана, ќе добиете е-мејл од Supabase со линк за ресетирање на лозинката."),
 
     # ---------------------------------------------------------------- vendos fjalekalimin e ri
     "reset_title": ("Fjalëkalim i ri", "New password", "Нова лозинка"),
@@ -597,6 +597,7 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "reset_new_password": ("Fjalëkalimi i ri", "New password", "Нова лозинка"),
     "reset_repeat_password": ("Përsëriteni fjalëkalimin", "Repeat the password", "Повторете лозинката"),
     "reset_save": ("Ruaj fjalëkalimin", "Save the password", "Зачвай лозинката"),
+    "reset_link_expired": ("Linku ka skaduar ose është përdorur më parë. Kërkoni një të ri nga faqja e hyrjes.", "The link expired or was already used. Please request a new one from the login page.", "Линкот истече или веќе беше употребен. Побарајте нов од страницата за најава."),
     "reset_link_invalid": ("Linku është i vjetër ose i pavlefshëm. Kërkoni një link të ri.", "The link is expired or invalid. Please request a new one.", "Линкот е истекнат или невалиден. Прасите нов линк."),
     "reset_password_mismatch": ("Fjalëkalimet nuk përputhen.", "The passwords do not match.", "Лозинките не се совпадат."),
     "reset_failed": ("Nuk u arrit të ndryshohet fjalëkalimi. Kontaktoni administratorin.", "The password could not be changed. Contact the administrator.", "Лозинката не може да се пазримеши. Контактонте администраторон."),
@@ -615,7 +616,7 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "admin_reset_status_cancelled": ("Anulluar", "Cancelled", "Отказано"),
     "admin_reset_registered": ("I regjistruar", "Registered", "Регистриран"),
     "admin_reset_not_registered": ("Nuk është i regjistruar", "Not registered", "Не е регистриран"),
-    "admin_reset_send_link": ("Dërgo linkun", "Send the link", "Испрати линк"),
+    "admin_reset_send_link": ("Dërgo përsëri", "Resend", "Испрати повторно"),
     "admin_reset_cancel": ("Anullo", "Cancel", "Откази"),
     "admin_reset_sent_at": ("Dërgur më", "Sent at", "Излено во"),
     "admin_reset_link_ready": ("Linku gati — kopjo dhe dërgoje email-in: {link}", "Link ready — copy it and send the email: {link}", "Линкот е готов — копираіте и послтите е-поштан: {link}"),
@@ -629,7 +630,7 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "quiz_multi_notice_title": ("Kujdes: më shumë se një përgjigje e saktë", "Careful: more than one correct answer", "Внимание: повеёе од еден точен одговор"),
     "quiz_multi_notice_text": ("Kjo pyetje ka {count} përgjigje të sakta. Shënoni TË GJITHA — njëra e munguar e bën pyetjen të paplotë.", "This question has {count} correct answers. Tick ALL of them — one missing makes the question incomplete.", "Ова прашање има {count} точни одговори. Означете ги СИТЕ — еден недостак го пагужик."),
     "quiz_multi_missed": ("Kjo pyetje kishte {count} përgjigje të sakta — shënoni të gjitha për të qenit përgjigje e plotë.", "This question had {count} correct answers — tick them all for a complete answer.", "Ово прашање ките {count} точни одговори — означете ги СИТЕ за премхте пагуе."),
-    "admin_resets_supabase_note": ("Email-i i rivendosjes dërgohet nga SUPABASE (jo nga email-i juaj). Supabase dërgon vetëm te anëtarët e projektit dhe me limite të rrepta — nëse email-i nuk arrin, konfiguroni SMTP-në te Supabase (Authentication → SMTP).", "The reset email is sent by SUPABASE (not from your email). Supabase sends only to project members and with strict rate limits — if the email does not arrive, configure SMTP in Supabase (Authentication → SMTP).", "Емайли за ривендосце дëрготе апо SUPABASE (не апо е-поштан тене). Супабасе дërgon ветём te анётарё е проекти со строги лимите — ако емаили наррин, нетро SMTP те Supabase (Authentication → SMTP)."),
+    "admin_resets_supabase_note": ("Email-i i rivendosjes dërgohet AUTOMATIKISHT nga Supabase kur përdoruesi shkruan email-in te faqja /forgot-password — ju nuk ndërhyni. Emaili dërgohet vetëm te anëtarët e projektit dhe me limite të rrepta, prandaj nëse nuk arrin, shtypni Dërgo përsëri dhe jepini linkin manualisht. Email-i juaj nuk përdoret kurrë.", "The reset email is sent AUTOMATICALLY by Supabase when the user submits their email on the /forgot-password page — you do not intervene. Emails only go to project members and with strict rate limits, so if it does not arrive press Resend and pass the link manually. Your own email is never used.", "Емајлот за ресетирање се испраќа АВТОМАТСКИ од Supabase кога корисникот го внесува е-поштата на страницата /forgot-password — вие не интервенирате. Емајлите се испраќаат само до членовите на проектот и со строги ограничувања, па ако не пристигне, притиснете Испрати повторно и дајте го линкот рачно. Вашиот е-пошта никогаш не се користи."),
     "admin_reset_email_sent": ("Email-i u dërgua nga Supabase. Nëse nuk arrin te klienti, dërgoji manualisht këtë link: {link}", "The email was sent by Supabase. If it does not reach the customer, send this link manually: {link}", "Емајлот е испратен од Supabase. Ако не го достигне клиентот, испратете го рачно овој линк: {link}"),
 
     # ---------------------------------------------------------------- siguria

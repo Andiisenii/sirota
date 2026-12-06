@@ -55,8 +55,30 @@ def find_user_by_email(email: str) -> Optional[dict]:
     return rows[0] if rows else None
 
 
-def request_reset(email: str, note: str = "") -> tuple[bool, Optional[dict]]:
-    """Krijon kërkesën. Kthen (u_regjistrua, rreshti)."""
+def send_reset_email(email: str, base_url: str = "") -> bool:
+    """Dërgon email-in e rivendosjes NGA SUPABASE (jo nga email-i i administratorit).
+
+    Supabase e dërgon vetë; ne vetëm e thërrasim. Kthen True nëse u pranoi
+    kërkesën (email-i del brenda pak minutash).
+    """
+    client = _client()
+    email = (email or "").strip().lower()
+    if not client or not email:
+        return False
+    redirect_to = f"{(base_url or '').rstrip('/')}/reset-password"
+    try:
+        client.auth.reset_password_for_email(email, {"redirect_to": redirect_to})
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("password_reset: email-i i Supabase deshtoi (%s)", exc)
+        return False
+    return True
+
+
+def request_reset(email: str, note: str = "", base_url: str = "") -> tuple[bool, Optional[dict]]:
+    """Krijon kërkesën DHE e dërgon email-in automatikisht nga Supabase.
+
+    Kthen (u_regjistrua, rreshti). Rreshti ka status='sent' nëse email-i u dërgua.
+    """
     client = _client()
     if not client:
         return False, None
@@ -79,6 +101,17 @@ def request_reset(email: str, note: str = "") -> tuple[bool, Optional[dict]]:
     created = rows[0] if rows else {"email": email}
     created["registered"] = bool(user)
     created["user"] = user
+    if user:
+        # Email-i dërgohet AUTOMATIKISHT nga Supabase — pa ndërhyrje të adminit.
+        if send_reset_email(email, base_url):
+            try:
+                client.table("password_resets").update(
+                    {"status": "sent", "sent_at": _now().isoformat()}
+                ).eq("id", created.get("id")).execute()
+                created["status"] = "sent"
+                created["sent_at"] = _now().isoformat()
+            except Exception:
+                pass
     return True, created
 
 
@@ -123,7 +156,7 @@ def get_request(request_id: str) -> Optional[dict]:
 
 
 def send_link(request_id: str, admin_id: str = "", base_url: str = "") -> tuple[bool, str]:
-    """Dergon email-in e rivendosjes nga SUPABASE (jo nga email-i i administratorit).
+    """Dërgon përsëri emailin (nga Supabase) + krijon link fallback për dërgim manual.
 
     Kthen (ok, rezultati):
       "supabase|<link>"  → email-i u dërgua nga Supabase; linku është fallback-i
@@ -162,15 +195,9 @@ def send_link(request_id: str, admin_id: str = "", base_url: str = "") -> tuple[
         return False, "update_failed"
 
     # 2) email-i nga Supabase (redirect_to duhet të jetë në allow-list)
-    redirect_to = f"{base_url.rstrip('/')}/reset-password"
-    sent = False
-    try:
-        client.auth.reset_password_for_email(email, {"redirect_to": redirect_to})
-        sent = True
-    except Exception as exc:  # noqa: BLE001
-        current_app.logger.warning("password_reset: email-i i Supabase deshtoi (%s)", exc)
+    sent = send_reset_email(email, base_url)
 
-    link = f"{base_url.rstrip('/')}/reset-password?token={token}"
+    link = base_url.rstrip("/") + "/reset-password?" + "token=" + token
     return True, ("supabase|" + link) if sent else link
 
 

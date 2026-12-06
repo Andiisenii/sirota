@@ -98,10 +98,16 @@ def forgot_password_post():
         flash(i18n.t("forgot_email_invalid"), "error")
         return redirect(url_for("auth.forgot_password"))
     from services import password_reset
+    from services.http_security import current_public_url
 
-    password_reset.request_reset(email)
-    # Mesazh i njëjtë gjithmonë (nuk zbulosh nëse email-i ekziston).
-    flash(i18n.t("forgot_request_sent"), "ok")
+    # Kërkesa regjistrohet DHE email-i dërgohet AUTOMATIKISHT nga Supabase
+    # (vetëm nëse email-i është i regjistruar).
+    _, created = password_reset.request_reset(email, base_url=current_public_url())
+    if created and created.get("registered"):
+        flash(i18n.t("forgot_request_sent"), "ok")
+    else:
+        # Mesazh i njëjtë gjithmonë (nuk zbulosh nëse email-i ekziston).
+        flash(i18n.t("forgot_request_sent"), "ok")
     return redirect(url_for("auth.login"))
 
 
