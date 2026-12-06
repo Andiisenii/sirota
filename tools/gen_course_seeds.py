@@ -27,6 +27,55 @@ NAMESPACE = uuid.UUID("6f9d1c26-1f6e-4a3f-9d64-6d2c1a4e9b70")
 LANGS = ("sq", "en", "mk")
 DB = ROOT / "db"
 
+# Nivelet (basics | intermediate | advanced) per modul.
+# Andrea: "basic/medium/advanced edhe për fëmijët" — çdo kurs ka një shteg
+# nga bazat te ato të avancuara.
+LEVELS = {
+    "cyber-hygiene": {
+        "m1-bazat": "basics",
+        "m2-fjalekalimet": "basics",
+        "m3-pajisjet": "intermediate",
+        "m4-rrjetet": "intermediate",
+        "m5-te-dhenat": "advanced",
+    },
+    "phishing-social-engineering": {
+        "m1-mesazhet": "basics",
+        "m2-teknikat": "intermediate",
+        "m3-mbrojtja": "advanced",
+        "m4-organizata": "advanced",
+    },
+    "device-network-security": {
+        "m1-pajisjet": "basics",
+        "m2-rrjetet": "intermediate",
+        "m3-tedhenat": "advanced",
+        "m4-hyrja": "advanced",
+    },
+    "security-for-families": {
+        "m1-femijet": "basics",
+        "m2-familja": "basics",
+        "m3-shkolla": "intermediate",
+        "m4-gjuha": "advanced",
+    },
+    "siguria-kibernetike-femijet-6-10": {
+        "m1-bota-digital": "basics",
+        "m2-rregullat-e-mia": "basics",
+        "m3-mbrojtja": "basics",
+    },
+    "siguria-kibernetike-femijet-11-14": {
+        "m4-mesazhet": "basics",
+        "m5-pajisjet": "intermediate",
+        "m6-bota-e-madhe": "advanced",
+    },
+}
+
+
+def module_level(course_slug: str, module_slug: str, fallback: str = "basics") -> str:
+    """Niveli i modulit (LEVELS ka prioritet mbi metadata-në e kursit)."""
+    meta_level = LEVELS.get(course_slug, {}).get(module_slug)
+    if meta_level:
+        return meta_level
+    return fallback
+
 
 def det(course: str, kind: str, key: str) -> str:
     return str(uuid.uuid5(NAMESPACE, f"sirota:{course}:{kind}:{key}"))
@@ -111,19 +160,24 @@ def build_course(course_slug: str) -> str:
     # ---------------------------------------------------------------- modulet
     modules = meta.get("modules") or []
     add("-- ----------------------------------------------------------------------- modulet")
-    add("insert into public.modules (id, course_id, sort_order)")
-    add("select v.id, c.id, v.sort_order")
+    add("insert into public.modules (id, course_id, sort_order, level)")
+    add("select v.id, c.id, v.sort_order, v.level")
     add("from (values")
     rows = [
-        f"  ({q(det(course_slug, 'module', m['slug']))}::uuid, {i})"
+        "  ({id}::uuid, {order}, {level})".format(
+            id=q(det(course_slug, 'module', m['slug'])),
+            order=i,
+            level=q(m.get("level") or module_level(course_slug, m['slug'])),
+        )
         for i, m in enumerate(modules, start=1)
     ]
     add(",\n".join(rows))
-    add(") as v(id, sort_order)")
+    add(") as v(id, sort_order, level)")
     add("cross join (select id from public.courses where slug = %s) c" % q(course_slug))
     add("on conflict (id) do update")
     add("  set course_id  = excluded.course_id,")
-    add("      sort_order = excluded.sort_order;")
+    add("      sort_order = excluded.sort_order,")
+    add("      level      = excluded.level;")
     add("")
 
     add("-- ---------------------------------------------------------- module_translations")
@@ -145,7 +199,11 @@ def build_course(course_slug: str) -> str:
     # ------------------------------------------------------------- leksionet
     lessons = []
     for module in modules:
-        mod = importlib.import_module(f"services.courses.{course_slug}.{module['slug']}")
+        try:
+            mod = importlib.import_module(f"services.courses.{course_slug}.{module['slug']}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"  KUJDES: {course_slug}/{module['slug']} nuk ekziston ende ({exc}) - u anashkalua")
+            continue
         for lesson in mod.LESSONS:
             item = dict(lesson)
             item["_module"] = module["slug"]
@@ -153,25 +211,30 @@ def build_course(course_slug: str) -> str:
 
     add("-- --------------------------------------------------------------------- leksionet")
     add("insert into public.lessons")
-    add("  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status)")
-    add("select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, false, true, 'draft'")
+    add("  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status, level, illustration)")
+    add("select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, v.is_kids, true, 'draft', v.level, v.illustration")
     add("from (values")
     rows = []
     for lesson in lessons:
         rows.append(
-            "  ({id}::uuid, {mid}::uuid, {slug}, {order}, {dur})".format(
+            "  ({id}::uuid, {mid}::uuid, {slug}, {order}, {dur}, {kids}, {level}, {illus})".format(
                 id=q(det(course_slug, "lesson", lesson["slug"])),
                 mid=q(det(course_slug, "module", lesson["_module"])),
                 slug=q(lesson["slug"]),
                 order=int(lesson.get("index", 1)),
                 dur=int(lesson.get("duration_min", 6)),
+                kids="true" if (lesson.get("is_kids") or str(meta.get("audience", "")).startswith("kids")) else "false",
+                level=q(lesson.get("level") or module_level(course_slug, lesson["_module"])),
+                illus=q(lesson.get("illustration")),
             )
         )
     add(",\n".join(rows))
-    add(") as v(id, module_id, slug, sort_order, duration_min)")
+    add(") as v(id, module_id, slug, sort_order, duration_min, is_kids, level, illustration)")
     add("on conflict (module_id, slug) do update")
     add("  set sort_order   = excluded.sort_order,")
-    add("      duration_min = excluded.duration_min;")
+    add("      duration_min = excluded.duration_min,")
+    add("      level        = excluded.level,")
+    add("      illustration = excluded.illustration;")
     add("")
 
     add("-- ---------------------------------------------------------- lesson_translations")
@@ -302,7 +365,10 @@ def build_course(course_slug: str) -> str:
     # Pyetjet e provimit vijnë nga lista EXAM e çdo moduli (5 pyetje për modul).
     exam = []
     for module in modules:
-        mod = importlib.import_module(f"services.courses.{course_slug}.{module['slug']}")
+        try:
+            mod = importlib.import_module(f"services.courses.{course_slug}.{module['slug']}")
+        except Exception:  # noqa: BLE001
+            continue
         exam.extend(getattr(mod, "EXAM", []) or [])
 
     add("-- ------------------------------------------------------------ exam_questions")
@@ -406,6 +472,8 @@ def build_course(course_slug: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--only", action="append", default=[],
+                        help="shkruaj vetemm kete kurs (mund te përsëritet)")
     args = parser.parse_args()
 
     courses_dir = ROOT / "services" / "courses"
@@ -413,6 +481,9 @@ def main() -> int:
         p.name for p in courses_dir.iterdir()
         if p.is_dir() and (p / "course.py").exists()
     )
+    if args.only:
+        wanted = set(args.only)
+        slugs = [s for s in slugs if s in wanted]
     if not slugs:
         print("Nuk u gjet asnjë kurs i ri.")
         return 0

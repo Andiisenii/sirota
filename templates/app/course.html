@@ -27,6 +27,7 @@
       <div class="panel reveal">
         <div class="panel-head">
           <h2>{{ module.title or t('course_modules', n=module.index) }}</h2>
+          <span class="pill pill-gold">{{ t('level_label') }}: {{ t('level_' ~ (module.level or 'basics')) }}</span>
           <span class="pill">{{ t('module_progress', done=module.done, total=module.lessons | length) }}</span>
         </div>
         <div class="panel-body">
@@ -39,7 +40,10 @@
                     {% if state.completed %}✓{% else %}{{ loop.index }}{% endif %}
                   </span>
                   <span class="lesson-name">{{ item.title }}</span>
-                  <span class="lesson-meta">{{ t('lesson_read_time', n=item.duration_min) }}</span>
+                  <span class="lesson-meta">
+                    <span class="pill pill-sm">{{ t('level_' ~ (item.level or 'basics')) }}</span>
+                    {{ t('lesson_read_time', n=item.duration_min) }}
+                  </span>
                 </a>
               </li>
             {% endfor %}

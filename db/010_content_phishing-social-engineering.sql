@@ -27,18 +27,19 @@ on conflict (course_id, lang) do update
       description_md = excluded.description_md;
 
 -- ----------------------------------------------------------------------- modulet
-insert into public.modules (id, course_id, sort_order)
-select v.id, c.id, v.sort_order
+insert into public.modules (id, course_id, sort_order, level)
+select v.id, c.id, v.sort_order, v.level
 from (values
-  ('5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 1),
-  ('ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 2),
-  ('a936926c-5535-5883-b857-4759478f9d6d'::uuid, 3),
-  ('334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 4)
-) as v(id, sort_order)
+  ('5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 1, 'basics'),
+  ('ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 2, 'intermediate'),
+  ('a936926c-5535-5883-b857-4759478f9d6d'::uuid, 3, 'advanced'),
+  ('334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 4, 'advanced')
+) as v(id, sort_order, level)
 cross join (select id from public.courses where slug = 'phishing-social-engineering') c
 on conflict (id) do update
   set course_id  = excluded.course_id,
-      sort_order = excluded.sort_order;
+      sort_order = excluded.sort_order,
+      level      = excluded.level;
 
 -- ---------------------------------------------------------- module_translations
 insert into public.module_translations (module_id, lang, title, intro_md)
@@ -61,25 +62,27 @@ on conflict (module_id, lang) do update set title = excluded.title;
 
 -- --------------------------------------------------------------------- leksionet
 insert into public.lessons
-  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status)
-select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, false, true, 'draft'
+  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status, level, illustration)
+select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, v.is_kids, true, 'draft', v.level, v.illustration
 from (values
-  ('5810806a-b835-5d35-9769-9134b1b0d43d'::uuid, '5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 'email-phishing-shenjat', 1, 6),
-  ('463067c1-8eff-509d-86e9-603483ace6f2'::uuid, '5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 'domeni-dhe-lidhja', 2, 6),
-  ('fba0e254-9c1a-59f2-a5c1-56cd7b8a8006'::uuid, '5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 'vishing-dhe-smishing', 3, 6),
-  ('ed48ceed-8085-5cb3-9473-0b6143e7cf7e'::uuid, 'ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 'urgjenca-dhe-frika', 1, 7),
-  ('2b8727d5-8823-5fcc-a042-00428de998a0'::uuid, 'ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 'zri-i-autoritetit', 2, 7),
-  ('b89317d9-8f04-5d00-ab37-a2c5d7a259da'::uuid, 'ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 'pretexting-dhe-qr', 3, 8),
-  ('c937da73-962c-5697-8e6c-1860f48bf1a9'::uuid, 'a936926c-5535-5883-b857-4759478f9d6d'::uuid, 'verifikimi-i-kerave', 1, 6),
-  ('bec8d85f-fb38-5744-b858-cdcaaf93242f'::uuid, 'a936926c-5535-5883-b857-4759478f9d6d'::uuid, 'mesazhi-dyshimt-raportimi', 2, 6),
-  ('f259b358-2256-562e-b1c6-3995df2d5c91'::uuid, 'a936926c-5535-5883-b857-4759478f9d6d'::uuid, 'filtrat-edukimi-ndihma', 3, 6),
-  ('fe3936ce-da28-5dfd-a156-f1b81fd17e7c'::uuid, '334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 'klikimi-dhe-nderprerja', 1, 7),
-  ('6b67bf4d-b523-5a3c-8a08-301798f452d2'::uuid, '334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 'raportimi-dhe-fakturat', 2, 7),
-  ('2c8ec417-5af7-528f-baaa-dd803817d075'::uuid, '334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 'stafi-politikat-kostoja', 3, 7)
-) as v(id, module_id, slug, sort_order, duration_min)
+  ('5810806a-b835-5d35-9769-9134b1b0d43d'::uuid, '5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 'email-phishing-shenjat', 1, 6, false, 'basics', ''),
+  ('463067c1-8eff-509d-86e9-603483ace6f2'::uuid, '5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 'domeni-dhe-lidhja', 2, 6, false, 'basics', ''),
+  ('fba0e254-9c1a-59f2-a5c1-56cd7b8a8006'::uuid, '5ee67b4f-4282-55f3-835e-05146f50d07c'::uuid, 'vishing-dhe-smishing', 3, 6, false, 'basics', ''),
+  ('ed48ceed-8085-5cb3-9473-0b6143e7cf7e'::uuid, 'ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 'urgjenca-dhe-frika', 1, 7, false, 'intermediate', ''),
+  ('2b8727d5-8823-5fcc-a042-00428de998a0'::uuid, 'ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 'zri-i-autoritetit', 2, 7, false, 'intermediate', ''),
+  ('b89317d9-8f04-5d00-ab37-a2c5d7a259da'::uuid, 'ffdaa404-67be-5a8c-bac9-8ca091f991e5'::uuid, 'pretexting-dhe-qr', 3, 8, false, 'intermediate', ''),
+  ('c937da73-962c-5697-8e6c-1860f48bf1a9'::uuid, 'a936926c-5535-5883-b857-4759478f9d6d'::uuid, 'verifikimi-i-kerave', 1, 6, false, 'advanced', ''),
+  ('bec8d85f-fb38-5744-b858-cdcaaf93242f'::uuid, 'a936926c-5535-5883-b857-4759478f9d6d'::uuid, 'mesazhi-dyshimt-raportimi', 2, 6, false, 'advanced', ''),
+  ('f259b358-2256-562e-b1c6-3995df2d5c91'::uuid, 'a936926c-5535-5883-b857-4759478f9d6d'::uuid, 'filtrat-edukimi-ndihma', 3, 6, false, 'advanced', ''),
+  ('fe3936ce-da28-5dfd-a156-f1b81fd17e7c'::uuid, '334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 'klikimi-dhe-nderprerja', 1, 7, false, 'advanced', ''),
+  ('6b67bf4d-b523-5a3c-8a08-301798f452d2'::uuid, '334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 'raportimi-dhe-fakturat', 2, 7, false, 'advanced', ''),
+  ('2c8ec417-5af7-528f-baaa-dd803817d075'::uuid, '334d3dba-e731-5773-b065-3f7049b8f1e6'::uuid, 'stafi-politikat-kostoja', 3, 7, false, 'advanced', '')
+) as v(id, module_id, slug, sort_order, duration_min, is_kids, level, illustration)
 on conflict (module_id, slug) do update
   set sort_order   = excluded.sort_order,
-      duration_min = excluded.duration_min;
+      duration_min = excluded.duration_min,
+      level        = excluded.level,
+      illustration = excluded.illustration;
 
 -- ---------------------------------------------------------- lesson_translations
 insert into public.lesson_translations (lesson_id, lang, title, body_md, objectives_md)

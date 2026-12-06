@@ -27,18 +27,19 @@ on conflict (course_id, lang) do update
       description_md = excluded.description_md;
 
 -- ----------------------------------------------------------------------- modulet
-insert into public.modules (id, course_id, sort_order)
-select v.id, c.id, v.sort_order
+insert into public.modules (id, course_id, sort_order, level)
+select v.id, c.id, v.sort_order, v.level
 from (values
-  ('652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 1),
-  ('bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 2),
-  ('751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 3),
-  ('52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 4)
-) as v(id, sort_order)
+  ('652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 1, 'basics'),
+  ('bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 2, 'basics'),
+  ('751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 3, 'intermediate'),
+  ('52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 4, 'advanced')
+) as v(id, sort_order, level)
 cross join (select id from public.courses where slug = 'security-for-families') c
 on conflict (id) do update
   set course_id  = excluded.course_id,
-      sort_order = excluded.sort_order;
+      sort_order = excluded.sort_order,
+      level      = excluded.level;
 
 -- ---------------------------------------------------------- module_translations
 insert into public.module_translations (module_id, lang, title, intro_md)
@@ -61,25 +62,27 @@ on conflict (module_id, lang) do update set title = excluded.title;
 
 -- --------------------------------------------------------------------- leksionet
 insert into public.lessons
-  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status)
-select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, false, true, 'draft'
+  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status, level, illustration)
+select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, v.is_kids, true, 'draft', v.level, v.illustration
 from (values
-  ('6c93b280-4226-5a04-a5b0-bd7ebbfb6b44'::uuid, '652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 'rregullat-e-orarit-dhe-pamjes', 1, 7),
-  ('ebc556b7-2d4c-5356-aa81-9815da39c0a9'::uuid, '652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 'kerkimet-dhe-lojrat-online', 2, 7),
-  ('8809a692-8dbc-5141-8f75-caa0e9a63449'::uuid, '652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 'phishing-te-femijet-dhe-kontrolli-prinderor', 3, 7),
-  ('59a7c535-072c-5d71-b1a1-16267f28b508'::uuid, 'bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 'familja-nje-llogari-me-mbrojtje', 1, 6),
-  ('4846e6a5-e4ea-53fa-8e50-7c143d90c767'::uuid, 'bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 'ndarja-llogarive-familjare', 2, 7),
-  ('48d3b5cb-1cd0-5f7c-8539-35669fb4dc82'::uuid, 'bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 'telefoni-femijes-kontrolli-prinderor', 3, 7),
-  ('4609b6b3-d452-59aa-a09e-464706b4d18f'::uuid, '751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 'pajisjet-dhe-rrenojia-ne-shkolle', 1, 7),
-  ('53864467-61dd-5f3b-a8a3-2a3edb91e52a'::uuid, '751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 'mesuesi-dhe-rregullat-e-klases', 2, 7),
-  ('182af68a-720d-57a2-bdc1-a50e7c275bae'::uuid, '751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 'komunikimi-dhe-incidentet-ne-shkolle', 3, 7),
-  ('cad1cab5-d4d9-5828-9f45-ae3fede6cb24'::uuid, '52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 'biseda-e-pare-siguria', 1, 6),
-  ('1a6992be-1905-5382-8e9a-c41c42bae8dc'::uuid, '52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 'kur-femija-t-thot-ndryshim', 2, 7),
-  ('b2d40be9-01d6-5cd8-a01f-2c25dff804c0'::uuid, '52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 'rregullat-qe-ndryshohen', 3, 7)
-) as v(id, module_id, slug, sort_order, duration_min)
+  ('6c93b280-4226-5a04-a5b0-bd7ebbfb6b44'::uuid, '652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 'rregullat-e-orarit-dhe-pamjes', 1, 7, false, 'basics', ''),
+  ('ebc556b7-2d4c-5356-aa81-9815da39c0a9'::uuid, '652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 'kerkimet-dhe-lojrat-online', 2, 7, false, 'basics', ''),
+  ('8809a692-8dbc-5141-8f75-caa0e9a63449'::uuid, '652d9771-9d22-5f95-9749-2910cbf11e47'::uuid, 'phishing-te-femijet-dhe-kontrolli-prinderor', 3, 7, false, 'basics', ''),
+  ('59a7c535-072c-5d71-b1a1-16267f28b508'::uuid, 'bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 'familja-nje-llogari-me-mbrojtje', 1, 6, false, 'basics', ''),
+  ('4846e6a5-e4ea-53fa-8e50-7c143d90c767'::uuid, 'bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 'ndarja-llogarive-familjare', 2, 7, false, 'basics', ''),
+  ('48d3b5cb-1cd0-5f7c-8539-35669fb4dc82'::uuid, 'bbe3c469-a2bd-5786-8bc5-2dfc816aca82'::uuid, 'telefoni-femijes-kontrolli-prinderor', 3, 7, false, 'basics', ''),
+  ('4609b6b3-d452-59aa-a09e-464706b4d18f'::uuid, '751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 'pajisjet-dhe-rrenojia-ne-shkolle', 1, 7, false, 'intermediate', ''),
+  ('53864467-61dd-5f3b-a8a3-2a3edb91e52a'::uuid, '751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 'mesuesi-dhe-rregullat-e-klases', 2, 7, false, 'intermediate', ''),
+  ('182af68a-720d-57a2-bdc1-a50e7c275bae'::uuid, '751e185b-f186-5bbd-86c3-433ca98536f7'::uuid, 'komunikimi-dhe-incidentet-ne-shkolle', 3, 7, false, 'intermediate', ''),
+  ('cad1cab5-d4d9-5828-9f45-ae3fede6cb24'::uuid, '52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 'biseda-e-pare-siguria', 1, 6, false, 'advanced', ''),
+  ('1a6992be-1905-5382-8e9a-c41c42bae8dc'::uuid, '52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 'kur-femija-t-thot-ndryshim', 2, 7, false, 'advanced', ''),
+  ('b2d40be9-01d6-5cd8-a01f-2c25dff804c0'::uuid, '52422f82-aff1-5a62-b660-4359fbb88a10'::uuid, 'rregullat-qe-ndryshohen', 3, 7, false, 'advanced', '')
+) as v(id, module_id, slug, sort_order, duration_min, is_kids, level, illustration)
 on conflict (module_id, slug) do update
   set sort_order   = excluded.sort_order,
-      duration_min = excluded.duration_min;
+      duration_min = excluded.duration_min,
+      level        = excluded.level,
+      illustration = excluded.illustration;
 
 -- ---------------------------------------------------------- lesson_translations
 insert into public.lesson_translations (lesson_id, lang, title, body_md, objectives_md)

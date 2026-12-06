@@ -190,8 +190,10 @@ def check_course(slug: str, problems: list[str], only_module: str | None = None)
         if len(exam) < MIN_EXAM_QUESTIONS:
             problems.append(f"{slug}: exami ka {len(exam)} pyetje (min {MIN_EXAM_QUESTIONS})")
         tf = sum(1 for q in exam if isinstance(q, dict) and q.get("type") == "true_false")
-        if tf < 5:
-            problems.append(f"{slug}: exami ka {tf} pyetje true_false (min 5)")
+        # minimumi 1 true_false per modul (kursi mbledh EXAM-et e moduleve)
+        min_tf = max(1, len(modules))
+        if tf < min_tf:
+            problems.append(f"{slug}: exami ka {tf} pyetje true_false (min {min_tf})")
         for index, question in enumerate(exam, start=1):
             check_question(question, f"{slug}.exam.q{index}", problems)
     else:

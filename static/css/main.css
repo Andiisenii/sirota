@@ -1131,3 +1131,85 @@ pre, .mono { overflow-x: auto; max-width: 100%; }
 .result-item.is-right { border-left: 3px solid var(--accent); }
 .result-item.is-partial { border-left: 3px solid var(--gold); }
 .result-answer { background: var(--accent-soft); padding: 10px 12px; border-radius: var(--radius-sm); }
+
+/* ------------------------------------------- media e mësimit (video/ilustrim) */
+.lesson-video-player {
+  width: 100%;
+  max-height: 62vh;
+  border-radius: 12px;
+  background: #10262b;
+  display: block;
+}
+
+.lesson-illustration {
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.lesson-illustration img {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(26, 42, 49, .12);
+}
+
+.lesson-illustration figcaption {
+  font-size: .82rem;
+  color: var(--muted, #6b7e88);
+  margin-top: 8px;
+}
+
+.story-list {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+
+.story-list li {
+  line-height: 1.5;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lesson-story .story-list li {
+  opacity: .45;
+  transition: opacity .3s ease;
+}
+
+.lesson-story .story-list li.is-active {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.story-progress {
+  height: 6px;
+  border-radius: 4px;
+  background: var(--line, #e3ebe8);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.story-progress span {
+  display: block;
+  height: 100%;
+  width: 25%;
+  border-radius: 4px;
+  background: var(--accent, #2f8c7d);
+  transition: width .4s ease;
+}
+
+.pill-sm {
+  font-size: .72rem;
+  padding: 2px 8px;
+}
+
+.lesson-meta .pill {
+  margin-right: 8px;
+}

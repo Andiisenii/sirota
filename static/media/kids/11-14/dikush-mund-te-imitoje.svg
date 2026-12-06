@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Ilustrim mësimi">
+  <rect width="800" height="450" fill="#F6FAF8"/>
+  <style>
+    .anim-bob { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-spin { animation: spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-pulse { animation: pulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-arm { animation: wave 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 50%; }
+    .anim-twinkle { animation: twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-glow { animation: glow 3.6s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity: .5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes wave { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
+    @keyframes twinkle { 0%,100% { opacity: .55; transform: scale(.9) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(12deg); } }
+    @keyframes glow { 0%,100% { opacity: .95; } 50% { opacity: .7; } }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-bob, .anim-spin, .anim-pulse, .anim-arm, .anim-twinkle, .anim-glow { animation: none; }
+    }
+  </style>
+  <g transform="translate(230,190) scale(1.05)">
+    <path d="M-40 -12 q40 -22 80 0 q-6 30 -40 30 q-34 0 -40 -30Z" fill="#E2725B" opacity="0.9"/>
+    <circle cx="-16" cy="0" r="5" fill="#FFFFFF"/>
+    <circle cx="16" cy="0" r="5" fill="#FFFFFF"/>
+    <path d="M-14 16 q14 8 28 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(430,190) scale(0.9)">
+    <rect x="-64" y="-40" width="128" height="80" rx="10" fill="#FFFFFF" stroke="#1A2A31" stroke-width="3"/>
+    <circle cx="-34" cy="-6" r="18" fill="#7FB3D5"/>
+    <path d="M-52 28 q18 -18 36 0Z" fill="#7FB3D5"/>
+    <rect x="-6" y="-18" width="52" height="8" rx="4" fill="#6B7E88" opacity="0.5"/>
+    <rect x="-6" y="-2" width="40" height="8" rx="4" fill="#6B7E88" opacity="0.5"/>
+    <rect x="-6" y="14" width="46" height="8" rx="4" fill="#E2725B" opacity="0.55"/>
+  </g>
+  <g transform="translate(620,190) scale(0.95)">
+    <circle r="30" fill="#8C6BB1"/>
+    <path d="M-11 -8 a11 11 0 1 1 11 11 v6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="0" cy="19" r="4" fill="#FFFFFF"/>
+  </g>
+  </svg>

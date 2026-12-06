@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Ilustrim mësimi">
+  <rect width="800" height="450" fill="#F6FAF8"/>
+  <g transform="translate(400,150) scale(0.7)">
+    <circle r="56" fill="#7FB3D5" stroke="#1F6B60" stroke-width="4"/>
+    <ellipse rx="24" ry="56" fill="none" stroke="#1F6B60" stroke-width="3"/>
+    <path d="M-56 0 h112 M-48 -26 h96 M-48 26 h96" stroke="#1F6B60" stroke-width="3" fill="none"/>
+  </g>
+  <g transform="translate(190,250) scale(1.25,1.25)">
+    <rect x="-26" y="46" width="20" height="46" rx="9" fill="#1A2A31"/>
+    <rect x="6" y="46" width="20" height="46" rx="9" fill="#1A2A31"/>
+    <rect x="-34" y="-6" width="68" height="58" rx="20" fill="#2F8C7D"/>
+    <rect x="-44" y="4" width="14" height="40" rx="7" fill="#F4B942"/>
+    <rect x="30" y="4" width="14" height="40" rx="7" fill="#F4B942"/>
+    <circle cx="0" cy="-34" r="30" fill="#F4B942"/>
+    <path d="M-30 -40 q30 -26 60 0 q-30 -12 -60 0Z" fill="#1A2A31"/>
+    <circle cx="-10" cy="-34" r="3.6" fill="#1A2A31"/>
+    <circle cx="10" cy="-34" r="3.6" fill="#1A2A31"/>
+    <path d="M-9 -22 q9 8 18 0" stroke="#1A2A31" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <g>
+    <rect x="280" y="300" width="92" height="62" rx="8" fill="#1A2A31"/>
+    <rect x="286" y="306" width="80" height="50" rx="5" fill="#8C6BB1"/>
+    <rect x="310" y="362" width="30" height="8" rx="4" fill="#6B7E88"/>
+  </g>
+  <g transform="translate(610,250) scale(-1.25,1.25)">
+    <rect x="-26" y="46" width="20" height="46" rx="9" fill="#1A2A31"/>
+    <rect x="6" y="46" width="20" height="46" rx="9" fill="#1A2A31"/>
+    <rect x="-34" y="-6" width="68" height="58" rx="20" fill="#2F8C7D"/>
+    <rect x="-44" y="4" width="14" height="40" rx="7" fill="#7FB3D5"/>
+    <rect x="30" y="4" width="14" height="40" rx="7" fill="#7FB3D5"/>
+    <circle cx="0" cy="-34" r="30" fill="#7FB3D5"/>
+    <path d="M-30 -40 q30 -26 60 0 q-30 -12 -60 0Z" fill="#1A2A31"/>
+    <circle cx="-10" cy="-34" r="3.6" fill="#1A2A31"/>
+    <circle cx="10" cy="-34" r="3.6" fill="#1A2A31"/>
+    <path d="M-9 -22 q9 8 18 0" stroke="#1A2A31" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M0 -60 L46 -42 V2 q0 44 -46 62 q-46 -18 -46 -62 V-42 Z" transform="translate(400,300) scale(0.8)" fill="#2F8C7D"/>
+  <path d="M-16 0 l12 14 l24 -28" transform="translate(400,300) scale(0.8)" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(520,120) scale(0.7)">
+    <path d="M-26 -4 v-14 a26 26 0 0 1 52 0 v14" fill="none" stroke="#6B7E88" stroke-width="8" stroke-linecap="round"/>
+    <rect x="-38" y="-6" width="76" height="60" rx="12" fill="#2F8C7D"/>
+    <circle cx="0" cy="20" r="8" fill="#FFFFFF"/>
+    <rect x="-4" y="24" width="8" height="16" rx="4" fill="#FFFFFF"/>
+  </g>
+  </svg>

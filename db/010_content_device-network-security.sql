@@ -27,18 +27,19 @@ on conflict (course_id, lang) do update
       description_md = excluded.description_md;
 
 -- ----------------------------------------------------------------------- modulet
-insert into public.modules (id, course_id, sort_order)
-select v.id, c.id, v.sort_order
+insert into public.modules (id, course_id, sort_order, level)
+select v.id, c.id, v.sort_order, v.level
 from (values
-  ('c75eed15-9591-5895-8085-4128d6726959'::uuid, 1),
-  ('3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 2),
-  ('e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 3),
-  ('63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 4)
-) as v(id, sort_order)
+  ('c75eed15-9591-5895-8085-4128d6726959'::uuid, 1, 'basics'),
+  ('3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 2, 'intermediate'),
+  ('e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 3, 'advanced'),
+  ('63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 4, 'advanced')
+) as v(id, sort_order, level)
 cross join (select id from public.courses where slug = 'device-network-security') c
 on conflict (id) do update
   set course_id  = excluded.course_id,
-      sort_order = excluded.sort_order;
+      sort_order = excluded.sort_order,
+      level      = excluded.level;
 
 -- ---------------------------------------------------------- module_translations
 insert into public.module_translations (module_id, lang, title, intro_md)
@@ -61,25 +62,27 @@ on conflict (module_id, lang) do update set title = excluded.title;
 
 -- --------------------------------------------------------------------- leksionet
 insert into public.lessons
-  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status)
-select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, false, true, 'draft'
+  (id, module_id, slug, sort_order, duration_min, passing_score, is_kids, is_required, content_status, level, illustration)
+select v.id, v.module_id, v.slug, v.sort_order, v.duration_min, 80, v.is_kids, true, 'draft', v.level, v.illustration
 from (values
-  ('4306bed1-3b18-5e83-9fd4-7d665e68f6c6'::uuid, 'c75eed15-9591-5895-8085-4128d6726959'::uuid, 'perditesimet-e-sigurise', 1, 6),
-  ('c4d4d44f-cd32-5084-b584-b5f6e13e8e5c'::uuid, 'c75eed15-9591-5895-8085-4128d6726959'::uuid, 'aplikacionet-dhe-burimet-e-besueshme', 2, 6),
-  ('761d657e-a7bd-5400-aef2-3ea8d71ac839'::uuid, 'c75eed15-9591-5895-8085-4128d6726959'::uuid, 'bllokimi-kriptimi-dhe-baterija', 3, 7),
-  ('36434493-db64-5099-9040-64f6bbe3626c'::uuid, '3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 'rrjetet-publike', 1, 6),
-  ('01ac74a3-9728-540b-a194-f373983864f4'::uuid, '3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 'rrjeti-reme-dhe-vpn', 2, 7),
-  ('5959b904-772d-59c9-82eb-c0529733fed9'::uuid, '3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 'routeri-hotspoti-dhe-puna', 3, 7),
-  ('b33aea20-687b-54c2-8e44-262e9f9559b4'::uuid, 'e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 'te-dhenat-sensitive', 1, 6),
-  ('70ae609f-a497-557a-8a55-07b07d861a03'::uuid, 'e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 'backupet-321', 2, 7),
-  ('fa56b876-5769-5d32-8d02-078ab0a9f09d'::uuid, 'e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 'pajisjet-e-dhena-jashte', 3, 6),
-  ('5d044396-9941-5139-8263-8c575adadb02'::uuid, '63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 'hyrja-fizike-pajisjet', 1, 6),
-  ('80ac719e-61c0-550c-addc-069cf2ef255c'::uuid, '63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 'kercenimet-nga-brenda', 2, 6),
-  ('4289eeaa-f45a-52e2-9563-3cafe0ed68d2'::uuid, '63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 'siguria-fizike-dhe-ransomware', 3, 7)
-) as v(id, module_id, slug, sort_order, duration_min)
+  ('4306bed1-3b18-5e83-9fd4-7d665e68f6c6'::uuid, 'c75eed15-9591-5895-8085-4128d6726959'::uuid, 'perditesimet-e-sigurise', 1, 6, false, 'basics', ''),
+  ('c4d4d44f-cd32-5084-b584-b5f6e13e8e5c'::uuid, 'c75eed15-9591-5895-8085-4128d6726959'::uuid, 'aplikacionet-dhe-burimet-e-besueshme', 2, 6, false, 'basics', ''),
+  ('761d657e-a7bd-5400-aef2-3ea8d71ac839'::uuid, 'c75eed15-9591-5895-8085-4128d6726959'::uuid, 'bllokimi-kriptimi-dhe-baterija', 3, 7, false, 'basics', ''),
+  ('36434493-db64-5099-9040-64f6bbe3626c'::uuid, '3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 'rrjetet-publike', 1, 6, false, 'intermediate', ''),
+  ('01ac74a3-9728-540b-a194-f373983864f4'::uuid, '3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 'rrjeti-reme-dhe-vpn', 2, 7, false, 'intermediate', ''),
+  ('5959b904-772d-59c9-82eb-c0529733fed9'::uuid, '3cd5c86d-a461-5657-b910-3858eebaa079'::uuid, 'routeri-hotspoti-dhe-puna', 3, 7, false, 'intermediate', ''),
+  ('b33aea20-687b-54c2-8e44-262e9f9559b4'::uuid, 'e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 'te-dhenat-sensitive', 1, 6, false, 'advanced', ''),
+  ('70ae609f-a497-557a-8a55-07b07d861a03'::uuid, 'e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 'backupet-321', 2, 7, false, 'advanced', ''),
+  ('fa56b876-5769-5d32-8d02-078ab0a9f09d'::uuid, 'e8e0214e-f7cf-5b9c-b4b6-5759262ac8d6'::uuid, 'pajisjet-e-dhena-jashte', 3, 6, false, 'advanced', ''),
+  ('5d044396-9941-5139-8263-8c575adadb02'::uuid, '63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 'hyrja-fizike-pajisjet', 1, 6, false, 'advanced', ''),
+  ('80ac719e-61c0-550c-addc-069cf2ef255c'::uuid, '63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 'kercenimet-nga-brenda', 2, 6, false, 'advanced', ''),
+  ('4289eeaa-f45a-52e2-9563-3cafe0ed68d2'::uuid, '63e61f4e-bdca-54d2-890e-6b0b269ac753'::uuid, 'siguria-fizike-dhe-ransomware', 3, 7, false, 'advanced', '')
+) as v(id, module_id, slug, sort_order, duration_min, is_kids, level, illustration)
 on conflict (module_id, slug) do update
   set sort_order   = excluded.sort_order,
-      duration_min = excluded.duration_min;
+      duration_min = excluded.duration_min,
+      level        = excluded.level,
+      illustration = excluded.illustration;
 
 -- ---------------------------------------------------------- lesson_translations
 insert into public.lesson_translations (lesson_id, lang, title, body_md, objectives_md)

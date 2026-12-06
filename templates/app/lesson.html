@@ -8,7 +8,59 @@
       <span class="eyebrow"><a class="link-underline" href="{{ url_for('learner.course', slug=lesson.course_slug | default('cyber-hygiene')) }}">{{ lesson.module_title }}</a></span>
       <h1>{{ lesson.title }}</h1>
       <p class="lead">{{ t('lesson_read_time', n=lesson.duration_min) }}</p>
+      <p class="pill-row">
+        <span class="pill">{{ t('level_label') }}: {{ t('level_' ~ lesson.level) }}</span>
+        {% if lesson.illustration %}<span class="pill">{{ t('lesson_illustration') }}</span>{% endif %}
+        {% if lesson.video and lesson.video.get('url') %}<span class="pill">{{ t('lesson_video') }}</span>{% endif %}
+      </p>
     </div>
+
+    {% if lesson.video and lesson.video.get('url') %}
+      <div class="panel reveal lesson-video">
+        <div class="panel-head"><h2>{{ lesson.video.get('title') or t('lesson_video') }}</h2></div>
+        <div class="panel-body">
+          <video class="lesson-video-player" controls preload="none"
+                 {% if lesson.video.get('poster') %}poster="{{ url_for('static', filename='media/' ~ lesson.video.get('poster')) }}"{% endif %}>
+            <source src="{{ url_for('static', filename='media/' ~ lesson.video.get('url')) }}" type="video/mp4">
+          </video>
+          <p class="hint">{{ t('lesson_video_hint') }}</p>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if lesson.illustration or lesson.storyboard %}
+      <div class="panel reveal lesson-story" id="lesson-story"
+           data-autoplay="{{ '1' if lesson.storyboard | length > 1 else '0' }}">
+        <div class="panel-head">
+          <h2>{{ t('lesson_storyboard') }}</h2>
+          {% if lesson.storyboard | length > 1 %}
+            <button class="btn btn-sm btn-ghost" type="button" id="story-toggle"
+                    data-play="{{ t('story_play') }}" data-pause="{{ t('story_pause') }}">
+              {{ t('story_pause') }}
+            </button>
+          {% endif %}
+        </div>
+        <div class="panel-body">
+          {% if lesson.illustration %}
+            <figure class="lesson-illustration">
+              <img id="story-image" src="{{ url_for('static', filename='media/' ~ lesson.illustration) }}"
+                   alt="{{ lesson.title }}" loading="lazy">
+            </figure>
+          {% endif %}
+          {% if lesson.storyboard %}
+            <ol class="story-list" id="story-list">
+              {% for panel in lesson.storyboard %}
+                <li data-step="{{ loop.index }}"
+                    class="{{ 'is-active' if loop.first else '' }}">
+                  {{ panel if panel is string else panel.get('t', '') }}
+                </li>
+              {% endfor %}
+            </ol>
+            <div class="story-progress" aria-hidden="true"><span id="story-bar"></span></div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
 
     {% if lesson.objectives %}
       <div class="panel reveal">

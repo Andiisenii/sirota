@@ -131,6 +131,29 @@ def _db_quiz(client, lesson_id: str, lang: str) -> list:
     return quiz
 
 
+
+def _pick_video(videos: list, lang: str) -> dict:
+    """Videoja e leksionit për gjuhën aktuale (fallback: sq)."""
+    items = [v for v in (videos or []) if v]
+    if not items:
+        return {}
+    for item in items:
+        if item.get("lang") == lang:
+            return item
+    for item in items:
+        if item.get("lang") == "sq":
+            return item
+    return items[0]
+
+
+def _storyboard(videos: list, lang: str) -> list:
+    """Panelet e historisë (storyboard) për gjuhën aktuale."""
+    video = _pick_video(videos, lang)
+    story = video.get("storyboard") or {}
+    if isinstance(story, list):
+        return story
+    return list(story.get(lang) or story.get("sq") or [])
+
 def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
     client = get_service_client()
     if not client:
@@ -139,8 +162,10 @@ def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
         response = (
             client.table("lessons")
             .select("id, slug, module_id, sort_order, duration_min, passing_score, is_kids,"
+                    " level, illustration,"
                     " lesson_translations(lang, title, body_md, objectives_md),"
-                    " modules!inner(id, sort_order, course_id, courses!inner(slug),"
+                    " lesson_videos(lang, url, poster, duration_s, title, storyboard),"
+                    " modules!inner(id, sort_order, level, course_id, courses!inner(slug),"
                     " module_translations(title, lang))")
             .eq("modules.courses.slug", course_slug)
             # NB: PostgREST nuk pranon 'modules.sort_order' (PGRST100) — duhet 'modules(sort_order)'
@@ -172,6 +197,10 @@ def _db_lessons(course_slug: str, lang: str) -> Optional[list[dict]]:
                 "duration_min": row.get("duration_min", 5),
                 "passing_score": row.get("passing_score", 80),
                 "is_kids": row.get("is_kids", False),
+                "level": row.get("level") or module.get("level") or "basics",
+                "illustration": row.get("illustration") or "",
+                "video": _pick_video(row.get("lesson_videos") or [], lang),
+                "storyboard": _storyboard(row.get("lesson_videos") or [], lang),
                 "title": lesson_text.get("title") or row.get("slug"),
                 "objectives": _objectives(lesson_text.get("objectives_md") or ""),
                 "body_md": lesson_text.get("body_md") or "",
@@ -190,8 +219,10 @@ def _db_lesson(slug: str, lang: str) -> Optional[dict]:
         response = (
             client.table("lessons")
             .select("id, slug, module_id, sort_order, duration_min, passing_score, is_kids,"
+                    " level, illustration,"
                     " lesson_translations(lang, title, body_md, objectives_md),"
-                    " modules!inner(id, sort_order, course_id, courses!inner(slug),"
+                    " lesson_videos(lang, url, poster, duration_s, title, storyboard),"
+                    " modules!inner(id, sort_order, level, course_id, courses!inner(slug),"
                     " module_translations(title, lang))")
             .eq("slug", slug)
             .limit(1)
@@ -220,6 +251,10 @@ def _db_lesson(slug: str, lang: str) -> Optional[dict]:
         "duration_min": row.get("duration_min", 5),
         "passing_score": row.get("passing_score", 80),
         "is_kids": row.get("is_kids", False),
+        "level": row.get("level") or module.get("level") or "basics",
+        "illustration": row.get("illustration") or "",
+        "video": _pick_video(row.get("lesson_videos") or [], lang),
+        "storyboard": _storyboard(row.get("lesson_videos") or [], lang),
         "title": lesson_text.get("title") or row.get("slug"),
         "objectives": _objectives(lesson_text.get("objectives_md") or ""),
         "body_md": lesson_text.get("body_md") or "",
@@ -290,6 +325,7 @@ def group_by_module(lessons: list[dict]) -> list[dict]:
                 "slug": key,
                 "title": lesson.get("module_title") or "",
                 "index": lesson.get("module_index", 0),
+                "level": lesson.get("level") or "basics",
                 "lessons": [],
             }
             index[key] = module

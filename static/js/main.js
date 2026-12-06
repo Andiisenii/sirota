@@ -208,6 +208,56 @@
   }
 
   /* ---------------------------------------------------------- hash + smooth */
+  /* ------------------------------------------- 'video' i historisë së leksionit
+     Ilustrimi i animuar + 4 panele të historisë që ndërrohen si në video. */
+  function initLessonStory() {
+    var box = document.getElementById("lesson-story");
+    if (!box) { return; }
+    var list = document.getElementById("story-list");
+    var bar = document.getElementById("story-bar");
+    var toggle = document.getElementById("story-toggle");
+    if (!list) { return; }
+    var items = list.querySelectorAll("li[data-step]");
+    if (!items.length) { return; }
+    var index = 0;
+    var playing = box.getAttribute("data-autoplay") === "1";
+    var timer = null;
+    var STEP_MS = 7000;
+
+    function show(next) {
+      index = (next + items.length) % items.length;
+      for (var i = 0; i < items.length; i += 1) {
+        items[i].classList.toggle("is-active", i === index);
+      }
+      if (bar) { bar.style.width = (((index + 1) / items.length) * 100) + "%"; }
+    }
+
+    function schedule() {
+      if (timer) { window.clearInterval(timer); timer = null; }
+      if (playing) { timer = window.setInterval(function () { show(index + 1); }, STEP_MS); }
+    }
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        playing = !playing;
+        toggle.textContent = playing
+          ? (toggle.getAttribute("data-pause") || "Pause")
+          : (toggle.getAttribute("data-play") || "Play");
+        schedule();
+      });
+    }
+
+    list.addEventListener("click", function (event) {
+      var item = event.target.closest ? event.target.closest("li[data-step]") : null;
+      if (!item) { return; }
+      show(parseInt(item.getAttribute("data-step"), 10) - 1);
+      schedule();
+    });
+
+    show(0);
+    schedule();
+  }
+
   function initAnchors() {
     document.addEventListener("click", function (event) {
       var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
@@ -323,6 +373,7 @@
     initAccordions();
     initToc();
     initAnchors();
+    initLessonStory();
     initCopy();
     initTheme();
     initProgress();
