@@ -53,6 +53,18 @@
                 {% if cert.score %}
                   <div><dt>{{ t('quiz_score') }}</dt><dd>{{ cert.score }}%</dd></div>
                 {% endif %}
+                {% if cert.duration_min %}
+                  <div><dt>{{ t('cert_hours') }}</dt><dd>{{ '%.1f'|format(cert.duration_min / 60) }} h</dd></div>
+                {% endif %}
+                {% if cert.certificate_type %}
+                  <div>
+                    <dt>{{ t('cert_type') }}</dt>
+                    <dd>{% if cert.certificate_type == 'distinction' %}{{ t('cert_type_distinction') }}{% else %}{{ t('cert_type_completion') }}{% endif %}</dd>
+                  </div>
+                {% endif %}
+                {% if cert.serial %}
+                  <div><dt>{{ t('cert_serial') }}</dt><dd>{{ cert.serial }}</dd></div>
+                {% endif %}
               </dl>
             {% endif %}
             {% if cert.demo %}

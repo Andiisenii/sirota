@@ -365,6 +365,38 @@
     });
   }
 
+  /* --------------------------------------------------- PWA: service worker */
+  function initServiceWorker() {
+    if (!("serviceWorker" in navigator)) { return; }
+    var loggedIn = (document.body && document.body.getAttribute("data-logged-in")) === "1";
+    try {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function () {
+        /* Pas logout-it: pastro faqet e ruajtura (p.sh. emri i përdoruesit). */
+        if (!loggedIn && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: "clear-pages" });
+        }
+      }).catch(function () { });
+    } catch (err) {
+      /* injoro */
+    }
+  }
+
+  /* --------------------------------------------- shiriti "offline" (PWA) */
+  function initOfflineBanner() {
+    var banner = document.getElementById("offline-banner");
+    if (!banner) { return; }
+    function sync() {
+      if (navigator.onLine === false) {
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
+      }
+    }
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    sync();
+  }
+
   function boot() {
     initNav();
     initHeader();
@@ -377,6 +409,8 @@
     initCopy();
     initTheme();
     initProgress();
+    initOfflineBanner();
+    initServiceWorker();
   }
 
   if (document.readyState === "loading") {

@@ -46,7 +46,45 @@ CERT_TEXTS = {
     },
     "code_hint": {"sq": "Kodi", "en": "Code", "mk": "Код"},
     "contact": {"sq": "Kontakt", "en": "Contact", "mk": "Контакт"},
+    "hours": {"sq": "Kohë trajnimi", "en": "Training hours", "mk": "Часови на обука"},
+    "serial": {"sq": "Nr. serial", "en": "Serial no.", "mk": "Сериски број"},
+    "type_completion": {
+        "sq": "Certifikatë përfundimi kursi",
+        "en": "Course completion certificate",
+        "mk": "Сертификат за завршен курс",
+    },
+    "type_distinction": {
+        "sq": "Certifikatë me dallim",
+        "en": "Certificate with distinction",
+        "mk": "Сертификат со пофекност",
+    },
+    "legal_note": {
+        "sq": "Certifikata dëshmon përfundimin e kursit dhe nuk zëvendëson trajnimin e detyrueshëm profesional.",
+        "en": "This certificate confirms course completion and does not replace mandatory professional training.",
+        "mk": "Сертификатот го потврдува завршувањето на курсот и не го заменува задолжителното професионално обучение.",
+    },
 }
+
+# Llojet e certifikatës
+TYPE_COMPLETION = "completion"
+TYPE_DISTINCTION = "distinction"
+DISTINCTION_SCORE = 90  # >= 90% → "me dallim"
+
+
+def certificate_type(score: int) -> str:
+    """Lloji i certifikatës sipas rezultatit."""
+    try:
+        value = int(score)
+    except (TypeError, ValueError):
+        return TYPE_COMPLETION
+    return TYPE_DISTINCTION if value >= DISTINCTION_SCORE else TYPE_COMPLETION
+
+
+def make_serial(code: str, issued: Optional[datetime] = None) -> str:
+    """Numri serial i certifikatës: SR-{vite}-{kod pa prefiks}."""
+    year = (issued or datetime.now(timezone.utc)).year
+    body = (code or "").replace("SIROTA-", "").replace("-", "")
+    return f"SR-{year}-{body}" if body else f"SR-{year}"
 
 
 def register_fonts() -> None:
@@ -145,6 +183,8 @@ def create_certificate(
     score: int = 0,
     lang: str = "sq",
     months: int = 12,
+    duration_min: int = 0,
+    cert_type: str = "",
 ) -> Optional[dict]:
     """Lëshon certifikatën në DB (service key). Kthen rreshtin ose None.
 
@@ -179,6 +219,8 @@ def create_certificate(
     issued = datetime.now(timezone.utc)
     expires = issued + timedelta(days=31 * (months or 12))
     code = make_code()
+    serial = make_serial(code, issued)
+    cert_type = cert_type or certificate_type(score)
     verify_slug = make_verify_slug(
         {
             "c": course_slug or course_title,
@@ -202,6 +244,9 @@ def create_certificate(
                     "expires_at": expires.isoformat(),
                     "status": "valid",
                     "score": score,
+                    "duration_min": int(duration_min or 0),
+                    "certificate_type": cert_type,
+                    "serial": serial,
                 }
             )
             .execute()
@@ -276,6 +321,10 @@ def build_certificate_pdf(
     contact: Optional[str] = None,
     months: int = 12,
     issuer: Optional[str] = None,
+    duration_min: int = 0,
+    serial: str = "",
+    cert_type: str = "",
+    legal_note: str = "",
 ) -> bytes:
     """Krijon certifikatën PDF (bytes)."""
     from reportlab.lib import colors
@@ -338,7 +387,13 @@ def build_certificate_pdf(
 
     pdf.setFillColor(accent)
     pdf.setFont(bold, 26)
-    pdf.drawCentredString(width / 2, height - 62 * mm, CERT_TEXTS["title"][lang])
+    pdf.drawCentredString(width / 2, height - 64 * mm, CERT_TEXTS["title"][lang])
+
+    # ---- lloji i certifikatës (përfundim / me dallim) — badge lart djathtas
+    type_key = "type_distinction" if cert_type == TYPE_DISTINCTION else "type_completion"
+    pdf.setFillColor(accent)
+    pdf.setFont(bold, 10)
+    pdf.drawRightString(width - 28 * mm, height - 45 * mm, CERT_TEXTS[type_key][lang])
 
     # ---- emri
     pdf.setFillColor(muted)
@@ -365,17 +420,23 @@ def build_certificate_pdf(
     cells = [
         (CERT_TEXTS["score"][lang], f"{score}%"),
         (CERT_TEXTS["date"][lang], issued_at),
-        (CERT_TEXTS["code"][lang], code),
     ]
-    cell_w = (width - 140 * mm) / 3
+    if duration_min:
+        hours = duration_min / 60.0
+        hours_text = f"{hours:.1f}".rstrip("0").rstrip(".")
+        cells.append((CERT_TEXTS["hours"][lang], f"{hours_text} h"))
+    cells.append((CERT_TEXTS["code"][lang], code))
+    cell_w = (width - 140 * mm) / len(cells)
     for index, (label, value) in enumerate(cells):
         x = 70 * mm + cell_w * index + cell_w / 2
         pdf.setFillColor(muted)
-        pdf.setFont(regular, 9)
+        pdf.setFont(regular, 8.5)
         pdf.drawCentredString(x, box_y + 13 * mm, label)
         pdf.setFillColor(ink)
-        pdf.setFont(bold, 12)
+        pdf.setFont(bold, 10 if len(value) > 14 else 12)
         pdf.drawCentredString(x, box_y + 6 * mm, value)
+
+    # ---- lloji i certifikatës (përfundim / me dallim) — vendosur lart djathtas
 
     # ---- QR + linku i verifikimit (i plotë, pa ndërprerje)
     qr_path = _make_qr(verify_url)
@@ -396,14 +457,24 @@ def build_certificate_pdf(
     if sponsor:
         pdf.setFillColor(muted)
         pdf.setFont(regular, 9)
-        pdf.drawString(56 * mm, 29 * mm, f"{CERT_TEXTS['sponsor'][lang]}: {sponsor}")
+        pdf.drawString(56 * mm, 30 * mm, f"{CERT_TEXTS['sponsor'][lang]}: {sponsor}")
     if contact:
         pdf.setFillColor(muted)
         pdf.setFont(regular, 8)
-        pdf.drawString(56 * mm, 24 * mm, f"{CERT_TEXTS['contact'][lang]}: {contact}")
+        pdf.drawString(56 * mm, 25.5 * mm, f"{CERT_TEXTS['contact'][lang]}: {contact}")
     pdf.setFillColor(muted)
     pdf.setFont(regular, 8.5)
-    pdf.drawString(56 * mm, 19 * mm, CERT_TEXTS["validity"][lang].format(months=months))
+    validity_line = CERT_TEXTS["validity"][lang].format(months=months)
+    if serial:
+        validity_line = f"{validity_line}  ·  {CERT_TEXTS['serial'][lang]}: {serial}"
+    pdf.drawString(56 * mm, 22.5 * mm, validity_line)
+
+    # ---- shënimi ligjor (i konfigurueshëm)
+    note = legal_note or CERT_TEXTS["legal_note"][lang]
+    if note:
+        pdf.setFillColor(muted)
+        pdf.setFont(regular, 6.5)
+        pdf.drawCentredString(width / 2, 16.5 * mm, note)
 
     # ---- nënshkrimi
     pdf.setStrokeColor(colors.HexColor("#CFE0DA"))

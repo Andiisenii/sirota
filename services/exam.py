@@ -388,16 +388,18 @@ def issue_certificate_for(user_id: str, course_id: str, score: int) -> Optional[
     title = ""
     slug = ""
     months = 12
+    duration_min = 0
     try:
         for item in content.list_courses(lang, published_only=False):
             if item.get("id") == course_id:
                 title = item.get("title") or ""
                 slug = item.get("slug") or ""
                 months = int(item.get("cert_valid_months") or 12)
+                duration_min = int(item.get("duration_min") or 0)
                 break
     except Exception:
         title = ""
-    return create_certificate(
+    certificate = create_certificate(
         user_id,
         course_id,
         title,
@@ -405,7 +407,22 @@ def issue_certificate_for(user_id: str, course_id: str, score: int) -> Optional[
         score=score,
         lang=lang,
         months=months,
+        duration_min=duration_min,
     )
+    if certificate:
+        try:
+            from services import audit
+
+            audit.log_event(
+                "certificate.issue",
+                actor_id=user_id,
+                entity="certificate",
+                entity_id=certificate.get("id"),
+                meta={"course_id": course_id, "score": score, "code": certificate.get("code")},
+            )
+        except Exception:
+            pass
+    return certificate
 
 
 def _parse_dt(value: Any) -> Optional[datetime]:

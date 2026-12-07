@@ -371,6 +371,10 @@ def certificate_pdf(slug: str):
         contact=(config.get("CERT_CONTACT") or config.get("CONTACT_EMAIL") or ""),
         months=int(certificate.get("valid_months") or 12),
         issuer=(config.get("CERT_ISSUER") or "").strip() or None,
+        duration_min=int(certificate.get("duration_min") or 0),
+        serial=certificate.get("serial") or "",
+        cert_type=certificate.get("certificate_type") or "completion",
+        legal_note=(config.get("CERT_LEGAL_NOTE") or "").strip(),
     )
     return send_file(
         io.BytesIO(data),

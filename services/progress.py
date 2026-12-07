@@ -178,6 +178,7 @@ def _db_certificate(course_slug: str, user_id: str, lang: str = "sq") -> dict:
         response = (
             client.table("certificates")
             .select("code, verify_slug, score, issued_at, expires_at, status, organization_id,"
+                   " duration_min, certificate_type, serial,"
                    " courses!inner(slug, cert_valid_months)")
             .eq("user_id", user_id)
             .eq("courses.slug", course_slug)
@@ -224,6 +225,9 @@ def _db_certificate(course_slug: str, user_id: str, lang: str = "sq") -> dict:
         "issued_at": str(row.get("issued_at") or "")[:10],
         "expires_at": str(row.get("expires_at") or "")[:10],
         "status": row.get("status") or "valid",
+        "duration_min": row.get("duration_min") or 0,
+        "certificate_type": row.get("certificate_type") or "completion",
+        "serial": row.get("serial") or "",
         "lang": lang,
     }
 
@@ -289,12 +293,19 @@ def issue_certificate(course_slug: str, course_title: str, score: int, lang: str
 
     from datetime import datetime, timedelta, timezone
 
-    from services.certificates import make_code, make_verify_slug
+    from services.certificates import (
+        certificate_type,
+        make_code,
+        make_serial,
+        make_verify_slug,
+    )
 
     issued = datetime.now(timezone.utc)
     months = int(course.get("cert_valid_months") or 12)
     expires = issued + timedelta(days=31 * months)
     code = make_code()
+    serial = make_serial(code, issued)
+    cert_type = certificate_type(score)
     # Slug-u i verifikimit duhet të jetë UNIQUE për çdo certifikatë → përmban edhe kodin.
     verify_slug = make_verify_slug(
         {
@@ -317,6 +328,9 @@ def issue_certificate(course_slug: str, course_title: str, score: int, lang: str
                 "expires_at": expires.isoformat(),
                 "status": "valid",
                 "score": score,
+                "duration_min": int(course.get("duration_min") or 0),
+                "certificate_type": cert_type,
+                "serial": serial,
             }
         ).execute()
     except Exception:
@@ -331,6 +345,9 @@ def issue_certificate(course_slug: str, course_title: str, score: int, lang: str
         "issued_at": issued.strftime("%d.%m.%Y"),
         "expires_at": expires.strftime("%d.%m.%Y"),
         "status": "valid",
+        "duration_min": int(course.get("duration_min") or 0),
+        "certificate_type": cert_type,
+        "serial": serial,
         "lang": lang,
     }
 

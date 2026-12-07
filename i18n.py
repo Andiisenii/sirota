@@ -413,7 +413,7 @@ STRINGS: dict[str, tuple[str, str, str]] = {
     "exam_result_invalid": ("Provi u bë i pavlefshëm për shkelje të rregullave. Certifikata nuk lëshohet.", "The attempt became invalid because rules were broken. No certificate is issued.", "Испитот стана неважечки поради прекршување на правилата. Не се издава сертификат."),
     "exam_score": ("Pikët: {score}%", "Score: {score}%", "Број на поени: {score}%"),
     "exam_violation_title": ("Shkeljet e regjistruara", "Recorded violations", "Запишани прекршувања"),
-    "exam_violation_warning": ("U regjistrua një shkelje e rregullave. Përpjekja e provit mund të bëhet e pavlefshëm dhe certifikata të mos lëshohet.", "A rule violation was recorded. The exam attempt may become invalid and no certificate will be issued.", "Се забележа прекршување на правилата. Обидот на испитот може да стане неважечки и да не се издаде сертификат."),
+    "exam_violation_warning": ("Kujdes: kjo shkelje u regjistrua. Provi vazhdon, por shkeljet e tepërta e bëjnë të pavlefshëm.", "Warning: this violation was recorded. The exam continues, but too many violations invalidate it.", "Внимание: ова прекршување е запишано. Испитот продолжува, но премногу прекршувања го неважечки."),
     "exam_violation_copy": ("Kopje ose ngjitje (copy-paste)", "Copy or paste", "Копирање или лепење"),
     "exam_violation_tab": ("Ndërrim tabi ose dritares", "Tab or window switch", "Менување јазиче или прозорец"),
     "exam_time_up": ("Koha mbaroi — provi u dorëzua automatikisht.", "Time is up — the exam was submitted automatically.", "Времето истече — испитот беше автоматски предаден."),
@@ -648,6 +648,25 @@ STRINGS: dict[str, tuple[str, str, str]] = {
         "The session was not recognised — it may have expired. Please try again.",
         "Сесијата не беше препознаена — можеби е истекла. Обидете се повторно.",
     ),
+    # --- shtuar nga patch 2026-12-07 (audit + certifikatat + provi) ---
+    "admin_audit": ('Regjistri i veprimeve', 'Audit trail', 'Регистар на дејствията'),
+    "admin_audit_lead": ('Çdo veprim i administratorit regjistrohet me zinxhir hash - i verifikueshem dhe i padryshueshem.', 'Every administrator action is recorded in a hash chain - verifiable and tamper-evident.', 'Секое дејствие на администраторот се запишува во hash-верига - проверливо и непроменливо.'),
+    "admin_audit_chain_ok": ('Zinxhiri i hash-eve OK', 'Hash chain OK', 'Веригата на хеш-ови е во ред'),
+    "admin_audit_chain_broken": ('Zinxhiri i hash-eve është i prishur', 'Hash chain is broken', 'Веригата на хеш-ови е оштетедена'),
+    "admin_audit_events": ('ngjarje të kontrolluara', 'events checked', 'настани проверени'),
+    "admin_audit_events_total": ('ngjarje gjithsej', 'events in total', 'вкупно настани'),
+    "admin_audit_all_actions": ('Të gjitha veprimet', 'All actions', 'Сите дејствия'),
+    "admin_audit_action": ('Veprimi', 'Action', 'Дејствие'),
+    "admin_audit_entity": ('Objekti', 'Entity', 'Објект'),
+    "admin_audit_details": ('Detajet', 'Details', 'Детали'),
+    "cert_type_completion": ('Certifikatë përfundimi kursi', 'Course completion certificate', 'Сертификат за завршен курс'),
+    "cert_type_distinction": ('Certifikatë me dallim', 'Certificate with distinction', 'Сертификат со пофекност'),
+    "cert_hours": ('Kohë trajnimi', 'Training hours', 'Часови на обука'),
+    "cert_serial": ('Nr. seriale', 'Serial no.', 'Сериски број'),
+    "cert_legal_note": ('Certifikata dëshmon përfundimin e kursit dhe nuk zëvendëson trajnimin e detyrueshëm profesional.', 'This certificate confirms course completion and does not replace mandatory professional training.', 'Сертификатот го потврдува завршувањето на курсот и не го заменува задолжителното професионално обучение.'),
+
+    "cert_type": ('Lloji i certifikatës', 'Certificate type', 'Тип на сертификат'),
+    "offline_banner": ('Offline — po shfaqet versioni i ruajtur (leksionet e hapura më parë).', 'Offline — showing the saved version (lessons you opened before).', 'Офлај — се прикажува зачуваната верзија (претходно отворени часови).'),
 }
 
 # renditja e çelësave sipas gjuhës për kontroll të shpejtë

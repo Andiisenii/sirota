@@ -13,8 +13,10 @@
   <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </head>
-<body>
+<body data-logged-in="{{ '1' if user else '0' }}">
 <a class="skip-link" href="#main">{{ t('skip_content') }}</a>
+
+<div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>{{ t('offline_banner') }}</div>
 
 <header class="site-header">
   <div class="inner">

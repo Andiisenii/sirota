@@ -31,6 +31,14 @@ def create_app(config: type | None = None) -> Flask:
     def health():
         return {"status": "ok", "app": "sirota", "version": __version__}
 
+    @app.get("/sw.js")
+    def service_worker():
+        """Service worker në rrënjë → scope "/" (me header Service-Worker-Allowed)."""
+        response = app.send_static_file("sw.js")
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
     return app
 
 

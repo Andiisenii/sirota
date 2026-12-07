@@ -33,10 +33,14 @@
   var csrfToken = csrfMeta ? (csrfMeta.getAttribute("content") || "") : "";
 
   /* ------------------------------------------------------- raporti i shkeljes */
-  function showWarning() {
+  function showWarning(count, limit) {
     var box = document.getElementById("exam-violation-warning");
     if (!box) { return; }
-    box.textContent = box.getAttribute("data-message") || "";
+    var message = box.getAttribute("data-message") || "";
+    if (typeof count === "number" && typeof limit === "number") {
+      message = message + " (" + count + "/" + limit + ")";
+    }
+    box.textContent = message;
     box.hidden = false;
   }
 
@@ -60,7 +64,9 @@
       })
         .then(function (response) { return response.json(); })
         .then(function (data) {
-          if (data && (data.violations || 0) > 0) { showWarning(); }
+          if (data && (data.violations || 0) > 0) {
+            showWarning(data.violations, data.limit);
+          }
         })
         .catch(function () { });
     } catch (err) {

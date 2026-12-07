@@ -193,6 +193,7 @@ def _lookup_certificate(code: str) -> dict:
         return _lookup_signed(code)
     select = (
         "code, verify_slug, status, issued_at, expires_at, score, revoked_reason,"
+        " duration_min, certificate_type, serial,"
         " user_id, course_id, organization_id,"
         " courses!inner(id, slug), profiles(full_name)"
     )

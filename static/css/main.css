@@ -175,6 +175,15 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em;
 }
 .skip-link:focus { left: 0; color: #fff; }
 
+/* ------------------------------------------------ shiriti "offline" (PWA) */
+.offline-banner {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--accent, #2F8C7D); color: #fff;
+  text-align: center; padding: 8px 16px;
+  font-size: 0.9rem; font-weight: 600;
+}
+.offline-banner[hidden] { display: none; }
+
 /* ------------------------------------------------------------------ header */
 .site-header {
   position: sticky; top: 0; z-index: 40;

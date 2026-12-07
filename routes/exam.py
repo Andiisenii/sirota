@@ -224,7 +224,11 @@ def violation(slug: str, attempt_id: str):
     except (TypeError, ValueError):
         index = None
     attempt = exam_service.record_violation(attempt, kind, index)
-    return {"status": attempt.get("status"), "violations": len(attempt.get("violations") or [])}
+    return {
+        "status": attempt.get("status"),
+        "violations": len(attempt.get("violations") or []),
+        "limit": exam_service.max_violations(),
+    }
 
 
 @bp.get("/<slug>/a/<attempt_id>/result")

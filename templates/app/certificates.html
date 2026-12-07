@@ -26,9 +26,18 @@
 
             {% if row.certificate %}
               <p class="course-summary">{{ t('quiz_score') }}: {{ row.certificate.score }}% · {{ t('course_level') }}: {{ t('level_basics') }}</p>
+              {% if row.certificate.get('certificate_type') == 'distinction' %}
+                <p><span class="pill pill-gold">{{ t('cert_type_distinction') }}</span></p>
+              {% endif %}
               <div class="course-meta">
                 <span class="pill pill-gold">{{ row.certificate.code }}</span>
                 <span class="pill">{{ row.certificate.issued_at }}</span>
+                {% if row.certificate.get('duration_min') %}
+                  <span class="pill">{{ t('cert_hours') }}: {{ '%.1f'|format(row.certificate.get('duration_min') / 60)|replace('0.', '.', 1) }} h</span>
+                {% endif %}
+                {% if row.certificate.get('serial') %}
+                  <span class="pill">{{ t('cert_serial') }}: {{ row.certificate.get('serial') }}</span>
+                {% endif %}
               </div>
               <div class="actions">
                 <a class="btn btn-sm" href="{{ url_for('learner.certificate_pdf', slug=row.course.slug) }}">PDF ↓</a>

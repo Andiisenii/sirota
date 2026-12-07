@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_audit') }} - Sirota{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="page-head">
+    <span class="eyebrow">{{ t('admin_title') }}</span>
+    <h1>{{ t('admin_audit') }}</h1>
+    <p class="lead">{{ t('admin_audit_lead') }}</p>
+  </div>
+
+  <div class="actions actions-spaced">
+    <a class="btn btn-sm" href="{{ url_for('admin.dashboard') }}">{{ t('admin_dashboard') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">{{ t('admin_users') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.certificates') }}">{{ t('admin_certificates') }}</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.organizations') }}">{{ t('admin_orgs_title') }}</a>
+  </div>
+
+  <div class="panel mt-4">
+    <div class="panel-body">
+      <p>
+        {% if chain.ok %}
+          <span class="badge is-ok">{{ t('admin_audit_chain_ok') }}</span>
+          <span class="small muted">{{ chain.checked }} {{ t('admin_audit_events') }}</span>
+        {% else %}
+          <span class="badge is-warn">{{ t('admin_audit_chain_broken') }}</span>
+          {% if chain.broken_at %}<span class="small muted">{{ chain.broken_at }}</span>{% endif %}
+        {% endif %}
+        <span class="small muted">— {{ total }} {{ t('admin_audit_events_total') }}</span>
+      </p>
+    </div>
+  </div>
+
+  <form method="get" action="{{ url_for('admin.audit_log') }}" class="mt-4">
+    <select name="action">
+      <option value="">— {{ t('admin_audit_all_actions') }} —</option>
+      {% for key, label in actions.items() %}
+        <option value="{{ key }}" {% if action_filter == key %}selected{% endif %}>{{ label }} ({{ key }})</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm" type="submit">{{ t('admin_search') }}</button>
+  </form>
+
+  <div class="panel mt-4">
+    <div class="panel-body">
+      {% if not rows %}
+        <p class="empty">{{ t('admin_no_rows') }}</p>
+      {% else %}
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>{{ t('admin_date') }}</th>
+                <th>{{ t('admin_audit_action') }}</th>
+                <th>{{ t('admin_audit_entity') }}</th>
+                <th>{{ t('admin_audit_details') }}</th>
+                <th>Hash</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td class="num">{{ (row.get('created_at') or '')[:19].replace('T', ' ') }}</td>
+                  <td>
+                    <strong>{{ actions.get(row.get('action'), row.get('action')) }}</strong><br>
+                    <span class="small muted">{{ row.get('action') }}</span>
+                  </td>
+                  <td>
+                    {{ row.get('entity') or '-' }}<br>
+                    <span class="small muted">{{ (row.get('entity_id') or '')[:8] }}</span>
+                  </td>
+                  <td style="max-width: 360px;">
+                    {% if row.get('meta') %}
+                      {% for key, value in row.get('meta').items() %}
+                        <span class="small muted">{{ key }}:</span> {{ value }}{% if not loop.last %}, {% endif %}
+                      {% endfor %}
+                    {% else %}—{% endif %}
+                  </td>
+                  <td class="small muted" style="max-width: 140px; word-break: break-all;">{{ (row.get('hash') or '')[:16] }}…</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

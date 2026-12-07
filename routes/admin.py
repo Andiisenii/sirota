@@ -23,6 +23,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 import i18n
 from services import admin_ops
 from services import admin_service
+from services import audit
 from services.admin_service import (
     AUDIENCES,
     CONTENT_STATUSES,
@@ -75,6 +76,26 @@ def _shell() -> dict:
         "CONTENT_STATUSES": CONTENT_STATUSES,
         "QUIZ_TYPES": QUIZ_TYPES,
     }
+
+
+def _actor_id() -> Optional[str]:
+    """ID-ja e admin-it që po vepron (për audit trail)."""
+    user = current_user() or {}
+    return user.get("id")
+
+
+def _log(action: str, entity: str = "", entity_id: str = "", meta: Optional[dict] = None) -> None:
+    """Regjistron veprimin në audit trail (dështimi nuk e pengon punën)."""
+    try:
+        audit.log_event(
+            action,
+            actor_id=_actor_id(),
+            entity=entity or None,
+            entity_id=entity_id or None,
+            meta=meta or {},
+        )
+    except Exception:
+        pass
 
 
 def _empty_course(course_id: str) -> dict:
@@ -189,6 +210,17 @@ def course_edit(course_id: str):
         ok, _error = admin_service.save_course(course_id, payload)
         flash(i18n.t("admin_saved") if ok else i18n.t("admin_save_failed"),
               "ok" if ok else "error")
+        if ok:
+            _log(
+                "content.course_save",
+                "course",
+                course_id,
+                {
+                    "slug": payload.get("slug"),
+                    "is_published": payload.get("is_published"),
+                    "duration_min": payload.get("duration_min"),
+                },
+            )
         return redirect(url_for("admin.course_edit", course_id=course_id))
 
     course = admin_service.get_course(course_id)
@@ -207,6 +239,17 @@ def lesson_edit(lesson_id: str):
         ok, _error = admin_service.save_lesson(lesson_id, payload)
         flash(i18n.t("admin_saved") if ok else i18n.t("admin_save_failed"),
               "ok" if ok else "error")
+        if ok:
+            _log(
+                "content.lesson_save",
+                "lesson",
+                lesson_id,
+                {
+                    "slug": payload.get("slug"),
+                    "duration_min": payload.get("duration_min"),
+                    "content_status": payload.get("content_status"),
+                },
+            )
         return redirect(url_for("admin.lesson_edit", lesson_id=lesson_id))
 
     lesson = admin_service.get_lesson(lesson_id)
@@ -232,6 +275,13 @@ def quiz_edit(lesson_id: str):
             ok, _error = admin_service.save_quiz(lesson_id, draft)
             flash(i18n.t("admin_saved") if ok else i18n.t("admin_save_failed"),
                   "ok" if ok else "error")
+            if ok:
+                _log(
+                    "content.quiz_save",
+                    "lesson",
+                    lesson_id,
+                    {"questions": len(draft)},
+                )
             return redirect(url_for("admin.quiz_edit", lesson_id=lesson_id))
         draft = _apply_action(action, draft)
     else:
@@ -289,6 +339,7 @@ def users():
 def user_suspend(user_id: str):
     reason = (request.form.get("reason") or "").strip()
     admin_ops.set_user_suspended(user_id, True, reason)
+    _log("user.suspend", "user", user_id, {"reason": reason})
     return redirect(url_for("admin.users"))
 
 
@@ -296,6 +347,7 @@ def user_suspend(user_id: str):
 @require_platform_admin
 def user_activate(user_id: str):
     admin_ops.set_user_suspended(user_id, False)
+    _log("user.activate", "user", user_id)
     return redirect(url_for("admin.users"))
 
 
@@ -304,6 +356,7 @@ def user_activate(user_id: str):
 def user_role(user_id: str):
     role = (request.form.get("role") or "").strip()
     admin_ops.set_user_role(user_id, role)
+    _log("user.role", "user", user_id, {"role": role})
     return redirect(url_for("admin.users"))
 
 
@@ -338,6 +391,12 @@ def organization_create():
     ok, result = admin_ops.create_org(payload)
     if ok:
         flash(i18n.t("admin_org_created"), "ok")
+        _log(
+            "org.create",
+            "organization",
+            result.get("id") if isinstance(result, dict) else "",
+            {"name": payload.get("name"), "seats_total": payload.get("seats_total")},
+        )
     else:
         flash(i18n.t(f"admin_org_error_{result}"), "error")
     return redirect(url_for("admin.organizations"))
@@ -355,6 +414,7 @@ def organization_update(org_id: str):
     }
     admin_ops.update_org(org_id, payload)
     flash(i18n.t("admin_saved"), "ok")
+    _log("org.update", "organization", org_id, {"name": payload.get("name")})
     return redirect(url_for("admin.organizations"))
 
 
@@ -368,6 +428,7 @@ def organization_code(org_id: str):
     ok, code = admin_ops.create_join_code(org_id, quantity)
     if ok:
         flash(i18n.t("admin_org_code_created", code=code), "ok")
+        _log("org.join_code", "organization", org_id, {"quantity": quantity, "code": code})
     else:
         flash(i18n.t("admin_org_error_insert_failed"), "error")
     return redirect(url_for("admin.organizations"))
@@ -383,6 +444,7 @@ def organization_member(org_id: str):
         return redirect(url_for("admin.organizations"))
     admin_ops.assign_user_org(user.get("id"), org_id)
     flash(i18n.t("admin_org_member_added", name=user.get("full_name") or email), "ok")
+    _log("org.member_add", "organization", org_id, {"email": email, "user_id": user.get("id")})
     return redirect(url_for("admin.organizations"))
 
 
@@ -401,6 +463,12 @@ def organization_account(org_id: str):
     )
     if ok:
         flash(i18n.t("admin_org_account_created", email=email, password=password), "ok")
+        _log(
+            "org.account_create",
+            "organization",
+            org_id,
+            {"email": email, "role": role},
+        )
     else:
         flash(i18n.t(f"admin_org_error_{result}"), "error")
     return redirect(url_for("admin.organizations"))
@@ -436,6 +504,8 @@ def password_reset_send(request_id: str):
     ok, result = reset_service.send_link(
         request_id, user.get("id", ""), current_public_url()
     )
+    if ok:
+        _log("password_reset.send", "password_reset", request_id, {"via": "supabase" if result.startswith("supabase|") else "manual"})
     if ok and result.startswith("supabase|"):
         link = result.split("|", 1)[1]
         flash(i18n.t("admin_reset_email_sent", link=link), "ok")
@@ -453,6 +523,7 @@ def password_reset_cancel(request_id: str):
 
     reset_service.cancel(request_id)
     flash(i18n.t("admin_reset_cancelled"), "ok")
+    _log("password_reset.cancel", "password_reset", request_id)
     return redirect(url_for("admin.password_resets"))
 
 
@@ -478,6 +549,7 @@ def certificate_status(cert_id: str):
     status = (request.form.get("status") or "").strip()
     reason = (request.form.get("reason") or "").strip()
     admin_ops.set_certificate_status(cert_id, status, reason)
+    _log("certificate.status", "certificate", cert_id, {"status": status, "reason": reason})
     return redirect(url_for("admin.certificates"))
 
 
@@ -515,6 +587,7 @@ def exam_review(attempt_id: str):
     action = (request.form.get("action") or "").strip()
     note = (request.form.get("note") or "").strip()
     admin_ops.review_exam(attempt_id, action == "approve", note)
+    _log("exam.review", "exam_attempt", attempt_id, {"approve": action == "approve", "note": note})
     return redirect(url_for("admin.exam_detail", attempt_id=attempt_id))
 
 
@@ -557,4 +630,28 @@ def message_reply(message_id: str):
         admin_ops.set_message_status(message_id, "resolved", reply)
     else:
         admin_ops.set_message_status(message_id, "in_progress", reply)
+    _log("message.status", "message", message_id, {"status": action, "reply": reply[:200]})
     return redirect(url_for("admin.message_detail", message_id=message_id))
+
+
+# =====================================================================
+# ADMIN: AUDIT TRAIL
+# =====================================================================
+
+@bp.get("/admin/audit")
+@require_platform_admin
+def audit_log():
+    """Regjistri i veprimeve (hash-chain) — i nevojishem per audit B2B."""
+    action = (request.args.get("action") or "").strip()
+    limit = 200
+    rows = audit.list_events(limit=limit, action=action)
+    chain = audit.verify_chain()
+    return render_template(
+        "admin/audit.html",
+        rows=rows,
+        chain=chain,
+        action_filter=action,
+        actions=audit.ACTIONS,
+        total=audit.count_events(),
+        **_shell(),
+    )
