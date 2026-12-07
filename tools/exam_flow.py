@@ -180,19 +180,34 @@ def run_exam_and_approve(base: str, slug: str, email: str, password: str,
         print(f"   provimi: {attempt['id']} · {attempt['time_limit_min']} min · {attempt['status']}")
 
     # 2) përgjigju me çelësin e saktë (vetëm serveri e sheh)
-    key = management(
-        "select q.id as qid, o.id as oid from public.exam_questions q "
-        "join public.exam_options o on o.question_id = q.id "
-        f"where q.course_id='{course_id}' and o.is_correct"
+    #
+    # Mësim (07.12.2026): serveri i PËRZIER pyetjet (shuffle me session), ndaj
+    # nuk mund të përdorim "pyetja N = pyetja N e DB-së". Zgjidhja: lexojmë
+    # faqen e çdo pyetjeje, nxjerrim id-të e opsioneve që shfaqen aty dhe i
+    # krahasonim me DB-në (opsionet e sakta njihen nga is_correct).
+    options = management(
+        "select o.id as oid, o.question_id as qid, o.is_correct as ok "
+        "from public.exam_options o "
+        "join public.exam_questions q on q.id = o.question_id "
+        f"where q.course_id='{course_id}'"
     )
-    answers_by_question: dict[str, list[str]] = {}
-    for row in key:
-        answers_by_question.setdefault(row["qid"], []).append(row["oid"])
+    correct_oids = {row["oid"] for row in options if row.get("ok")}
+    oid_to_qid = {row["oid"]: row["qid"] for row in options}
     questions = supabase("exam_questions",
                          query=f"select=id&course_id=eq.{course_id}&order=sort_order")
-    for index, question in enumerate(questions, start=1):
-        chosen = answers_by_question.get(question["id"], [])
+    total = len(questions)
+    answered = 0
+    for index in range(1, total + 1):
+        page = get(base, opener, f"/exam/{slug}/a/{attempt['id']}/q/{index}")
+        page_ids = re.findall(r'name="choice"\s+value="([0-9a-f-]{36})"', page)
+        if not page_ids:
+            continue
+        qid = oid_to_qid.get(page_ids[0])
+        chosen = [oid for oid in page_ids if oid in correct_oids and oid_to_qid.get(oid) == qid]
         post(base, opener, f"/exam/{slug}/a/{attempt['id']}/q/{index}", {"choice": chosen})
+        answered += 1
+    if verbose:
+        print(f"   u përgjigjën {answered}/{total} pyetje (renditja e përzier u ndoq nga faqja)")
     post(base, opener, f"/exam/{slug}/a/{attempt['id']}/submit", {})
 
     state = management(

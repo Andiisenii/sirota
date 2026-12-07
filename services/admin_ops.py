@@ -409,16 +409,17 @@ def review_exam(attempt_id: str, approve: bool, note: str = "") -> dict:
 
 
 def _issue_certificate(user_id: str, course_id: str, course_title: str, score: int) -> Optional[dict]:
-    """Lëshon certifikatën (service key) — logjika e përbashkët te services/certificates.py."""
+    """Lëshon certifikatën (service key) - logjika e përbashkët te services/certificates.py."""
     from services.certificates import create_certificate
 
     months = 12
+    duration_min = 0
     try:
         client = _client()
         if client:
             response = (
                 client.table("courses")
-                .select("cert_valid_months")
+                .select("cert_valid_months, duration_min")
                 .eq("id", course_id)
                 .limit(1)
                 .execute()
@@ -426,11 +427,30 @@ def _issue_certificate(user_id: str, course_id: str, course_title: str, score: i
             rows = getattr(response, "data", None) or []
             if rows:
                 months = int(rows[0].get("cert_valid_months") or 12)
+                duration_min = int(rows[0].get("duration_min") or 0)
     except Exception:
         pass
-    return create_certificate(
-        user_id, course_id, course_title, score=score, months=months
+    certificate = create_certificate(
+        user_id,
+        course_id,
+        course_title,
+        score=score,
+        months=months,
+        duration_min=duration_min,
     )
+    if certificate:
+        try:
+            from services import audit
+
+            audit.log_event(
+                "certificate.issue",
+                entity="certificate",
+                entity_id=certificate.get("id"),
+                meta={"course_id": course_id, "score": score, "code": certificate.get("code"), "by": "admin"},
+            )
+        except Exception:
+            pass
+    return certificate
 
 
 # ------------------------------------------------------------------ platforma
