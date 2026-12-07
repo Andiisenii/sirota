@@ -81,6 +81,19 @@ def _register_hooks(app: Flask) -> None:
         return response
 
     @app.context_processor
+    def _canonical():
+        # URL-ja kanonike e faqes (psh. https://sirota.vercel.app) per footer/kontakt.
+        # Me 'www.' Chrome e bllokon (HSTS preload + domen i panjohur), ndaj
+        # URL-ja e sakte duhet te jete e shenuar qe klientet ta kopjojne.
+        from services.http_security import public_base_url
+
+        try:
+            base = public_base_url(app.config.get('PUBLIC_BASE_URL', ''))
+        except Exception:
+            base = ''
+        return {'canonical_url': base}
+
+    @app.context_processor
     def _context():
         from services import content
         from services.auth import current_role, current_user

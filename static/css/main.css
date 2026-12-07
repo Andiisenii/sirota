@@ -1213,3 +1213,11 @@ pre, .mono { overflow-x: auto; max-width: 100%; }
 .lesson-meta .pill {
   margin-right: 8px;
 }
+
+.footer-url {
+  color: inherit;
+  opacity: .85;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-all;
+}
