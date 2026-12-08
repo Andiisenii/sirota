@@ -32,12 +32,12 @@
             <tbody>
               {% for row in rows %}
                 <tr>
-                  <td>
+                  <td data-label="{{ t('admin_user') }}">
                     <strong>{{ row.get('full_name') or '-' }}</strong><br>
                     <span class="small muted">{{ row.get('email') }} · {{ row.get('role') }}</span>
                   </td>
-                  <td class="num">{{ row.get('progress') }}%<br><span class="small muted">{{ row.get('completed') }} {{ t('app_module_lessons') }}</span></td>
-                  <td>
+                  <td class="num" data-label="{{ t('org_progress') }}">{{ row.get('progress') }}%<br><span class="small muted">{{ row.get('completed') }} {{ t('app_module_lessons') }}</span></td>
+                  <td data-label="{{ t('admin_certificates') }}">
                     {% if not row.get('certificates') %}
                       <span class="badge is-muted">{{ t('org_no_certs') }}</span>
                     {% else %}

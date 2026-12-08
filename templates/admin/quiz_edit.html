@@ -101,7 +101,7 @@
                 {% for option in question.options %}
                   {% set oi = loop.index0 %}
                   <tr>
-                    <td>
+                    <td data-label="{{ t('admin_option_correct') }}">
                       <input type="hidden" name="q{{ qi }}_opt{{ oi }}_id" value="{{ option.id or '' }}">
                       <label class="check" for="q{{ qi }}_opt{{ oi }}_correct">
                         <input type="checkbox" id="q{{ qi }}_opt{{ oi }}_correct" name="q{{ qi }}_opt{{ oi }}_correct" value="1" {% if option.is_correct %}checked{% endif %}>
@@ -110,17 +110,17 @@
                     </td>
                     {% for lang in LANGS %}
                       {% set opt = option.translations.get(lang, {}) %}
-                      <td>
+                      <td data-label="{{ lang_name(lang) }}">
                         <input type="text" name="q{{ qi }}_opt{{ oi }}_label_{{ lang }}" value="{{ opt.get('label', '') }}">
                       </td>
                     {% endfor %}
-                    <td>
+                    <td data-label="{{ t('admin_col_actions') }}">
                       <button class="btn btn-ghost btn-sm" type="submit" name="action" value="remove_option:{{ qi }}:{{ oi }}">{{ t('admin_remove_option') }}</button>
                     </td>
                   </tr>
                 {% else %}
                   <tr>
-                    <td colspan="5" class="empty">{{ t('admin_no_options') }}</td>
+                    <td colspan="5" class="empty" data-label="{{ t('admin_option_correct') }}">{{ t('admin_no_options') }}</td>
                   </tr>
                 {% endfor %}
               </tbody>

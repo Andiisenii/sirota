@@ -32,9 +32,9 @@
             <tbody>
               {% for row in rows %}
                 <tr>
-                  <td>{{ row.get('full_name') or row.get('email') }}</td>
-                  <td>{{ row.get('role') }}</td>
-                  <td class="num">{{ row.get('created_at') }}</td>
+                  <td data-label="{{ t('admin_user') }}">{{ row.get('full_name') or row.get('email') }}</td>
+                  <td data-label="{{ t('admin_role') }}">{{ row.get('role') }}</td>
+                  <td class="num" data-label="{{ t('admin_joined') }}">{{ row.get('created_at') }}</td>
                 </tr>
               {% endfor %}
             </tbody>

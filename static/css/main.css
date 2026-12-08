@@ -1230,3 +1230,52 @@ pre, .mono { overflow-x: auto; max-width: 100%; }
   text-underline-offset: 3px;
   word-break: break-all;
 }
+
+/* ==========================================================================
+   MOBIL (i shtuar 08.12.2026): tabelat bëhen "karta" në vend të shtryhesh
+   ========================================================================== */
+@media (max-width: 700px) {
+  .table-wrap { overflow-x: visible; }
+  .table-wrap table.data { width: 100%; font-size: 14px; }
+
+  /* header-i fshihet (bëhet etiketë e çdo qelizeje) */
+  .table-wrap thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .table-wrap tbody tr {
+    display: block; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 6px 12px; margin: 0 0 var(--space-2);
+  }
+  .table-wrap tbody tr:nth-child(even) { background: var(--surface); }
+
+  .table-wrap td {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 3px 12px; padding: 8px 0; border-bottom: 1px solid var(--border);
+    text-align: left; min-width: 0; overflow-wrap: anywhere;
+  }
+  .table-wrap td:last-child { border-bottom: 0; }
+  .table-wrap td::before {
+    content: attr(data-label);
+    flex: 0 0 auto; max-width: 48%;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .table-wrap td > * { flex: 0 1 auto; margin-left: auto; text-align: right; max-width: 52%; }
+  .table-wrap td img, .table-wrap td svg { max-width: 100%; }
+  .table-wrap td form { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .table-wrap td form input[type="text"],
+  .table-wrap td form select { flex: 1 1 140px; min-width: 0; }
+  .table-wrap td .btn { flex: 0 0 auto; }
+  .table-wrap td.stack { display: block; }
+  .table-wrap td.stack::before { display: block; max-width: 100%; margin-bottom: 3px; }
+  .table-wrap td.stack > * { margin-left: 0; text-align: left; max-width: 100%; }
+}
+
+/* ------------------------------------------- fusha: 16px (pa zoom në iOS) */
+@media (max-width: 700px) {
+  input[type="text"], input[type="email"], input[type="tel"], input[type="password"],
+  input[type="number"], input[type="date"], select, textarea { font-size: 16px; }
+  .btn { min-height: 46px; }
+  .nav > a { padding: 10px 0; }
+}

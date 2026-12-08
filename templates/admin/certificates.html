@@ -51,21 +51,21 @@
             <tbody>
               {% for row in rows %}
                 <tr>
-                  <td><strong>{{ row.get('code') }}</strong></td>
-                  <td>
+                  <td data-label="{{ t('admin_code') }}"><strong>{{ row.get('code') }}</strong></td>
+                  <td data-label="{{ t('admin_user') }}">
                     {{ (row.get('user') or {}).get('full_name') or '-' }}<br>
                     <span class="small muted">{{ (row.get('user') or {}).get('email') or '' }}</span>
                   </td>
-                  <td>{{ (row.get('course') or {}).get('title') or (row.get('course') or {}).get('slug') }}</td>
-                  <td class="num">{{ row.get('score') or 0 }}%</td>
-                  <td>
+                  <td data-label="{{ t('admin_courses') }}">{{ (row.get('course') or {}).get('title') or (row.get('course') or {}).get('slug') }}</td>
+                  <td class="num" data-label="{{ t('admin_score') }}">{{ row.get('score') or 0 }}%</td>
+                  <td data-label="{{ t('admin_status') }}">
                     {% if row.get('status') == 'valid' %}<span class="badge is-ok">{{ t('admin_cert_valid') }}</span>
                     {% elif row.get('status') == 'revoked' %}<span class="badge is-danger">{{ t('admin_cert_revoked') }}</span>
                     {% else %}<span class="badge is-warn">{{ t('admin_cert_expired') }}</span>{% endif %}
                     {% if row.get('revoked_reason') %}<br><span class="small muted">{{ row.get('revoked_reason') }}</span>{% endif %}
                   </td>
-                  <td class="num">{{ (row.get('issued_at') or '')[:10] }}</td>
-                  <td class="small">
+                  <td class="num" data-label="{{ t('admin_date') }}">{{ (row.get('issued_at') or '')[:10] }}</td>
+                  <td class="small" data-label="{{ t('admin_col_actions') }}">
                     {% if row.get('status') == 'valid' %}
                       <form method="post" action="{{ url_for('admin.certificate_status', cert_id=row.get('id')) }}" class="form-grid">
                         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

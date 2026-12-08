@@ -37,7 +37,6 @@
               <tr>
                 <th>{{ t('admin_user') }}</th>
                 <th>{{ t('admin_role') }}</th>
-                <th>{{ t('org_progress') }}</th>
                 <th>{{ t('admin_status') }}</th>
                 <th>{{ t('admin_joined') }}</th>
                 <th></th>
@@ -46,17 +45,17 @@
             <tbody>
               {% for row in rows %}
                 <tr>
-                  <td>
+                  <td data-label="{{ t('admin_user') }}">
                     <strong>{{ row.get('full_name') or '-' }}</strong><br>
                     <span class="small muted">{{ row.get('email') or '' }}</span>
                     {% if row.get('organization') %}
                       <br><span class="badge is-muted">{{ row.get('organization').get('name') }}</span>
                     {% endif %}
                   </td>
-                  <td>{{ row.get('role') }}</td>
-                  <td>{% if row.get('is_suspended') %}<span class="badge is-danger">{{ t('admin_suspended') }}</span>{% else %}<span class="badge is-ok">{{ t('admin_active') }}</span>{% endif %}</td>
-                  <td class="num">{{ row.get('created_at') or '' }}</td>
-                  <td class="small">
+                  <td data-label="{{ t('admin_role') }}">{{ row.get('role') }}</td>
+                  <td data-label="{{ t('admin_status') }}">{% if row.get('is_suspended') %}<span class="badge is-danger">{{ t('admin_suspended') }}</span>{% else %}<span class="badge is-ok">{{ t('admin_active') }}</span>{% endif %}</td>
+                  <td class="num" data-label="{{ t('admin_joined') }}">{{ row.get('created_at') or '' }}</td>
+                  <td class="small" data-label="{{ t('admin_col_actions') }}">
                     {% if row.get('is_suspended') %}
                       <form method="post" action="{{ url_for('admin.user_activate', user_id=row.get('id')) }}">
                         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

@@ -60,23 +60,23 @@
             <tbody>
               {% for row in rows %}
                 <tr>
-                  <td class="num">{{ (row.get('created_at') or '')[:19].replace('T', ' ') }}</td>
-                  <td>
+                  <td class="num" data-label="{{ t('admin_date') }}">{{ (row.get('created_at') or '')[:19].replace('T', ' ') }}</td>
+                  <td data-label="{{ t('admin_audit_action') }}">
                     <strong>{{ actions.get(row.get('action'), row.get('action')) }}</strong><br>
                     <span class="small muted">{{ row.get('action') }}</span>
                   </td>
-                  <td>
+                  <td data-label="{{ t('admin_audit_entity') }}">
                     {{ row.get('entity') or '-' }}<br>
                     <span class="small muted">{{ (row.get('entity_id') or '')[:8] }}</span>
                   </td>
-                  <td style="max-width: 360px;">
+                  <td style="max-width: 360px;" data-label="{{ t('admin_audit_details') }}">
                     {% if row.get('meta') %}
                       {% for key, value in row.get('meta').items() %}
                         <span class="small muted">{{ key }}:</span> {{ value }}{% if not loop.last %}, {% endif %}
                       {% endfor %}
                     {% else %}—{% endif %}
                   </td>
-                  <td class="small muted" style="max-width: 140px; word-break: break-all;">{{ (row.get('hash') or '')[:16] }}…</td>
+                  <td class="small muted" style="max-width: 140px; word-break: break-all;" data-label="Hash">{{ (row.get('hash') or '')[:16] }}…</td>
                 </tr>
               {% endfor %}
             </tbody>

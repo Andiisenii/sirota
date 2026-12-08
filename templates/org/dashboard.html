@@ -49,9 +49,9 @@
             <tbody>
               {% for code in codes %}
                 <tr>
-                  <td><span class="pill">{{ code.get('code') }}</span></td>
-                  <td class="num">{{ code.get('used_count') or 0 }} / {{ code.get('quantity') or 0 }}</td>
-                  <td class="small">{{ (code.get('expires_at') or '')[:10] }}</td>
+                  <td data-label="{{ t('admin_code') }}"><span class="pill">{{ code.get('code') }}</span></td>
+                  <td class="num" data-label="{{ t('org_code_used') }}">{{ code.get('used_count') or 0 }} / {{ code.get('quantity') or 0 }}</td>
+                  <td class="small" data-label="{{ t('org_code_expires') }}">{{ (code.get('expires_at') or '')[:10] }}</td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -92,13 +92,13 @@
             <tbody>
               {% for row in rows %}
                 <tr>
-                  <td>
+                  <td data-label="{{ t('admin_user') }}">
                     <strong>{{ row.get('full_name') or '-' }}</strong><br>
                     <span class="small muted">{{ row.get('email') }}</span>
                   </td>
-                  <td class="num">{{ row.get('progress') }}%</td>
-                  <td class="num">{{ row.get('valid_certificates') }}</td>
-                  <td class="num">{{ row.get('created_at') }}</td>
+                  <td class="num" data-label="{{ t('org_progress') }}">{{ row.get('progress') }}%</td>
+                  <td class="num" data-label="{{ t('org_valid_certs') }}">{{ row.get('valid_certificates') }}</td>
+                  <td class="num" data-label="{{ t('admin_joined') }}">{{ row.get('created_at') }}</td>
                 </tr>
               {% endfor %}
             </tbody>
